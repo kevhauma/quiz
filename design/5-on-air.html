@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On Air · Quiz designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/gallery.css">
+<style>
+.d-onair {
+  --big: "Big Shoulders Display", Impact, sans-serif;
+  --text: "Barlow Semi Condensed", system-ui, sans-serif;
+  --ground: #053f39;
+  --band: #0a5a50;
+  --slab: #ffffff;
+  --ink: #0b1715;
+  --on: #eafff9;
+  --on-dim: #9fd6cb;
+  --gold: #ffc928;
+  --good: #7dffb8;
+  --bad: #ff8b7e;
+  --c1: #2b6ff2; --c2: #ff8418; --c3: #27c24f; --c4: #ffd000;
+  --c5: #f0354b; --c6: #8f4ff0; --c7: #ff5cb4; --c8: #10c6b6;
+  --i1: #fff; --i2: #2a1300; --i3: #04240c; --i4: #2e2400;
+  --i5: #fff; --i6: #fff; --i7: #3a0522; --i8: #002e2a;
+  --skew: 4cqw;
+}
+.d-onair .tv, .d-onair .phone {
+  font-family: var(--text); color: var(--on);
+  background:
+    repeating-linear-gradient(115deg, transparent 0 1.6cqw, rgba(255,255,255,.035) 1.6cqw 1.75cqw),
+    linear-gradient(115deg, transparent 0 46%, var(--band) 46% 71%, transparent 71%),
+    var(--ground);
+}
+
+.oa-q { position: absolute; left: 0; top: 4cqw; width: 80cqw; min-height: 12.6cqw; margin: 0; display: flex; align-items: center; padding: 1.4cqw 7cqw 1.4cqw 4.6cqw; background: var(--slab); color: var(--ink); clip-path: polygon(0 0, 100% 0, calc(100% - var(--skew)) 100%, 0 100%); font: 900 3.7em/0.98 var(--big); text-transform: uppercase; letter-spacing: .005em; text-wrap: balance; }
+.oa-rule { position: absolute; left: 0; top: 16.9cqw; width: 70cqw; height: .7cqw; background: var(--gold); clip-path: polygon(0 0, 100% 0, calc(100% - .7cqw) 100%, 0 100%); }
+.oa-bug { position: absolute; right: 4cqw; top: 4cqw; height: 12.6cqw; width: 13cqw; display: grid; place-items: center; align-content: center; background: var(--ink); clip-path: polygon(var(--skew) 0, 100% 0, 100% 100%, 0 100%); padding-left: 2.4cqw; }
+.oa-bug b { font: 900 6.4cqw/0.85 var(--big); color: var(--gold); }
+.oa-bug span { font-size: 1.25em; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--on-dim); }
+
+.oa-opts { list-style: none; margin: 0; padding: 0; position: absolute; left: 0; top: 20.4cqw; width: 54cqw; display: grid; grid-auto-rows: 4.5cqw; gap: .6cqw; }
+.oa-opt { position: relative; display: flex; align-items: stretch; transition: transform .5s cubic-bezier(.16,1,.3,1), opacity .5s; }
+.oa-tab { flex: none; width: 9.6cqw; display: grid; place-items: center; padding-left: 3cqw; background: var(--c); color: var(--ci); clip-path: polygon(0 0, 100% 0, calc(100% - 1.4cqw) 100%, 0 100%); font: 900 3.4cqw/1 var(--big); }
+.oa-bar { flex: 1; display: flex; align-items: center; gap: 1.2cqw; margin-left: -1cqw; padding: 0 3.4cqw 0 2.4cqw; background: var(--slab); color: var(--ink); clip-path: polygon(1.4cqw 0, 100% 0, calc(100% - 1.4cqw) 100%, 0 100%); font-size: 2.3em; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.oa-bar .txt { flex: 1; min-width: 0; }
+
+.oa-cast { list-style: none; margin: 0; padding: 0; position: absolute; left: 58.5cqw; right: 4cqw; top: 20.4cqw; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1cqw; }
+.oa-cast li { position: relative; display: grid; justify-items: center; gap: .5cqw; padding: 1.2cqw .6cqw .9cqw; background: rgba(11,23,21,.55); clip-path: polygon(1cqw 0, 100% 0, calc(100% - 1cqw) 100%, 0 100%); font-size: 1.45em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--on-dim); }
+.oa-cast .a { width: 6cqw; height: 6cqw; }
+.oa-cast li:not(.in) .a { opacity: .45; }
+.oa-cast .in { color: var(--on); box-shadow: inset 0 -.5cqw 0 var(--gold); }
+.oa-cast .in::after { content: "In"; position: absolute; right: 1.4cqw; top: .7cqw; padding: 0 .5cqw; background: var(--gold); color: var(--ink); font: 900 1.1cqw/1.4 var(--big); text-transform: uppercase; letter-spacing: .06em; }
+
+.oa-hostbar { position: absolute; inset: auto 0 0; height: 4.9cqw; display: flex; align-items: center; gap: 2.2cqw; padding: 0 4cqw; background: var(--ink); font-size: 1.35em; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--on-dim); }
+.oa-hostbar .live { display: inline-flex; align-items: center; gap: .7cqw; color: var(--gold); font-weight: 700; }
+.oa-hostbar .live i { width: .9cqw; height: .9cqw; border-radius: 50%; background: var(--gold); animation: oa-pulse 1.4s ease-in-out infinite; }
+@keyframes oa-pulse { 50% { opacity: .25; } }
+.oa-hostbar b { color: var(--on); }
+.oa-hostbar .sp { flex: 1; }
+.oa-btn { font: 700 1em var(--text); letter-spacing: .06em; text-transform: uppercase; height: 3.3cqw; padding: 0 2.2cqw; cursor: pointer; display: inline-flex; align-items: center; gap: .8cqw; color: var(--on); background: transparent; border: .14cqw solid rgba(234,255,249,.4); }
+.oa-btn.go { border: 0; color: var(--ink); background: var(--gold); clip-path: polygon(1cqw 0, 100% 0, calc(100% - 1cqw) 100%, 0 100%); padding: 0 2.8cqw; }
+.oa-btn kbd { font: inherit; font-size: .75em; opacity: .65; }
+.oa-btn:hover { filter: brightness(1.1); }
+.oa-btn:focus-visible { outline: .25cqw solid #fff; outline-offset: .25cqw; }
+
+/* Reveal: wipes, not fades */
+.oa-r .oa-opts { grid-auto-rows: 4.9cqw; gap: .75cqw; width: 52cqw; }
+.oa-opt .picks { display: flex; align-items: center; gap: .3cqw; font-size: .7em; opacity: 0; transition: opacity .3s; }
+.oa-opt .picks svg { width: 2.4cqw; height: 2.4cqw; margin-left: -.8cqw; border-radius: 50%; box-shadow: 0 0 0 .15cqw var(--slab); }
+.oa-opt .picks b { min-width: 2.4cqw; height: 2.4cqw; margin-left: .5cqw; display: grid; place-items: center; background: var(--ink); color: var(--slab); font: 900 1.6cqw var(--big); }
+.oa-pts { flex: none; width: 9cqw; margin-left: -1cqw; display: grid; place-items: center; padding-right: .6cqw; background: var(--gold); color: var(--ink); font: 900 2.6cqw/1 var(--big); clip-path: polygon(1.4cqw 0, 100% 0, calc(100% - 1.4cqw) 100%, 0 100%); transform-origin: left; transform: scaleX(0); transition: transform .45s cubic-bezier(.7,0,.2,1); }
+.oa-opt[data-score=neg] .oa-pts { background: var(--ink); color: var(--bad); }
+.oa-opt[data-score=zero] .oa-pts { visibility: hidden; }
+.is-revealed .oa-opt .picks { opacity: 1; }
+.is-revealed .oa-pts { transform: none; }
+.is-revealed .oa-opt[data-score=zero] { transform: translateX(-2cqw); opacity: .4; }
+.is-revealed .oa-opt[data-score=pos] .oa-bar { background: linear-gradient(90deg, #fff 60%, color-mix(in srgb, var(--c) 18%, #fff)); }
+
+.oa-board { position: absolute; right: 0; top: 20.4cqw; bottom: 0; width: 45cqw; padding: 1.8cqw 4cqw 1.6cqw 5.4cqw; background: var(--ink); clip-path: polygon(var(--skew) 0, 100% 0, 100% 100%, 0 100%); transform: translateX(105%); transition: transform .6s cubic-bezier(.7,0,.2,1); }
+.oa-board::before { content: ""; position: absolute; left: var(--skew); top: 0; right: 0; height: .7cqw; background: var(--gold); }
+.is-board .oa-board { transform: none; }
+.oa-board h3 { margin: 0 0 1cqw; font: 900 2.4cqw/1 var(--big); text-transform: uppercase; letter-spacing: .02em; color: var(--slab); }
+.oa-board .rows { list-style: none; margin: 0; padding: 0; position: relative; --rh: 3.7cqw; height: calc(8 * var(--rh)); }
+.oa-board .row { height: 3.4cqw; display: grid; grid-template-columns: 2.4cqw 2.8cqw 1fr 5.6cqw 6.2cqw 2.8cqw; align-items: center; gap: .9cqw; border-bottom: .1cqw solid rgba(234,255,249,.12); font-size: 1.75em; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; }
+.oa-board .rk { font: 900 2.2cqw var(--big); color: var(--gold); }
+.oa-board .ra { width: 2.8cqw; height: 2.8cqw; }
+.oa-board .gain { text-align: right; color: var(--gold); } .oa-board .gain.neg { color: var(--bad); } .oa-board .gain.zero { color: var(--on-dim); }
+.oa-board .count { text-align: right; font: 900 2.3cqw var(--big); color: var(--slab); }
+.oa-board .mv { justify-content: flex-end; font-size: .8em; }
+.mv.up { color: var(--good); } .mv.down { color: var(--bad); } .mv.same { color: var(--on-dim); }
+
+/* Phone */
+.oa-p { height: 100%; display: flex; flex-direction: column; gap: 4.4cqw; padding: 11cqw 0 6cqw; font-size: 4cqw; --skew: 6cqw; }
+.oa-p .me { margin: 0 5cqw; display: flex; align-items: center; gap: 3cqw; padding: 1.8cqw 5cqw 1.8cqw 1.8cqw; background: var(--ink); clip-path: polygon(0 0, 100% 0, calc(100% - 3cqw) 100%, 0 100%); }
+.oa-p .me .pa { width: 11cqw; height: 11cqw; }
+.oa-p .me b { flex: 1; font-size: 1.15em; letter-spacing: .06em; text-transform: uppercase; }
+.oa-p .me .sc { font: 900 1.6em/1 var(--big); color: var(--gold); }
+.oa-p .me .sc small { font: 600 .45em var(--text); letter-spacing: .1em; color: var(--on-dim); margin-left: 1cqw; }
+.oa-p .q { margin: 0 5cqw 0 0; padding: 4.4cqw 9cqw 4.4cqw 5cqw; background: var(--slab); color: var(--ink); clip-path: polygon(0 0, 100% 0, calc(100% - var(--skew)) 100%, 0 100%); font: 900 2em/1 var(--big); text-transform: uppercase; text-wrap: balance; box-shadow: inset 0 -1.6cqw 0 var(--gold); }
+.oa-p .opts { list-style: none; margin: 0; padding: 0 5cqw 0 0; flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 2cqw; scrollbar-width: thin; scrollbar-color: var(--gold) transparent; }
+.oa-p .oa-opt { width: 100%; min-height: 14cqw; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.oa-p .oa-tab { width: 19cqw; padding-left: 5cqw; font-size: 8cqw; clip-path: polygon(0 0, 100% 0, calc(100% - 3cqw) 100%, 0 100%); }
+.oa-p .oa-bar { margin-left: -2.4cqw; padding: 0 5cqw 0 5cqw; font-size: 1.2em; clip-path: polygon(3cqw 0, 100% 0, calc(100% - 3cqw) 100%, 0 100%); transition: background .15s, color .15s; }
+.oa-p .oa-bar .tick { font-size: 7cqw; opacity: 0; }
+.oa-p .oa-opt[aria-pressed=true] .oa-bar { background: var(--c); color: var(--ci); }
+.oa-p .oa-opt[aria-pressed=true] .oa-tab { background: var(--ink); color: var(--c); }
+.oa-p .oa-opt[aria-pressed=true] .tick { opacity: 1; }
+.oa-p .oa-opt:active { transform: translateX(1.5cqw); }
+.oa-p .oa-opt:focus-visible { outline: 1cqw solid var(--gold); outline-offset: .6cqw; }
+.oa-p .hint { margin: 0 5cqw; color: var(--on-dim); font-size: .85em; font-weight: 600; }
+</style>
+</head>
+<body class="d-onair">
+<div id="app"></div>
+<script src="shared/kit.js"></script>
+<script>
+const head = `<h2 class="oa-q">${QUIZ.text}</h2><i class="oa-rule" aria-hidden="true"></i>
+  <div class="oa-bug"><b>${QUIZ.index}</b><span>of ${QUIZ.total}</span></div>`;
+const options = (reveal) => `<ol class="oa-opts">${QUIZ.options.map((o, i) => `
+  <li class="oa-opt" style="${optVars(i)}" data-score="${score(o.points)}"><span class="oa-tab">${i + 1}</span>
+    <span class="oa-bar"><span class="txt">${o.text}</span>${reveal ? `<span class="picks">${mini(pickers(i))}<b>${pickers(i).length}</b></span>` : ''}</span>
+    ${reveal ? `<span class="oa-pts">${pts(o.points)}</span>` : ''}</li>`).join('')}</ol>`;
+
+const tvq = `${head}${options(false)}
+  <ul class="oa-cast">${byBefore.map((p) => `<li class="${p.answered ? 'in' : ''}"><span class="a">${avatar(p)}</span>${p.name}</li>`).join('')}</ul>
+  <div class="oa-hostbar"><span class="live"><i></i>On air</span><span><b>${QUIZ.title}</b></span><span>${answeredCount} of ${PLAYERS.length} in</span><span class="sp"></span>
+    <button class="oa-btn" type="button">End room</button><button class="oa-btn go" type="button">Close question <kbd>Space</kbd></button></div>`;
+
+const tvr = `<div class="oa-r">${head}${options(true)}
+  <section class="board oa-board" aria-label="Scoreboard"><h3>Standings</h3>
+    <ol class="rows">${PLAYERS.map((p) => `
+      <li class="row" style="${rowVars(p)}"><span class="rk">${rank(p)}</span><span class="ra">${avatar(p)}</span><span class="nm">${p.name}</span>
+        <span class="gain ${score(p.gain)}">${pts(p.gain)}</span>${total()}${moveIcon(p)}</li>`).join('')}
+    </ol></section></div>`;
+
+const phone = `<div class="oa-p">
+  <header class="me"><span class="pa">${avatar(ME)}</span><b>${ME.name}</b><span class="sc">${ME.before}<small>pts</small></span></header>
+  <h2 class="q">${QUIZ.text}</h2>
+  <ol class="opts">${QUIZ.options.map((o, i) => `
+    <li><button class="oa-opt js-pick" type="button" style="${optVars(i)}" aria-pressed="${i === ME.pick}"><span class="oa-tab">${i + 1}</span><span class="oa-bar"><span class="txt">${o.text}</span><span class="tick">${ICON.check}</span></span></button></li>`).join('')}
+  </ol>
+  <p class="hint">Question ${QUIZ.index} of ${QUIZ.total}. Change your pick until the host closes it.</p>
+</div>`;
+
+mount('#app', galleryHead('5-on-air', 'Big Shoulders Display 900 + Barlow Semi Condensed 700') + frames({ tvq, tvr, phone }));
+wire();
+</script>
+</body>
+</html>

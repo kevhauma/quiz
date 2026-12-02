@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Podium Row · Quiz designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Bungee&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/gallery.css">
+<style>
+.d-podium {
+  --wide: "Archivo", system-ui, sans-serif;
+  --sign: "Bungee", "Archivo", sans-serif;
+  --ink: #fff4fb;
+  --ink-dim: #c9a9d6;
+  --amber: #ffb547;
+  --amber-dim: #6b4a72;
+  --good: #7dffb0;
+  --bad: #ff7a93;
+  --chrome: linear-gradient(180deg, #fdfdff 0%, #c7c7d8 40%, #75758f 52%, #d9d9e6 78%, #f4f4fa 100%);
+  --c1: #2e7cf6; --c2: #ff8c1a; --c3: #2fcf5c; --c4: #ffd60a;
+  --c5: #ff3b5c; --c6: #9d5cff; --c7: #ff63c3; --c8: #19d3c5;
+}
+.d-podium .tv, .d-podium .phone {
+  font-family: var(--wide); color: var(--ink);
+  background:
+    radial-gradient(48% 62% at 50% 30%, rgba(214,35,127,.38), transparent 70%),
+    radial-gradient(70% 40% at 50% 100%, rgba(255,160,60,.22), transparent 70%),
+    linear-gradient(#2a0a38, #17061f 58%, #0e0314);
+}
+
+/* Set dressing: proscenium rings and a glossy floor */
+.pr-set { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.pr-set .ring { position: absolute; left: 50%; top: 17cqw; width: 96cqw; height: 54cqw; transform: translate(-50%, -50%); border-radius: 50%; border: .25cqw solid rgba(255,120,200,.35); box-shadow: 0 0 2cqw rgba(255,80,180,.35), inset 0 0 2cqw rgba(255,80,180,.25); }
+.pr-set .ring.r2 { width: 112cqw; height: 66cqw; opacity: .5; }
+.pr-set .floor { position: absolute; inset: auto 0 0; height: 21cqw; background: linear-gradient(rgba(255,180,90,.0), rgba(255,180,90,.08) 30%, rgba(14,3,20,.9)), repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 .1cqw, transparent .1cqw 8cqw); border-top: .12cqw solid rgba(255,190,120,.25); }
+
+.pr-stage { position: absolute; inset: 0; transition: left .8s cubic-bezier(.16,1,.3,1); }
+.pr-screen { position: absolute; left: 7%; right: 7%; top: 2.4cqw; height: 30.8cqw; padding: .55cqw; border-radius: 1.6cqw; background: var(--chrome); box-shadow: 0 1.2cqw 3cqw rgba(0,0,0,.6), 0 0 4cqw rgba(214,35,127,.3); }
+.pr-in {
+  height: 100%; border-radius: 1.15cqw; padding: 1.8cqw 2.2cqw; display: grid; grid-template-rows: auto 1fr; gap: 1.6cqw;
+  background: radial-gradient(90% 120% at 50% 0%, #3e1352, #1b0726 70%); box-shadow: inset 0 0 0 .15cqw rgba(0,0,0,.5);
+}
+.pr-q { margin: 0; display: flex; gap: 2cqw; align-items: start; font-size: 2.7em; font-weight: 800; font-stretch: 125%; line-height: 1.1; letter-spacing: -.005em; transition: font-size .6s cubic-bezier(.16,1,.3,1); }
+.pr-q span { flex: 1; text-wrap: balance; }
+.pr-q small { flex: none; font: 1.6cqw var(--sign); color: var(--amber); padding: .5cqw .9cqw; border-radius: .5cqw; background: #120318; box-shadow: inset 0 0 0 .1cqw rgba(255,181,71,.4); }
+.pr-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 1cqw; }
+.pr-tile {
+  position: relative; display: flex; align-items: center; gap: 1.2cqw; padding: 0 1.2cqw 0 .8cqw; border-radius: .8cqw; overflow: hidden;
+  background: linear-gradient(#2c0f3c, #210a2e); box-shadow: inset 0 -.4cqw 0 var(--c), inset 0 0 0 .1cqw rgba(255,255,255,.08);
+  font-size: 2.05em; font-weight: 700; font-stretch: 100%;
+  transition: background .5s ease-out, opacity .5s ease-out, filter .5s ease-out;
+}
+.pr-num { flex: none; width: 3.8cqw; height: 3.8cqw; border-radius: .5cqw; display: grid; place-items: center; background: var(--c); color: #1a0622; font: 1.9cqw var(--sign); box-shadow: inset 0 .25cqw 0 rgba(255,255,255,.45), inset 0 -.25cqw 0 rgba(0,0,0,.2); }
+.pr-tile .lbl { flex: 1; min-width: 0; }
+.pr-tile .meta { display: grid; justify-items: end; gap: .2cqw; opacity: 0; transform: translateY(.6cqw); transition: opacity .4s ease-out, transform .5s cubic-bezier(.34,1.56,.64,1); }
+.pr-tile .pts { font: 1.7cqw var(--sign); }
+.pr-tile .picks { font-size: .62em; font-weight: 600; color: var(--ink-dim); }
+
+.pr-pods { position: absolute; left: 3%; right: 3%; top: 34.2cqw; height: 15.6cqw; display: flex; justify-content: center; gap: 1cqw; }
+.pod { flex: 1; max-width: 10.4cqw; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.pod .head { width: 4.6cqw; height: 4.6cqw; margin-bottom: -.6cqw; z-index: 1; border-radius: 50%; padding: .25cqw; background: var(--chrome); box-shadow: 0 .4cqw .8cqw rgba(0,0,0,.5); }
+.pod .strip { width: 100%; height: 2.4cqw; display: grid; place-items: center; padding-top: .3cqw; border-radius: .4cqw .4cqw 0 0; background: #120318; box-shadow: inset 0 0 0 .12cqw #4a3352; font: 1.05cqw var(--sign); color: var(--amber-dim); white-space: nowrap; overflow: hidden; transition: font-size .6s; }
+.pod.in .strip { color: var(--amber); text-shadow: 0 0 .7cqw rgba(255,181,71,.8); }
+.pod .front { position: relative; width: 100%; height: 8.6cqw; background: var(--chrome); clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%); }
+.pod .face {
+  position: absolute; inset: .4cqw 1.1cqw .5cqw; clip-path: polygon(0 0, 100% 0, 91% 100%, 9% 100%);
+  display: grid; place-items: center; align-content: center; gap: .2cqw;
+  background: radial-gradient(80% 70% at 50% 20%, #3a1449, #160520); transition: background .6s ease-out;
+}
+.pod .score { font: 1.5cqw var(--sign); color: var(--ink); font-variant-numeric: tabular-nums; }
+.pod .pick { display: none; font: 3.4cqw/1 var(--sign); color: #1a0622; }
+.pod .delta { display: none; font: 1.15cqw var(--sign); color: #1a0622; }
+
+.pr-bar { position: absolute; inset: auto 0 0; height: 5.2cqw; display: flex; align-items: center; gap: 2cqw; padding: 0 3.4cqw; background: linear-gradient(rgba(14,3,20,0), rgba(14,3,20,.95) 40%); font-size: 1.3em; font-weight: 600; color: var(--ink-dim); }
+.pr-bar b { color: var(--ink); font-weight: 800; }
+.pr-bar .sp { flex: 1; }
+.pr-btn { font: 800 1em var(--wide); height: 3.4cqw; padding: 0 1.8cqw; border-radius: .6cqw; cursor: pointer; display: inline-flex; align-items: center; gap: .8cqw; color: var(--ink); background: transparent; border: .12cqw solid rgba(255,244,251,.35); }
+.pr-btn.go { color: #1a0622; border: 0; background: var(--chrome); box-shadow: 0 .3cqw 1cqw rgba(0,0,0,.5); }
+.pr-btn kbd { font: .8em var(--sign); opacity: .7; }
+.pr-btn:hover { filter: brightness(1.12); }
+.pr-btn:focus-visible { outline: .25cqw solid #fff; outline-offset: .25cqw; }
+
+/* Reveal: tiles light, podium faces flood with each player's pick colour */
+.is-revealed .pr-tile .meta { opacity: 1; transform: none; }
+.is-revealed .pr-tile[data-score=pos] { background: linear-gradient(color-mix(in srgb, var(--c) 78%, #fff), var(--c)); color: #1a0622; }
+.is-revealed .pr-tile[data-score=pos] .picks { color: #3a1a40; }
+.is-revealed .pr-tile[data-score=pos] .pr-num { background: #1a0622; color: var(--c); }
+.is-revealed .pr-tile[data-score=neg] { background: linear-gradient(#4a0f22, #2a0814); }
+.is-revealed .pr-tile[data-score=neg] .pts { color: var(--bad); }
+.is-revealed .pr-tile[data-score=zero] { opacity: .4; filter: saturate(.3); }
+.is-revealed .pr-tile[data-score=zero] .pts { display: none; }
+.is-revealed .pod .face { background: radial-gradient(80% 70% at 50% 15%, color-mix(in srgb, var(--pc) 55%, #fff), var(--pc)); }
+.is-revealed .pod .score { display: none; }
+.is-revealed .pod .pick, .is-revealed .pod .delta { display: block; }
+
+.is-board .pr-stage { left: 36cqw; }
+.is-board .pr-q { font-size: 2.15em; }
+.is-board .pr-tiles { grid-template-columns: repeat(2, 1fr); }
+.is-board .pr-tile { font-size: 1.8em; }
+.is-board .pod .strip { font-size: .8cqw; }
+.pr-board {
+  position: absolute; left: 2.6cqw; top: 2.4cqw; width: 32cqw; height: 47.6cqw; padding: .55cqw; border-radius: 1.6cqw; background: var(--chrome);
+  transform: translateX(-112%); transition: transform .8s cubic-bezier(.16,1,.3,1); box-shadow: 0 1.2cqw 3cqw rgba(0,0,0,.6);
+}
+.is-board .pr-board { transform: none; }
+.pr-board .in { height: 100%; border-radius: 1.15cqw; padding: 1.6cqw 1.4cqw; background: radial-gradient(120% 60% at 50% 0%, #3e1352, #1b0726 70%); }
+.pr-board h3 { margin: 0 0 1.2cqw .4cqw; font: 1.7cqw var(--sign); color: var(--amber); }
+.pr-board .rows { list-style: none; margin: 0; padding: 0; position: relative; --rh: 5.15cqw; height: calc(8 * var(--rh)); }
+.pr-board .row { height: 4.7cqw; display: grid; grid-template-columns: 3cqw 3.6cqw 1fr auto; align-items: center; gap: .9cqw; padding: 0 1cqw 0 .6cqw; border-radius: .7cqw; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 .1cqw rgba(255,255,255,.06); }
+.pr-board .rk { height: 3cqw; display: grid; place-items: center; border-radius: .4cqw; background: #120318; font: 1.5cqw var(--sign); color: var(--amber); }
+.pr-board .ra { width: 3.6cqw; height: 3.6cqw; }
+.pr-board .info { min-width: 0; display: grid; line-height: 1.1; }
+.pr-board .nm { font-size: 1.75em; font-weight: 800; font-stretch: 110%; }
+.pr-board .sub { display: flex; gap: .8cqw; font-size: 1.25em; font-weight: 700; }
+.pr-board .gain { color: var(--amber); } .pr-board .gain.neg { color: var(--bad); } .pr-board .gain.zero { color: var(--ink-dim); }
+.pr-board .count { font: 2cqw var(--sign); }
+.mv.up { color: var(--good); } .mv.down { color: var(--bad); } .mv.same { color: var(--ink-dim); }
+
+/* Phone: the player's own podium */
+.pr-p { height: 100%; display: flex; flex-direction: column; gap: 4cqw; padding: 11cqw 5cqw 6cqw; font-size: 4cqw; }
+.pr-p .me { display: grid; grid-template-columns: 15cqw 1fr; align-items: center; gap: 3cqw; }
+.pr-p .me .head { width: 15cqw; height: 15cqw; padding: .9cqw; border-radius: 50%; background: var(--chrome); }
+.pr-p .me .desk { display: grid; gap: 1cqw; }
+.pr-p .me .strip { display: flex; justify-content: space-between; padding: 1.6cqw 3cqw; border-radius: 2cqw; background: #120318; box-shadow: inset 0 0 0 .3cqw #4a3352; font: 4.4cqw var(--sign); color: var(--amber); text-shadow: 0 0 2cqw rgba(255,181,71,.6); }
+.pr-p .me .strip small { font-size: .8em; color: var(--ink-dim); text-shadow: none; }
+.pr-p .q { margin: 0; font-size: 1.45em; font-weight: 800; font-stretch: 118%; line-height: 1.15; text-wrap: balance; }
+.pr-p .opts { list-style: none; margin: 0 -1.5cqw; padding: 1.5cqw; flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 2.6cqw; scrollbar-width: thin; scrollbar-color: var(--amber) transparent; }
+.pr-p .opt {
+  width: 100%; min-height: 15cqw; display: flex; align-items: center; gap: 3.5cqw; padding: 0 3.5cqw 0 2.4cqw; cursor: pointer; text-align: left;
+  border: 0; border-radius: 3cqw; color: var(--ink); background: linear-gradient(#2c0f3c, #210a2e); box-shadow: inset 0 -1.2cqw 0 var(--c), inset 0 0 0 .3cqw rgba(255,255,255,.08);
+  font: 700 1.2em/1.1 var(--wide); transition: background .2s ease-out, transform .15s ease-out;
+}
+.pr-p .opt:active { transform: scale(.98); }
+.pr-p .opt .pr-num { width: 10.5cqw; height: 10.5cqw; border-radius: 2cqw; font-size: 5.2cqw; }
+.pr-p .opt .tick { margin-left: auto; font-size: 7cqw; opacity: 0; transition: opacity .2s; }
+.pr-p .opt[aria-pressed=true] { background: linear-gradient(color-mix(in srgb, var(--c) 78%, #fff), var(--c)); color: #1a0622; box-shadow: 0 0 6cqw color-mix(in srgb, var(--c) 55%, transparent); }
+.pr-p .opt[aria-pressed=true] .pr-num { background: #1a0622; color: var(--c); }
+.pr-p .opt[aria-pressed=true] .tick { opacity: 1; }
+.pr-p .opt:focus-visible { outline: 1cqw solid #fff; outline-offset: 1cqw; }
+.pr-p .hint { margin: 0; text-align: center; color: var(--ink-dim); font-size: .85em; }
+</style>
+</head>
+<body class="d-podium">
+<div id="app"></div>
+<script src="shared/kit.js"></script>
+<script>
+const set = `<div class="pr-set" aria-hidden="true"><i class="ring r2"></i><i class="ring"></i><i class="floor"></i></div>`;
+const screen = (reveal) => `<div class="pr-screen"><div class="pr-in">
+  <h2 class="pr-q"><span>${QUIZ.text}</span><small>Q${QUIZ.index}/${QUIZ.total}</small></h2>
+  <ol class="pr-tiles">${QUIZ.options.map((o, i) => `
+    <li class="pr-tile" style="${optVars(i)}" data-score="${score(o.points)}"><span class="pr-num">${i + 1}</span><span class="lbl">${o.text}</span>
+      ${reveal ? `<span class="meta"><span class="pts">${pts(o.points)}</span><span class="picks">${pickers(i).length} ${pickers(i).length === 1 ? 'pick' : 'picks'}</span></span>` : ''}</li>`).join('')}
+  </ol></div></div>`;
+const pods = `<div class="pr-pods">${byBefore.map((p) => `
+  <div class="pod ${p.answered ? 'in' : ''}" style="--pc:var(--c${p.pick + 1})">
+    <span class="head">${avatar(p)}</span><span class="strip">${p.name}</span>
+    <span class="front"><span class="face"><span class="score">${p.before}</span><span class="pick">${p.pick + 1}</span><span class="delta">${pts(p.gain)}</span></span></span>
+  </div>`).join('')}</div>`;
+
+const tvq = `${set}<div class="pr-stage">${screen(false)}${pods}</div>
+  <div class="pr-bar"><span><b>${QUIZ.title}</b> · question ${QUIZ.index} of ${QUIZ.total}</span><span>${answeredCount} of ${PLAYERS.length} locked in</span><span class="sp"></span>
+    <button class="pr-btn" type="button">End room</button><button class="pr-btn go" type="button">Close question <kbd>Space</kbd></button></div>`;
+
+const tvr = `${set}<div class="pr-stage">${screen(true)}${pods}</div>
+  <section class="board pr-board" aria-label="Scoreboard"><div class="in"><h3>Leaderboard</h3>
+    <ol class="rows">${PLAYERS.map((p) => `
+      <li class="row" style="${rowVars(p)}"><span class="rk">${rank(p)}</span><span class="ra">${avatar(p)}</span>
+        <span class="info"><span class="nm">${p.name}</span><span class="sub"><span class="gain ${score(p.gain)}">${pts(p.gain)}</span>${moveIcon(p)}</span></span>${total()}</li>`).join('')}
+    </ol></div></section>`;
+
+const phone = `<div class="pr-p">
+  <header class="me"><span class="head">${avatar(ME)}</span><span class="desk"><span class="strip">${ME.name}<small>${ME.before}</small></span></span></header>
+  <h2 class="q">${QUIZ.text}</h2>
+  <ol class="opts">${QUIZ.options.map((o, i) => `
+    <li><button class="opt js-pick" type="button" style="${optVars(i)}" aria-pressed="${i === ME.pick}"><span class="pr-num">${i + 1}</span><span>${o.text}</span><span class="tick">${ICON.check}</span></button></li>`).join('')}
+  </ol>
+  <p class="hint">Question ${QUIZ.index} of ${QUIZ.total}. Change your pick any time until the host closes it.</p>
+</div>`;
+
+mount('#app', galleryHead('2-podium-row', 'Archivo Expanded 800 + Bungee for names and numbers') + frames({ tvq, tvr, phone }));
+wire();
+</script>
+</body>
+</html>
