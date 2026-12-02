@@ -1,0 +1,99 @@
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import type { ClientMessage, ServerMessage, View } from "../shared/protocol.ts";
+
+// --- Routing: a handful of paths, so the History API is enough.
+const subscribe = (onChange: () => void) => {
+  addEventListener("popstate", onChange);
+  return () => removeEventListener("popstate", onChange);
+};
+export const usePath = () => useSyncExternalStore(subscribe, () => location.pathname);
+export const navigate = (path: string, replace = false) => {
+  history[replace ? "replaceState" : "pushState"](null, "", path);
+  dispatchEvent(new PopStateEvent("popstate"));
+};
+
+// --- JSON API. Errors carry the HTTP status and any field issues from validation.
+export type ApiError = Error & { status: number; issues: { path: string; message: string }[] };
+
+export const api = async <T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> => {
+  const response = await fetch(path, {
+    method: init.method ?? "GET",
+    headers: init.body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+  if (response.status === 204) return undefined as T;
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw Object.assign(new Error(data.error ?? `Request failed (${response.status}).`), { status: response.status, issues: data.issues ?? [] });
+  return data as T;
+};
+
+// --- localStorage can throw (private mode, blocked storage); the game still works without it, minus reconnects.
+export const storage = {
+  get: (key: string) => {
+    try {
+      return localStorage.getItem(key) ?? undefined;
+    } catch {
+      return undefined;
+    }
+  },
+  set: (key: string, value: string) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  },
+};
+
+// --- The room socket. Reconnects with backoff and re-sends hello (so a refresh or a dropped Wi-Fi keeps the seat).
+export type Gone = Extract<ServerMessage, { type: "gone" }>;
+
+export const useRoom = (hello: () => ClientMessage, onJoined?: (deviceToken: string) => void) => {
+  const [view, setView] = useState<View | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [gone, setGone] = useState<Gone | null>(null);
+  const [connected, setConnected] = useState(false);
+  const socket = useRef<WebSocket | null>(null);
+  const latest = useRef({ hello, onJoined });
+  latest.current = { hello, onJoined };
+
+  useEffect(() => {
+    let stopped = false;
+    let retry = 0;
+    let timer: number | undefined;
+    const connect = () => {
+      const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
+      socket.current = ws;
+      ws.onopen = () => {
+        retry = 0;
+        setConnected(true);
+        ws.send(JSON.stringify(latest.current.hello()));
+      };
+      ws.onmessage = (event) => {
+        const message = JSON.parse(event.data) as ServerMessage;
+        if (message.type === "view") setView(message.view);
+        else if (message.type === "error") setError(message.message);
+        else if (message.type === "joined") latest.current.onJoined?.(message.deviceToken);
+        else {
+          stopped = true;
+          setGone(message);
+        }
+      };
+      ws.onclose = () => {
+        setConnected(false);
+        if (!stopped) timer = window.setTimeout(connect, Math.min(500 * 2 ** retry++, 8000));
+      };
+    };
+    connect();
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      socket.current?.close();
+    };
+  }, []);
+
+  const send = useCallback((message: ClientMessage) => {
+    setError(null);
+    if (socket.current?.readyState === WebSocket.OPEN) socket.current.send(JSON.stringify(message));
+  }, []);
+
+  return { view, error, gone, connected, send };
+};
