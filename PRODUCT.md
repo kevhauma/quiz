@@ -34,4 +34,4 @@ A configurable live quiz. The quizmaster writes questions with 2–16 answer opt
 
 ## Look and Feel
 
-Deferred. It will be decided before UI work starts. Fixed so far: options are numbered 1–16 with 8 colours cycling (the number identifies the option), and the TV view must be readable from about 3m away.
+Broadway: a Saturday-night variety show on a velvet stage, with gold, chasing bulbs, and every answer its own lit sign. See DESIGN.md. Fixed: options are numbered 1–16 with 8 colours cycling (the number identifies the option), and the TV view must be readable from about 3m away.
