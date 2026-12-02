@@ -1,0 +1,20 @@
+# Example systemd unit: runs `npm start` (after `npm ci && npm run build`) as a dedicated user.
+# Install: copy to /etc/systemd/system/quiz.service, put settings in /etc/quiz.env (see .env.example),
+# then `systemctl enable --now quiz`. A restart ends running games; saved quizzes survive.
+[Unit]
+Description=Quiz
+After=network.target
+
+[Service]
+User=quiz
+WorkingDirectory=/opt/quiz
+Environment=PORT=3000
+EnvironmentFile=-/etc/quiz.env
+ExecStart=/usr/bin/env npm start
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

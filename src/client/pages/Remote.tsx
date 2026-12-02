@@ -11,7 +11,7 @@ export default function Remote({ token }: { token: string }) {
   }, [gone]);
 
   if (gone && !gone.redirect) return <GoneScreen gone={gone} />;
-  if (!view) return <Centered>{connected ? "Loading…" : "Connecting…"}</Centered>;
+  if (!view) return <Centered>{error ?? (connected ? "Loading…" : "Connecting…")}</Centered>;
 
   const answered = view.players.filter((p) => p.answered).length;
   return (

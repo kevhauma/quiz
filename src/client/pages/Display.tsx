@@ -121,7 +121,7 @@ export default function Display({ token }: { token: string }) {
   }, [view, send]);
 
   if (gone && !gone.redirect) return <GoneScreen gone={gone} />;
-  if (!view) return <Centered>{connected ? "Loading…" : "Connecting…"}</Centered>;
+  if (!view) return <Centered>{error ?? (connected ? "Loading…" : "Connecting…")}</Centered>;
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-950 text-white">
