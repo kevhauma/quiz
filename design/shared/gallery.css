@@ -90,3 +90,7 @@ a { color: inherit; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
 }
+
+/* Round 2: two phones side by side */
+.g-phones { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 56px; }
+.g-phones .g-fig { width: 300px; max-width: 100%; }

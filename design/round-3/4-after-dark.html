@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After Dark · Quiz designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,500..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/gallery.css">
+<link rel="stylesheet" href="sn-base.css">
+<style>
+/* After Dark: near-black stage, haze, one warm key light. At Close the lights cut on wrong answers and snap on over right ones. */
+.v-dark {
+  --font: "Archivo", system-ui, sans-serif;
+  --ink: #f3ece0;
+  --ink-dim: #9a958c;
+  --rim: #ffcf86;
+  --gold: #ffcf86;
+  --key: 255, 207, 134;
+  --matte: linear-gradient(#10151d, #0a0d12);
+  --c1: #3a7bea; --c2: #f08a2c; --c3: #3fbf6a; --c4: #f2c84b;
+  --c5: #e8495a; --c6: #9a6ae8; --c7: #e86aae; --c8: #36c2b4;
+}
+.v-dark .tv, .v-dark .phone {
+  background:
+    radial-gradient(40% 30% at 50% 0%, rgba(var(--key), .16), transparent 70%),
+    radial-gradient(60% 50% at 50% 70%, rgba(60,90,120,.22), transparent 70%),
+    radial-gradient(30% 20% at 50% 100%, rgba(var(--key), .14), transparent 70%),
+    #050608;
+}
+.v-dark .sn-fx { display: block; opacity: .16; mix-blend-mode: overlay; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.v-dark .sn-stage { transition: filter .6s ease-out; }
+.v-dark .is-revealed .sn-stage { filter: brightness(.45); }
+.v-dark .sn-stage .truss { background: #0a0c10; border-color: #151a22; }
+.v-dark .sn-stage .truss::after { background-image: radial-gradient(circle at 50% 30%, rgba(var(--key), .9) 0 .2cqw, rgba(var(--key), .25) .4cqw, transparent .8cqw); background-size: 14.4cqw 2.4cqw; }
+.v-dark .sn-stage .wall { display: none; }
+.v-dark .sn-stage .b1, .v-dark .sn-stage .b4, .v-dark .sn-stage .b3 { display: none; }
+.v-dark .sn-stage .b2 { left: 50%; width: 70cqw; height: 40cqw; top: -2cqw; margin-left: -35cqw; animation: none; transform: none; background: linear-gradient(rgba(var(--key), .22), rgba(var(--key), .05) 60%, transparent); clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); filter: blur(.6cqw); }
+.v-dark .sn-stage .stairs { background: linear-gradient(90deg, #050608, transparent 15% 85%, #050608), repeating-linear-gradient(rgba(var(--key), .7) 0 .12cqw, #0d1015 .12cqw 2.9cqw); filter: drop-shadow(0 0 1.2cqw rgba(var(--key), .35)); }
+.v-dark .sn-stage .floor { background: radial-gradient(40% 100% at 50% 100%, rgba(var(--key), .12), transparent 70%); border-top: 0; }
+
+.v-dark .sn-glass { background: var(--matte); border: 0; box-shadow: inset 0 .12cqw 0 rgba(var(--key), .45), 0 1.2cqw 3cqw rgba(0,0,0,.8); }
+.v-dark .sn-q { border-radius: .4cqw; font: 800 3.2em/1.05 var(--font); font-stretch: 62%; letter-spacing: .04em; text-shadow: 0 0 2cqw rgba(var(--key), .25); box-shadow: inset 0 .14cqw 0 rgba(var(--key), .7), 0 -2cqw 6cqw rgba(var(--key), .12), 0 1.2cqw 3cqw rgba(0,0,0,.8); }
+.v-dark .sn-q .cnt { border-right: .08cqw solid rgba(var(--key), .25); font-stretch: 62%; color: var(--rim); font-size: 1.15em; }
+.v-dark .sn-opts { gap: .9cqw; }
+.v-dark .sn-opt { border: 0; border-radius: .4cqw; background: var(--matte); box-shadow: inset 0 .1cqw 0 rgba(255,255,255,.08), inset 0 -.28cqw 0 var(--c), 0 1cqw 2cqw rgba(0,0,0,.7); font: 800 2.3em var(--font); font-stretch: 70%; letter-spacing: .07em; transition: opacity .15s, filter .15s, box-shadow .15s; }
+.v-dark .sn-num { border-radius: .3cqw; width: 3.3cqw; height: 3.3cqw; background: var(--c); color: #050608; font-stretch: 70%; }
+.v-dark .sn-opt .flood { inset: 0; border-radius: .4cqw; background: radial-gradient(ellipse 70% 130% at 50% -30%, rgba(var(--key), .65), transparent 70%), linear-gradient(color-mix(in srgb, var(--c) 45%, #10151d), color-mix(in srgb, var(--c) 25%, #0a0d12)); transition: opacity .1s steps(1) .35s; }
+.v-dark .sn-picks small { color: var(--ink-dim); }
+.v-dark .sn-pts { right: .9cqw; padding: .3cqw .9cqw; border-radius: .2cqw; background: transparent; color: var(--gold); box-shadow: inset 0 0 0 .1cqw rgba(var(--key), .7); font: 900 1.9cqw var(--font); font-stretch: 70%; text-shadow: 0 0 1.4cqw rgba(var(--key), .7); }
+.v-dark .sn-picks { margin-right: 7.6cqw; }
+.v-dark .sn-opt[data-score=neg] .sn-pts { background: transparent; color: #ff6a6a; box-shadow: inset 0 0 0 .1cqw rgba(255,106,106,.7); text-shadow: 0 0 1.4cqw rgba(255,106,106,.6); }
+.v-dark .is-revealed .sn-opt[data-score=zero] { opacity: .24; filter: none; }
+.v-dark .is-revealed .sn-opt[data-score=neg] { opacity: .55; }
+.v-dark .is-revealed .sn-opt[data-score=pos] { box-shadow: inset 0 .14cqw 0 rgba(var(--key), .9), inset 0 -.28cqw 0 var(--c), 0 -1.4cqw 4cqw rgba(var(--key), .3), 0 1cqw 2cqw rgba(0,0,0,.7); }
+
+.v-dark .sn-col .row { border: 0; border-radius: .4cqw; font: 800 1.6em var(--font); font-stretch: 70%; letter-spacing: .06em; }
+.v-dark .sn-col .row::before { background: radial-gradient(ellipse 70% 130% at 50% -30%, rgba(var(--key), .5), transparent 70%), linear-gradient(color-mix(in srgb, var(--pc) 50%, #10151d), color-mix(in srgb, var(--pc) 28%, #0a0d12)); }
+.v-dark .sn-col .lamp { background: #1a1c20; border-color: #050608; }
+.v-dark .sn-col .in .lamp { background: rgb(var(--key)); box-shadow: 0 0 .9cqw rgba(var(--key), .9); }
+.v-dark .sn-col .rk, .v-dark .sn-col .count { color: var(--rim); }
+.v-dark .sn-col .pk i { border-radius: .3cqw; color: #050608; background: var(--pc); }
+.v-dark .is-revealed .sn-col .row { box-shadow: inset 0 .14cqw 0 rgba(var(--key), .8), 0 1cqw 2cqw rgba(0,0,0,.7); }
+.v-dark .is-board .sn-col .row { box-shadow: inset 0 .12cqw 0 rgba(var(--key), .35), 0 1cqw 2cqw rgba(0,0,0,.7); }
+
+.v-dark .sn-bar { background: linear-gradient(rgba(5,6,8,0), #050608 40%); font-stretch: 70%; letter-spacing: .1em; }
+.v-dark .sn-bar .meter i { border-radius: 0; background: #1a1c20; }
+.v-dark .sn-bar .meter i.on { background: rgb(var(--key)); box-shadow: 0 0 .6cqw rgba(var(--key), .8); }
+.v-dark .sn-btn { border-radius: .3cqw; border-color: rgba(var(--key), .35); font-stretch: 70%; letter-spacing: .1em; }
+.v-dark .sn-btn.go { background: rgb(var(--key)); color: #1a1006; border: 0; box-shadow: 0 0 2cqw rgba(var(--key), .35); }
+
+/* Phone */
+.v-dark .sn-p .top { border-radius: 1cqw; }
+.v-dark .sn-p .top b { font-stretch: 70%; letter-spacing: .08em; }
+.v-dark .sn-p .q { border-radius: 1cqw; font: 800 1.55em/1.08 var(--font); font-stretch: 62%; letter-spacing: .04em; }
+.v-dark .sn-p .opt { border: 0; border-radius: 1cqw; background: var(--matte); box-shadow: inset 0 .3cqw 0 rgba(255,255,255,.06), inset 0 -1cqw 0 var(--c); font: 800 1.3em var(--font); font-stretch: 70%; letter-spacing: .08em; }
+.v-dark .sn-p .opt .sn-num { border-radius: .8cqw; width: 10cqw; height: 10cqw; color: #050608; background: var(--c); }
+.v-dark .sn-p .opt[aria-pressed=true] { background: radial-gradient(ellipse 70% 130% at 50% -30%, rgba(var(--key), .6), transparent 70%), linear-gradient(color-mix(in srgb, var(--c) 45%, #10151d), color-mix(in srgb, var(--c) 25%, #0a0d12)); box-shadow: inset 0 .4cqw 0 rgba(var(--key), .9), inset 0 -1cqw 0 var(--c), 0 -3cqw 8cqw rgba(var(--key), .2); }
+.v-dark .sn-p .opt .tick { background: rgb(var(--key)); color: #1a1006; }
+.v-dark .sn-p .res { border: 0; border-radius: 1cqw; background: radial-gradient(ellipse 70% 130% at 50% -30%, rgba(var(--key), .6), transparent 70%), linear-gradient(color-mix(in srgb, var(--c) 45%, #10151d), color-mix(in srgb, var(--c) 25%, #0a0d12)); box-shadow: inset 0 .4cqw 0 rgba(var(--key), .9), inset 0 -1cqw 0 var(--c); }
+.v-dark .sn-p .res .sn-num { border-radius: .8cqw; color: #050608; }
+.v-dark .sn-p .res b { font-stretch: 70%; letter-spacing: .06em; }
+.v-dark .sn-p .res .big { border-radius: .5cqw; background: transparent; color: var(--gold); box-shadow: inset 0 0 0 .3cqw rgba(var(--key), .7); text-shadow: 0 0 3cqw rgba(var(--key), .7); }
+.v-dark .sn-p .stand { border-radius: 1cqw; }
+.v-dark .sn-p .stand .row { background: transparent; border-radius: .6cqw; font-stretch: 70%; letter-spacing: .06em; }
+.v-dark .sn-p .stand .row.me { background: rgb(var(--key)); color: #1a1006; box-shadow: 0 0 5cqw rgba(var(--key), .3); }
+.v-dark .sn-p .stand .me .rk, .v-dark .sn-p .stand .me .mv { color: #1a1006; }
+</style>
+</head>
+<body class="sn v-dark">
+<div id="app"></div>
+<script src="../shared/kit.js"></script>
+<script src="sn.js"></script>
+<script>snMount('4-after-dark', 'Archivo Narrow 800 (62–70% width), tracked caps');</script>
+</body>
+</html>

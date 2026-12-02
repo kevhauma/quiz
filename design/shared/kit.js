@@ -14,6 +14,34 @@ const DESIGNS = [
     thesis: 'A modern broadcast graphics package. Drenched teal, skewed white slabs, a score bug and contestant cards, with wipes instead of fades.' },
 ];
 
+// Round 2: iterations of the three winners + two new directions in the same live-TV vibe.
+const DESIGNS_R2 = [
+  { slug: '1-studio-night-ii', name: 'Studio Night II', closeness: 5,
+    thesis: 'The homage, pushed. The contestant column is the scoreboard: at Close every plate floods with its player’s pick, then the column widens into the standings and re-sorts.' },
+  { slug: '2-marquee-ii', name: 'Marquee II', closeness: 3,
+    thesis: 'The variety show, staged. A gold proscenium frames the whole screen, the answers are ticket stubs, and at the reveal the house curtain parts on the standings.' },
+  { slug: '3-on-air-ii', name: 'On Air II', closeness: 1,
+    thesis: 'The broadcast, gone live. Contestants are camera feeds whose name straps take the colour of their pick, and a ticker writes headlines from the rank changes.' },
+  { slug: '4-big-board', name: 'Big Board', closeness: 2,
+    thesis: 'Seventies prime time. A striped brown-and-orange set around a big answer board whose panels flip over at Close to show their points.' },
+  { slug: '5-arena', name: 'Arena', closeness: 2,
+    thesis: 'The stadium big screen. An LED wall with a visible pixel grille and a crawling ticker; the answers are lanes, and at the reveal the picks race across them.' },
+];
+
+// Round 3: five directions inside Studio Night.
+const DESIGNS_R3 = [
+  { slug: '1-full-volume', name: 'Full Volume', closeness: 5,
+    thesis: 'Studio Night, bolder. Answers become solid slabs of colour, the lights sweep in the option colours, and the reveal crushes the wrong answers and lifts the right ones.' },
+  { slug: '2-studio-2004', name: 'Studio 2004', closeness: 5,
+    thesis: 'Studio Night as a 2004 console game: a low-poly set with flat lighting, chunky chamfered frames in faceted chrome with a travelling shine, and glossy plastic answer slabs.' },
+  { slug: '3-studio-now', name: 'Studio Now', closeness: 3,
+    thesis: 'Studio Night as a broadcast would build it today: an LED-volume backdrop, flat dark panels with hairlines, a wide modern display face, smooth blur-and-scale motion.' },
+  { slug: '4-after-dark', name: 'After Dark', closeness: 3,
+    thesis: 'Studio Night, cinematic. A near-black stage in haze with one warm key light; at Close the lights cut on the wrong answers and snap on over the right ones.' },
+  { slug: '5-cel-shaded', name: 'Cel Shaded', closeness: 4,
+    thesis: 'Studio Night drawn as a cartoon: thick ink outlines, flat two-tone shading, a halftone backdrop and squash-and-stretch on every reveal.' },
+];
+
 const QUIZ = {
   title: 'Friday Night Trivia',
   index: 4,
@@ -81,11 +109,11 @@ const mini = (list) => list.map(avatar).join('');
 
 const mount = (sel, html) => { document.querySelector(sel).innerHTML = html; };
 
-function galleryHead(slug, fonts) {
-  const i = DESIGNS.findIndex((d) => d.slug === slug);
-  const d = DESIGNS[i];
-  const prev = DESIGNS[(i + DESIGNS.length - 1) % DESIGNS.length];
-  const next = DESIGNS[(i + 1) % DESIGNS.length];
+function galleryHead(slug, fonts, list = DESIGNS) {
+  const i = list.findIndex((d) => d.slug === slug);
+  const d = list[i];
+  const prev = list[(i + list.length - 1) % list.length];
+  const next = list[(i + 1) % list.length];
   document.title = `${d.name} · Quiz designs`;
   return `
   <nav class="g-nav" aria-label="Designs">
@@ -123,7 +151,7 @@ function wire() {
     }, { threshold: 0.5 }).observe(frame);
   });
   document.querySelectorAll('[data-replay]').forEach((b) =>
-    b.addEventListener('click', () => playReveal(document.getElementById(b.dataset.replay))));
+    b.addEventListener('click', () => b.dataset.replay.split(' ').forEach((id) => playReveal(document.getElementById(id)))));
   document.addEventListener('click', (e) => {
     const b = e.target.closest('.js-pick');
     if (!b) return;
@@ -147,6 +175,30 @@ const frames = ({ tvq, tvr, phone }) => `
       <figure class="g-fig g-narrow">
         <div class="phone" data-picks><div class="scr">${phone}</div></div>
         <figcaption>Player phone · answering (tap to change pick)</figcaption>
+      </figure>
+    </div>
+  </main>`;
+
+// Round 2 layout: both TV frames full width, then the phone answering and the phone at reveal.
+const frames2 = ({ tvq, tvr, phone, phoneR }) => `
+  <main class="g-board">
+    <figure class="g-fig">
+      <div class="tv" id="tvq"><div class="scr">${tvq}</div></div>
+      <figcaption>TV · question, <b>PC control</b> (host bar along the bottom)</figcaption>
+    </figure>
+    <figure class="g-fig">
+      <div class="tv is-revealed is-board is-settled" id="tvr" data-reveal><div class="scr">${tvr}</div></div>
+      <figcaption>TV · reveal + scoreboard, <b>phone control</b> (no bar)
+        <button class="g-replay" type="button" data-replay="tvr phr">${ICON.replay}Replay reveal</button></figcaption>
+    </figure>
+    <div class="g-phones">
+      <figure class="g-fig">
+        <div class="phone" data-picks><div class="scr">${phone}</div></div>
+        <figcaption>Player phone · answering (tap to change pick)</figcaption>
+      </figure>
+      <figure class="g-fig">
+        <div class="phone is-revealed is-board is-settled" id="phr" data-reveal><div class="scr">${phoneR}</div></div>
+        <figcaption>Player phone · reveal (own row highlighted)</figcaption>
       </figure>
     </div>
   </main>`;

@@ -1,8 +1,8 @@
 # Quiz: design document
 
-Status: **five directions on the table, none chosen yet.** Part 1 applies whichever direction wins. Part 2 describes the five. Once one is picked, Part 2 shrinks to that one's tokens and the rest are deleted.
+Status: **round 3. Studio Night is the chosen world; five directions within it are on the table.** Round 1 narrowed the field to Studio Night, Marquee and On Air, and round 2 picked Studio Night. Part 1 applies whichever direction wins. Part 2 describes the five round 3 directions. Once one is picked, Part 2 shrinks to that one's tokens.
 
-Mockups: open `design/index.html` in a browser. Each direction page shows the same moment, question 4 of 10, three ways: the TV in PC control, the TV reveal with the scoreboard in phone control, and a player's phone (tap an option to change the pick; "Replay reveal" reruns the reveal animation).
+Mockups: open `design/round-3/index.html` in a browser (earlier rounds: `design/round-2/index.html`, `design/index.html`). Each page shows the same moment, question 4 of 10: the TV in PC control, the TV reveal with the scoreboard in phone control, the player's phone while answering (tap to change the pick), and the player's phone at the reveal. "Replay reveal" reruns both reveal animations.
 
 ---
 
@@ -88,113 +88,74 @@ On the game screens, glow, spotlight washes, bulb halos and stage haze are allow
 
 ---
 
-## Part 2: The five directions
+## Part 2: Studio Night, five directions (round 3)
 
-The directions run from a close homage (5/5) to a loose take (1/5).
+**Studio Night is the chosen world.** Every direction below keeps its structure, built once in `design/round-3/sn.js` and `sn-base.css`:
 
-### 1. Studio Night: closeness 5/5
+- a question banner across the top, with the question count on its left;
+- numbered answer panels in a column on the left;
+- a contestant column on the right that **becomes the scoreboard**: plates during the question, plates lit in each player's pick colour at Close, then the column widens into the standings and re-sorts;
+- the stage staircase in the centre, and the host bar along the bottom in PC control.
 
-**Thesis:** the homage. A night-time studio with glossy navy glass panels, chunky outlined answer frames, a column of contestant plates and a lit staircase centre stage.
+The directions differ only in rendering, so any of them can be combined with details from another (for example, Studio Now's layout calm with Full Volume's solid answer slabs).
 
-| Token | Value | Role |
-|---|---|---|
-| ground | `#0a1a3c → #030817` | Studio night |
-| glass | `#2160a8 / #154383 \| #0c2a5c / #0a2252` | Panels. The hard colour break at 46/52% is the glossy horizon line |
-| rim | `#6fd0ff` | Panel edges, answered lamps, ranks |
-| ink / ink-dim | `#f2f7ff` / `#a9c1e6` | Text |
-| gold | `#ffd75a` (tag gradient `#fff0a8 → #ffc21f`) | Points, primary button |
-| c1–c8 | `#2f7bff #ff8a1f #35d04a #ffd21f #ff3b4f #a35bff #ff5fb7 #1fd6c9` | Options |
+### 1. Full Volume: bolder
 
-- **Type:** M PLUS Rounded 1c, 800–900, all caps with slight tracking. Rounded and heavy, like PS2-era quiz type.
-- **Signature move:** glass panels with a hard horizon highlight, and answer frames outlined in their colour with a soft emitted glow.
-- **Reveal:** scoring panels fill with their colour and a gold capsule pops out of the right edge. Zero-point panels desaturate.
-- **Phone:** the same glass language, full-width outlined buttons. The picked one fills with colour and gets a white check disc.
-- **Risk:** the closest to the source. It is the most familiar look and the least our own. With 16 players the right column needs two columns of 8 plates.
+- **Answers are solid slabs of colour**, not outlined frames. Each has a glossy top half, a darker 3D bottom edge, a white rim, and a navy number disc with the number in the option colour. Text uses the per-colour ink tokens.
+- **The banner runs edge to edge**, with gold rules above and below and a gold question count.
+- **The stage lights sweep in the option colours** (pink, blue, yellow, teal), blended with `screen`.
+- **The reveal crushes and lifts.** Wrong answers shrink, slide back and go grey (20%). Right answers scale up 5% with a white flash and a white ring. A penalty answer shakes. Points tags are bigger and tilted. Contestant plates flood with *solid* pick colours and pop.
+- **Tokens:** `c1–c8 #1f6bff #ff7a00 #12c93a #ffd000 #ff1f3d #9a3dff #ff3fae #00d2c4`, ink `i1–i8 #fff #2a1200 #022a0c #2e2400 #fff #fff #3a0020 #00302c`, gold `#ffd23a`. M PLUS Rounded 1c 900, one size up everywhere.
+- **Risk:** the most tiring to look at for 10+ questions. Six solid slabs is the limit before the screen gets busy; at 13–16 options, drop back to outlined frames.
 
-### 2. Podium Row: closeness 4/5
+### 2. Studio 2004: older (redone)
 
-**Thesis:** the set itself. The question sits on a chrome-framed overhead screen, and the players stand behind a row of podiums. **At Close, every podium face floods with the colour and number of that player's pick**, so "picks per option" becomes part of the set.
+Studio Night as a 2004 console game: **low poly, flat lighting, high contrast, chunky, chrome and glossy plastic.**
 
-| Token | Value | Role |
-|---|---|---|
-| ground | `#2a0a38 → #17061f → #0e0314` + magenta wash `#d6237f` | Plum studio |
-| chrome | `#fdfdff → #c7c7d8 → #75758f → #d9d9e6` | Screen bezel, podiums, primary button |
-| amber / amber-dim | `#ffb547` / `#6b4a72` | Name strips (lit when the player has answered), leaderboard |
-| ink / ink-dim | `#fff4fb` / `#c9a9d6` | Text |
-| c1–c8 | `#2e7cf6 #ff8c1a #2fcf5c #ffd60a #ff3b5c #9d5cff #ff63c3 #19d3c5` | Options, podium floods |
+- **Low-poly set.** The backdrop is a jittered grid of triangles, each filled with one flat colour (no gradient inside a facet), brighter towards the stage. It's generated in the page (about 220 facets, deterministic seed), so it scales to any screen and is not an image file. The beams are flat translucent wedges, the staircase is hard bands, and the truss lamps are faceted diamonds.
+- **Flat lighting, high contrast.** No glow, no blur and no soft shadows anywhere. Shading is two or three flat tones per surface, with white or near-black text on saturated plastic.
+- **Chunky chamfered frames in faceted chrome.** Every panel has cut corners (an 8-point clip) and a thick chrome border whose bands are hard-stopped at an angle (`#fff / #c7d0dd / #56637a / #eef2f7 / #98a4b8 / #66728a`), so the metal itself looks low poly. A white **shine sweeps across** the banner, the answers (staggered) and the host bar every 6 s.
+- **Glossy plastic surfaces.** Inside the chrome, each slab is opaque plastic in its option colour: a lighter top 68%, a darker bottom band, and a hard specular stripe across the top third. Answer numbers sit in chrome hexagons with a dark plastic centre.
+- **Type:** Titan One, chunky, with no outlines; dark ink on light plastics (`i1–i8`) for contrast. Arimo Bold for small labels.
+- **Reveal:** right answers get a gold chrome frame, nudge right and blink white in hard steps. Wrong answers turn to dull grey plastic. Contestant plates switch to their pick-colour plastic, then back to navy as the column widens into the standings.
+- **Kept from the first 2004 take:** the TV-safe margin (everything 7.5% in from the edges). Dropped: scanlines, banded backgrounds and outlined text.
+- **Tokens:** `c1–c8 #1e5cff #ff7b00 #14b83c #ffd000 #f0142f #8a2be2 #ff3ea5 #00bfae`, navy plastic `#1f4596 / #132d68`, dull plastic `#5a6680 / #3d475c`, gold plastic `#ffe24a / #dba200`, gold chrome for the selected and correct states.
+- **Risk:** the clip-path chamfers rule out soft drop shadows (a clip cuts them off), which suits the flat-lighting brief. With 16 options the frames need to get thinner (`--bw` down to 0.35% of width) so the plastic stays readable.
 
-- **Type:** Archivo at its widest (`font-stretch: 125%`), weight 800, for questions. Bungee for names, numbers and scores, like signage.
-- **Reveal:** tiles light up and podium faces flood with colour (number + gain). The leaderboard tower slides in from the left while the stage slides right to make room.
-- **Phone:** your own podium strip at the top. Answer tiles have a coloured bottom bar, and the picked tile floods with its colour, as your podium will on the TV.
-- **Risk:** the most complex layout. With 16 players the podiums need two staggered rows, which shrinks the overhead screen. On the reveal, podium names get small, so the leaderboard has to carry the names.
+### 3. Studio Now: modern
 
-### 3. Marquee: closeness 3/5
+- **Today's broadcast build:** an LED-volume backdrop (large soft colour fields drifting slowly), a faint LED-tile grid near the floor, and thin light lines in place of the lit staircase.
+- **Flat panels:** 5% white on near-black, 1 px hairlines, a light backdrop blur. Option colour lives in a rounded number tile.
+- **Sentence case.** Unbounded (wide, modern) for the question and numbers, Manrope 700 for everything else.
+- **The reveal:** right answers fill with their colour from the left (a scaled wipe) and nudge right. Wrong ones fade and blur slightly. Points sit in a white tag.
+- **Tokens:** ground `#05070f`, panel `rgba(255,255,255,.055)`, line `rgba(255,255,255,.12)`, `c1–c8 #3d7bff #ff8a3d #34d27a #ffd33d #ff4d6a #9b6bff #ff6fcf #2ad4c8`.
+- **Risk:** the least Buzz! of the five. Next to the others it can read as "a nice app" rather than "a game show"; the drifting backdrop does a lot of the work.
 
-**Thesis:** a Saturday-night variety show. A velvet curtain, a gold marquee sign with chasing bulbs, cream ticket-stub answers with casino-chip numbers.
+### 4. After Dark: cinematic
 
-| Token | Value | Role |
-|---|---|---|
-| ground | velvet folds `#3e0610 / #741020 / #8a1726` | Curtain |
-| gold / gold-lt / gold-dk | `#eab54e` / `#ffe39a` / `#8f5f17` | Sign frame, plaques, stamps, primary button |
-| bulb | `#fff6d0` | Chaser bulbs, answered mirrors |
-| ticket / tink | `#f7e8c6` / `#3a0a10` | Answer tickets and their ink |
-| ink / ink-dim | `#fff3d9` / `#e3b9a0` | Text on velvet |
-| c1–c8 | `#2d6fe0 #f07d14 #2aa84a #f2c40c #e2283c #8a4ce0 #e8509e #12a99c` | Chip colours |
+- **A near-black stage in haze with one warm key light** (`rgb(255,207,134)`) falling on the banner. Film grain (an SVG noise overlay), and staircase edges picked out in thin amber lines.
+- **Matte panels** with a warm top rim light. The option colour shows as a strip along the bottom edge and as the number tile.
+- **Type:** Archivo at 62–70% width, 800, tracked caps.
+- **The reveal is a lighting cue:** the whole stage dims to 45%, wrong answers drop to about 25%, and right answers *snap* on (a hard cut, no fade) with a warm pool of light from above. Points glow in warm outline tags.
+- **Risk:** a dark screen in a lit living room loses contrast. Test it on a real TV in daylight; a "lights on" variant may be needed.
 
-- **Type:** Alfa Slab One for the question, numbers and totals. Josefin Sans 700 in tracked caps for answers and labels.
-- **Signature move:** bulbs chase around the sign (a rotating conic mask over a dot field). At Close they flash, and gold foil stamps slam onto the scoring tickets.
-- **Phone:** a gold name plaque, a mini marquee for the question, ticket buttons. The picked ticket turns gold.
-- **Risk:** cream tickets are the brightest thing in a dark room. Their 2.3%-of-width answer type sits on a light ground, so test them on a real TV for glare.
+### 5. Cel Shaded: cartoon
 
-### 4. Jelly: closeness 2/5
-
-**Thesis:** a console menu from around 2002. A deep-blue particle haze with faint orbit rings, glossy gel capsules for answers, floating bubbles for the players.
-
-| Token | Value | Role |
-|---|---|---|
-| ground | `#0b4d8f → #06305f → #021630` | Deep blue |
-| frost | white 20% → 5%, 1cqw backdrop blur, 35% white edge | Question pill, scoreboard, host bar |
-| aqua | `#5fdcff` | Count orb, ranks, primary button |
-| ink / ink-dim | `#f4fbff` / `#a7c9e6` | Text |
-| c1–c8 | `#2a7bff #ff9a1f #3fd35c #ffd51f #ff3d5a #9c55ff #ff6fc6 #1ed8cb` | Gel colours |
-| i1–i8 | `#fff #3a1800 #06300f #3a2b00 #fff #fff #3d0526 #003a35` | Ink on each gel |
-
-- **Type:** Nunito 900 for everything you read. Michroma (wide, technical) only for numbers.
-- **Signature move:** at Close, wrong answers *drain* to clear glass while scoring ones keep their jelly, pulse, and sprout a points bubble with a springy overshoot.
-- **Phone:** gel capsules. The picked one gets a white ring and a check bubble.
-- **Risk:** frosted glass and gels are expensive to render on a cheap TV-stick browser. The dark-on-colour ink tokens are mandatory, not optional.
-
-### 5. On Air: closeness 1/5
-
-**Thesis:** a modern broadcast graphics package. A drenched teal ground with one diagonal band, skewed white slabs, a score bug, contestant cards, and wipes instead of fades.
-
-| Token | Value | Role |
-|---|---|---|
-| ground / band | `#053f39` / `#0a5a50` | Drenched teal, diagonal band |
-| slab / ink | `#ffffff` / `#0b1715` | Question and answer slabs, the scoreboard panel |
-| gold | `#ffc928` | Rule under the question, score bug, points, primary button |
-| on / on-dim | `#eafff9` / `#9fd6cb` | Text on teal and ink |
-| c1–c8 | `#2b6ff2 #ff8418 #27c24f #ffd000 #f0354b #8f4ff0 #ff5cb4 #10c6b6` | Number tabs |
-| i1–i8 | `#fff #2a1300 #04240c #2e2400 #fff #fff #3a0522 #002e2a` | Ink on each tab |
-
-- **Type:** Big Shoulders Display 900 for the question, numbers and totals. Barlow Semi Condensed 700 in caps for answers and names.
-- **Signature move:** everything enters as a hard wipe (`cubic-bezier(.7,0,.2,1)`). Gold points blocks wipe out from the scoring bars, zero-point bars slide back, and the standings panel wipes in from the right.
-- **Phone:** a skewed name bar, a white question slab bleeding off the left edge, stacked bars. The picked bar fills with its option colour.
-- **Risk:** furthest from Buzz!, so the least nostalgic. Its clarity and speed of reading are the best of the five.
+- **Drawn, not rendered:** thick navy ink outlines (`#0b1640`) on everything, flat two-tone shading (hard stop at 38–40%), hard ink shadows, and a halftone dot backdrop.
+- **Type:** Lilita One, white with an ink outline, so it reads on every option colour without per-colour ink.
+- **The reveal bounces:** right answers squash and stretch, then get a white ring. Wrong answers sag and tilt. Contestant plates wobble one after another as they flood. Points badges pop in tilted.
+- **Tokens:** ground `#2a6ef0 / #1c55cf`, ink `#0b1640`, highlight yellow `#ffd21f`, the round-1 option colours.
+- **Risk:** very playful. That suits a party crowd but may feel childish for a pub quiz. The ink outlines are the identity: every new component needs them, or it looks unfinished.
 
 ---
 
 ## Recommendation
 
-**Build Studio Night, and take one move from Podium Row:** at Close, each contestant plate floods with the colour and number of that player's pick.
-
-Studio Night is closest to the brief, has the simplest layout to scale to 16 options and 16 players (two columns of plates), and its glass panels carry over to the lobby, podium and phone without new ideas. What it lacks is a moment of its own. The plate flood gives the reveal that moment, and it fits a contestant column far more easily than a row of podiums does.
-
-If you'd rather have a look that is clearly yours instead of an homage, On Air is the strongest of the loose takes.
+**Full Volume or the new Studio 2004.** Full Volume is the bolder Studio Night and reads best from 3 m. The redone Studio 2004 has the strongest identity in the set: chrome, plastic and facets nobody would mistake for a generic app. It's also the closest to what a PS2 quiz actually looked like. If the colour slabs feel too loud over a whole quiz, Studio Now is the calm fallback in the same structure.
 
 ## Next
 
-1. Pick a direction (or the combination above).
+1. Pick a direction (or a combination; they share one markup file, so mixing is cheap).
 2. Draw the remaining screens in it: lobby, podium, host remote, join flow, and the quizmaster screens (palette and type only, standard controls).
 3. Add the answered count to PLAN.md's room messages.
 4. Self-host the chosen fonts.

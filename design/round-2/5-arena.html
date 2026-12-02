@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arena · Quiz designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/gallery.css">
+<style>
+.d-arena {
+  --font: "Saira Condensed", system-ui, sans-serif;
+  --panel: #07080a;
+  --amber: #ffb21e;
+  --amber-off: #3a2b10;
+  --led: #f5f1e6;
+  --led-dim: #8f8a7e;
+  --good: #3dff7a;
+  --bad: #ff4a4a;
+  --c1: #2f7dff; --c2: #ff8a1c; --c3: #2fe05a; --c4: #ffd81e;
+  --c5: #ff3347; --c6: #a259ff; --c7: #ff5cc8; --c8: #19e0d0;
+  --i1: #fff; --i2: #07080a; --i3: #07080a; --i4: #07080a;
+  --i5: #fff; --i6: #fff; --i7: #07080a; --i8: #07080a;
+}
+.d-arena .tv, .d-arena .phone { font-family: var(--font); color: var(--led); background: var(--panel); }
+.d-arena .tv { box-shadow: 0 18px 50px -20px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.06), inset 0 0 0 .6cqw #15181c; }
+
+/* The pixel grille and module seams sit over everything: this is what makes it an LED wall */
+.ar-grille {
+  position: absolute; inset: 0; z-index: 20; pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.7) .08cqw, transparent .08cqw) 0 0 / 12.5cqw 100%,
+    linear-gradient(rgba(0,0,0,.7) .08cqw, transparent .08cqw) 0 0 / 100% 14.0625cqw,
+    radial-gradient(circle, transparent .1cqw, rgba(0,0,0,.55) .19cqw) 0 0 / .36cqw .36cqw;
+}
+.ar-glow { text-shadow: 0 0 .5cqw currentColor; }
+
+.ar-crawl { position: absolute; left: 0; right: 0; top: 1cqw; height: 3.6cqw; overflow: hidden; display: flex; align-items: center; background: #0d0b06; border-block: .12cqw solid var(--amber-off); color: var(--amber); }
+.ar-crawl .run { display: flex; align-items: center; white-space: nowrap; animation: ar-run 24s linear infinite; }
+.ar-crawl span { padding: 0 2cqw; font-size: 2.2em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.ar-crawl i { width: .8cqw; height: .8cqw; background: var(--amber); transform: rotate(45deg); flex: none; }
+@keyframes ar-run { to { transform: translateX(-50%); } }
+
+.ar-q { position: absolute; left: 4cqw; right: 30cqw; top: 6.6cqw; margin: 0; min-height: 9cqw; display: flex; align-items: center; font-size: 3.5em; font-weight: 800; line-height: 1; letter-spacing: .01em; text-transform: uppercase; text-wrap: balance; }
+
+.ar-lanes { list-style: none; margin: 0; padding: 0; position: absolute; left: 4cqw; right: 30cqw; top: 17.6cqw; display: grid; grid-auto-rows: 4.5cqw; gap: .9cqw; }
+.lane { position: relative; display: flex; align-items: stretch; transition: opacity .5s; }
+.lane .no { flex: none; width: 5.4cqw; display: grid; place-items: center; background: var(--c); color: var(--ci); font-size: 3.2em; font-weight: 900; }
+.lane .track { position: relative; flex: 1; display: flex; align-items: center; padding: 0 1.8cqw; overflow: hidden; background: repeating-linear-gradient(90deg, #12151a 0 9.6cqw, #1a1e24 9.6cqw 9.75cqw); box-shadow: inset 0 -.35cqw 0 var(--c); }
+.lane .txt { position: relative; z-index: 1; flex: 1; font-size: 2.4em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.lane .race { position: absolute; left: 0; top: 0; bottom: .35cqw; width: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 35%, transparent), color-mix(in srgb, var(--c) 70%, transparent)); box-shadow: inset -.5cqw 0 0 var(--c); transition: width 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--d) * 120ms); }
+.lane .cnt { position: relative; z-index: 1; font-size: 2.2em; font-weight: 900; opacity: 0; transition: opacity .3s .8s; }
+.lane .cnt small { font-size: .55em; font-weight: 700; color: var(--led-dim); margin-left: .3cqw; letter-spacing: .06em; text-transform: uppercase; }
+.lane .pts { flex: none; width: 0; display: grid; place-items: center; overflow: hidden; background: #0d0b06; color: var(--amber); font-size: 2.6em; font-weight: 900; transition: width .4s cubic-bezier(.7,0,.2,1) 1.2s; }
+.lane[data-score=pos] .pts { color: var(--good); }
+.lane[data-score=neg] .pts { color: var(--bad); }
+.is-revealed .lane .race { width: calc(var(--share) * 100%); }
+.is-revealed .lane .cnt { opacity: 1; }
+.is-revealed .lane .pts { width: 9cqw; }
+.is-revealed .lane[data-score=pos] .pts { animation: ar-flash .3s steps(2, jump-none) 4 1.6s; }
+@keyframes ar-flash { 50% { color: var(--panel); } }
+.is-revealed .lane[data-score=zero] { opacity: .45; }
+
+.ar-roster { position: absolute; right: 4cqw; top: 6.6cqw; width: 23cqw; height: 42.3cqw; padding: 1.2cqw 1.4cqw; background: #0d0f12; box-shadow: inset 0 0 0 .12cqw #23272d; }
+.ar-roster h3, .ar-board h3 { margin: 0 0 .8cqw; display: flex; justify-content: space-between; font-size: 1.9em; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+.ar-roster h3 span { color: var(--led-dim); letter-spacing: .04em; }
+.ar-roster ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55cqw; }
+.ar-roster li { height: 3.95cqw; display: grid; grid-template-columns: 3.2cqw 1fr auto; align-items: center; gap: 1cqw; font-size: 1.9em; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.ar-roster .a { width: 3.2cqw; height: 3.2cqw; }
+.ar-roster .st { font-size: .7em; font-weight: 800; letter-spacing: .1em; padding: .1cqw .7cqw; color: var(--led-dim); box-shadow: inset 0 0 0 .1cqw #3a3f46; }
+.ar-roster .in .st { color: var(--panel); background: var(--amber); box-shadow: none; }
+.ar-roster li:not(.in) { color: var(--led-dim); }
+
+.ar-bar { position: absolute; inset: auto 0 0; height: 5cqw; display: flex; align-items: center; gap: 2.2cqw; padding: 0 4cqw; background: #0d0f12; border-top: .12cqw solid #23272d; font-size: 1.6em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--led-dim); z-index: 21; }
+.ar-bar b { color: var(--amber); }
+.ar-bar .sp { flex: 1; }
+.ar-btn { font: 800 1em var(--font); letter-spacing: .08em; text-transform: uppercase; height: 3.3cqw; padding: 0 2.2cqw; cursor: pointer; display: inline-flex; align-items: center; gap: .8cqw; color: var(--led); background: transparent; border: .14cqw solid #3a3f46; }
+.ar-btn.go { border: 0; color: var(--panel); background: var(--amber); }
+.ar-btn kbd { font: inherit; font-size: .75em; opacity: .65; }
+.ar-btn:hover { filter: brightness(1.1); }
+.ar-btn:focus-visible { outline: .25cqw solid #fff; outline-offset: .25cqw; }
+
+/* Reveal */
+.ar-r .ar-q, .ar-r .ar-lanes { right: 43cqw; }
+.ar-r .ar-q { font-size: 3.1em; }
+.ar-r .ar-lanes { grid-auto-rows: 5cqw; gap: 1cqw; top: 18cqw; }
+.ar-board { position: absolute; right: 4cqw; top: 6.6cqw; bottom: 4cqw; width: 36cqw; padding: 1.2cqw 1.6cqw; background: #0d0f12; box-shadow: inset 0 0 0 .12cqw #23272d; clip-path: inset(0 0 0 100%); transition: clip-path .7s cubic-bezier(.7,0,.2,1); }
+.is-board .ar-board { clip-path: inset(0); }
+.ar-board .rows { list-style: none; margin: 0; padding: 0; position: relative; --rh: 5.05cqw; height: calc(8 * var(--rh)); }
+.ar-board .row { height: 4.6cqw; display: grid; grid-template-columns: 3cqw 3.4cqw 1fr 5.6cqw 6.4cqw 2.8cqw; align-items: center; gap: .9cqw; padding: 0 .8cqw 0 .3cqw; background: #12151a; font-size: 2em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.ar-board .rk { font-size: 1.3em; font-weight: 900; color: var(--amber); text-align: center; }
+.ar-board .ra { width: 3.4cqw; height: 3.4cqw; }
+.ar-board .gain { text-align: right; color: var(--good); } .ar-board .gain.neg { color: var(--bad); } .ar-board .gain.zero { color: var(--led-dim); }
+.ar-board .count { text-align: right; font-size: 1.3em; font-weight: 900; color: var(--amber); }
+.ar-board .mv { justify-content: flex-end; font-size: .8em; }
+.mv.up { color: var(--good); } .mv.down { color: var(--bad); } .mv.same { color: var(--led-dim); }
+
+/* Phone: same LED language, no grille (small text on a phone needs every pixel) */
+.ar-p { height: 100%; display: flex; flex-direction: column; gap: 4cqw; padding: 11cqw 5cqw 6cqw; font-size: 4cqw; }
+.ar-p header.me { display: flex; align-items: center; gap: 3cqw; padding: 2cqw 4cqw 2cqw 2cqw; background: #0d0f12; box-shadow: inset 0 0 0 .3cqw #23272d; }
+.ar-p header.me .pa { width: 11cqw; height: 11cqw; }
+.ar-p header.me b { flex: 1; font-size: 1.3em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.ar-p header.me span:last-child { font-size: 1.5em; font-weight: 900; color: var(--amber); }
+.ar-p .q { margin: 0; font-size: 1.9em; font-weight: 800; line-height: 1; text-transform: uppercase; text-wrap: balance; }
+.ar-p .opts { list-style: none; margin: 0 -1.5cqw; padding: 1.5cqw; flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 2.4cqw; scrollbar-width: thin; scrollbar-color: var(--amber) transparent; }
+.ar-p .lane { width: 100%; min-height: 15cqw; padding: 0; border: 0; cursor: pointer; text-align: left; font: inherit; color: inherit; background: none; }
+.ar-p .lane .no { width: 15cqw; font-size: 2.2em; }
+.ar-p .lane .track { padding: 0 4cqw; box-shadow: inset 0 -1cqw 0 var(--c); background: #12151a; }
+.ar-p .lane .txt { font-size: 1.35em; }
+.ar-p .lane .tick { position: relative; z-index: 1; font-size: 7cqw; opacity: 0; }
+.ar-p .lane[aria-pressed=true] .track { background: var(--c); color: var(--ci); }
+.ar-p .lane[aria-pressed=true] .tick { opacity: 1; }
+.ar-p .lane:active { transform: scale(.98); }
+.ar-p .lane:focus-visible { outline: 1cqw solid var(--amber); outline-offset: 1cqw; }
+.ar-p .hint { margin: 0; text-align: center; color: var(--led-dim); font-size: .95em; font-weight: 600; letter-spacing: .03em; }
+.ar-p .res { min-height: 17cqw; }
+.ar-p .res .pts { font-size: 1.8em; }
+.is-revealed .ar-p .res .pts { width: 26cqw; }
+.ar-p .res .cnt { font-size: 1.3em; }
+.ar-p .stat { margin: -1cqw 0 0; display: flex; justify-content: space-between; align-items: baseline; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--led-dim); font-size: .95em; }
+.ar-p .stat strong { font-size: 1.8em; font-weight: 900; color: var(--amber); letter-spacing: 0; margin-left: 1.5cqw; }
+.ar-p .stand { padding: 3cqw; background: #0d0f12; box-shadow: inset 0 0 0 .3cqw #23272d; }
+.ar-p .stand .rows { list-style: none; margin: 0; padding: 0; position: relative; --rh: 9.6cqw; height: calc(8 * var(--rh)); }
+.ar-p .stand .row { height: 8.6cqw; display: grid; grid-template-columns: 6cqw 7.4cqw 1fr auto 13cqw; align-items: center; gap: 2cqw; padding: 0 2.4cqw 0 1cqw; background: #12151a; font-size: 1.1em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.ar-p .stand .row.me { background: var(--amber); color: var(--panel); }
+.ar-p .stand .rk { text-align: center; font-weight: 900; color: var(--amber); font-size: 1.2em; }
+.ar-p .stand .me .rk, .ar-p .stand .me .mv { color: var(--panel); }
+.ar-p .stand .ra { width: 7.4cqw; height: 7.4cqw; }
+.ar-p .stand .count { text-align: right; font-weight: 900; font-size: 1.2em; }
+</style>
+</head>
+<body class="d-arena">
+<div id="app"></div>
+<script src="../shared/kit.js"></script>
+<script>
+const run = (items) => { const s = items.map((t) => `<span>${t}</span><i></i>`).join(''); return `<div class="ar-crawl" aria-hidden="true"><div class="run">${s}${s}</div></div>`; };
+const best = QUIZ.options.reduce((m, o, i) => (o.points > QUIZ.options[m].points ? i : m), 0);
+const lanes = (reveal) => `<ol class="ar-lanes">${QUIZ.options.map((o, i) => `
+  <li class="lane" style="${optVars(i)};--d:${i};--share:${pickers(i).length / PLAYERS.length}" data-score="${score(o.points)}">
+    <span class="no">${i + 1}</span><span class="track">${reveal ? '<i class="race"></i>' : ''}<span class="txt ar-glow">${o.text}</span>
+    ${reveal ? `<span class="cnt">${pickers(i).length}<small>${pickers(i).length === 1 ? 'pick' : 'picks'}</small></span>` : ''}</span>
+    ${reveal ? `<span class="pts ar-glow">${pts(o.points)}</span>` : ''}</li>`).join('')}</ol>`;
+
+const tvq = `${run([`Question ${QUIZ.index} of ${QUIZ.total}`, QUIZ.title, 'Lock in your answer on your phone', `${answeredCount} of ${PLAYERS.length} locked in`])}
+  <h2 class="ar-q ar-glow">${QUIZ.text}</h2>${lanes(false)}
+  <section class="ar-roster"><h3>Players<span>${answeredCount}/${PLAYERS.length}</span></h3><ul>${byBefore.map((p) => `
+    <li class="${p.answered ? 'in' : ''}"><span class="a">${avatar(p)}</span>${p.name}<span class="st">${p.answered ? 'Locked' : 'Picking'}</span></li>`).join('')}</ul></section>
+  <i class="ar-grille" aria-hidden="true"></i>
+  <div class="ar-bar"><span><b>${QUIZ.title}</b></span><span>${answeredCount} of ${PLAYERS.length} locked in</span><span class="sp"></span>
+    <button class="ar-btn" type="button">End room</button><button class="ar-btn go" type="button">Close question <kbd>Space</kbd></button></div>`;
+const tvr = `<div class="ar-r">${run([`${QUIZ.options[best].text} ${pts(QUIZ.options[best].points)}`, `${pickers(best).length} players got it`, `Question ${QUIZ.index} of ${QUIZ.total}`, QUIZ.title])}
+  <h2 class="ar-q ar-glow">${QUIZ.text}</h2>${lanes(true)}
+  <section class="board ar-board" aria-label="Scoreboard"><h3>Leaderboard</h3>
+    <ol class="rows">${PLAYERS.map((p) => `
+      <li class="row" style="${rowVars(p)}"><span class="rk ar-glow">${rank(p)}</span><span class="ra">${avatar(p)}</span><span class="nm">${p.name}</span>
+        <span class="gain ${score(p.gain)}">${pts(p.gain)}</span><span class="ar-glow" style="display:contents">${total()}</span>${moveIcon(p)}</li>`).join('')}
+    </ol></section>
+  <i class="ar-grille" aria-hidden="true"></i></div>`;
+
+const me = `<header class="me"><span class="pa">${avatar(ME)}</span><b>${ME.name}</b><span>${ME.before}</span></header>`;
+const phone = `<div class="ar-p">${me}
+  <h2 class="q">${QUIZ.text}</h2>
+  <ol class="opts">${QUIZ.options.map((o, i) => `
+    <li><button class="lane js-pick" type="button" style="${optVars(i)}" aria-pressed="${i === ME.pick}"><span class="no">${i + 1}</span><span class="track"><span class="txt">${o.text}</span><span class="tick">${ICON.check}</span></span></button></li>`).join('')}
+  </ol>
+  <p class="hint">Question ${QUIZ.index} of ${QUIZ.total}. Change your pick until the host closes it.</p>
+</div>`;
+const phoneR = `<div class="ar-p">${me}
+  <div class="lane res" style="${optVars(ME.pick)};--d:0;--share:${pickers(ME.pick).length / PLAYERS.length}" data-score="${score(ME.gain)}"><span class="no">${ME.pick + 1}</span>
+    <span class="track"><i class="race"></i><span class="txt">${QUIZ.options[ME.pick].text}</span><span class="cnt">${pickers(ME.pick).length}</span></span><span class="pts">${pts(ME.gain)}</span></div>
+  <p class="stat"><span>Total<strong>${ME.total}</strong></span><span>Rank<strong>${ME.ra}</strong></span>${moveIcon(ME)}</p>
+  <section class="board stand" aria-label="Scoreboard"><ol class="rows">${PLAYERS.map((p) => `
+    <li class="row ${p === ME ? 'me' : ''}" style="${rowVars(p)}"><span class="rk">${rank(p)}</span><span class="ra">${avatar(p)}</span><span>${p.name}</span>${moveIcon(p)}${total()}</li>`).join('')}
+  </ol></section>
+</div>`;
+
+mount('#app', galleryHead('5-arena', 'Saira Condensed 700–900, caps', DESIGNS_R2) + frames2({ tvq, tvr, phone, phoneR }));
+wire();
+</script>
+</body>
+</html>
