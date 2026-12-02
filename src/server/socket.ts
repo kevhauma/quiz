@@ -1,0 +1,119 @@
+// The WebSocket endpoint (/ws) that every game screen talks to. Messages are validated here (trust boundary),
+// then turned into game steps on the room manager.
+import { randomUUID } from "node:crypto";
+import type { IncomingMessage, Server } from "node:http";
+import { WebSocketServer, type WebSocket } from "ws";
+import { ClientMessage } from "../shared/protocol.ts";
+import { config } from "./env.ts";
+import { close, join, next, pick, start } from "./game/room.ts";
+import { createLimiter } from "./rate-limit.ts";
+import {
+  apply, broadcast, byCode, byDisplayToken, byRemoteToken, canControl, endLive, ended, isAvatar, isLive, playAgain, send,
+  type Client, type Live,
+} from "./rooms.ts";
+
+// Failed join attempts (unknown code, rejected join) per IP. Successful joins don't count, because a whole party
+// usually shares one public IP.
+const joinAttempts = createLimiter(10, 60 * 1000);
+const tooMany = "Too many attempts. Wait a minute and try again.";
+
+// Refuse sockets opened by other sites (the host's session cookie would otherwise ride along).
+const sameOrigin = (req: IncomingMessage) => {
+  const origin = req.headers.origin;
+  if (!origin || !URL.canParse(origin)) return false;
+  const url = new URL(origin);
+  return url.origin === new URL(config.publicUrl).origin || url.host === req.headers.host;
+};
+
+const clientIp = (req: IncomingMessage) => {
+  const header = config.ipHeader ? req.headers[config.ipHeader] : undefined;
+  const value = Array.isArray(header) ? header[0] : header;
+  return value?.split(",")[0]?.trim() || req.socket.remoteAddress || "unknown";
+};
+
+const hello = (client: Client, message: Extract<ClientMessage, { type: "hello" }>): Live | undefined => {
+  if (message.role === "player" && joinAttempts.blocked(client.ip)) return void send(client, { type: "error", message: tooMany });
+  const live =
+    message.role === "display" ? byDisplayToken(message.token ?? "")
+    : message.role === "remote" ? byRemoteToken(message.token ?? "")
+    : byCode((message.code ?? "").toUpperCase());
+  if (!live) {
+    if (message.role === "player") joinAttempts.hit(client.ip);
+    const reason = message.role === "player" ? "There is no game with that code." : "This link no longer works. Start the room again from My quizzes.";
+    return void send(client, { type: "gone", reason });
+  }
+  client.role = message.role;
+  if (message.role === "player" && message.deviceToken) client.playerId = live.devices.get(message.deviceToken);
+  live.clients.add(client);
+  broadcast(live);
+  return live;
+};
+
+const joinPlayer = (live: Live, client: Client, nickname: string, avatar: string) => {
+  if (client.role !== "player" || client.playerId) return send(client, { type: "error", message: "You have already joined." });
+  if (joinAttempts.blocked(client.ip)) return send(client, { type: "error", message: tooMany });
+  if (!isAvatar(avatar)) return send(client, { type: "error", message: "Pick one of the avatars." });
+  const id = randomUUID();
+  const result = join(live.room, { id, nickname, avatar });
+  if (!result.ok) {
+    joinAttempts.hit(client.ip);
+    return send(client, { type: "error", message: result.error });
+  }
+  const deviceToken = randomUUID();
+  live.devices.set(deviceToken, id);
+  client.playerId = id;
+  send(client, { type: "joined", deviceToken });
+  apply(live, client, result);
+};
+
+const handle = (live: Live, client: Client, message: ClientMessage) => {
+  if (message.type === "join") return joinPlayer(live, client, message.nickname, message.avatar);
+  if (message.type === "pick") return client.playerId && apply(live, client, pick(live.room, client.playerId, message.option));
+  if (message.type !== "host" && message.type !== "mode") return;
+  if (!canControl(live, client)) return send(client, { type: "error", message: "Only the quizmaster can do that." });
+  if (message.type === "mode") {
+    live.mode = message.mode;
+    return broadcast(live);
+  }
+  switch (message.action) {
+    case "start": return apply(live, client, start(live.room));
+    case "close": return apply(live, client, close(live.room));
+    case "next": return apply(live, client, next(live.room));
+    case "end": return endLive(live, ended);
+    case "playAgain":
+      return live.room.phase === "podium" ? playAgain(live) : send(client, { type: "error", message: "Finish the quiz first." });
+  }
+};
+
+const onConnection = (ws: WebSocket, req: IncomingMessage) => {
+  const client: Client = { ws, role: "player", ip: clientIp(req) };
+  let live: Live | undefined;
+  ws.on("message", (data) => {
+    let raw: unknown;
+    try {
+      raw = JSON.parse(String(data));
+    } catch {
+      return;
+    }
+    const parsed = ClientMessage.safeParse(raw);
+    if (!parsed.success) return send(client, { type: "error", message: "That message wasn't understood." });
+    if (parsed.data.type === "hello") {
+      if (!live) live = hello(client, parsed.data);
+      return;
+    }
+    if (live && isLive(live)) handle(live, client, parsed.data);
+  });
+  ws.on("close", () => {
+    if (live?.clients.delete(client)) broadcast(live);
+  });
+};
+
+export const attachSockets = (server: Server) => {
+  const wss = new WebSocketServer({ noServer: true, maxPayload: 16 * 1024 });
+  server.on("upgrade", (req, socket, head) => {
+    // Other upgrade requests (Vite's HMR socket in dev) belong to other listeners.
+    if (new URL(req.url ?? "/", "http://localhost").pathname !== "/ws") return;
+    if (!sameOrigin(req)) return void socket.destroy();
+    wss.handleUpgrade(req, socket, head, (ws) => onConnection(ws, req));
+  });
+};

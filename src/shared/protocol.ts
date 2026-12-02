@@ -1,0 +1,52 @@
+// The WebSocket protocol between the server and the three kinds of screen (display, remote, player).
+// The client imports types only, so zod stays out of the browser bundle.
+import { z } from "zod";
+
+export type Phase = "lobby" | "question" | "reveal" | "podium" | "ended";
+export type Mode = "pc" | "phone";
+
+export type Standing = { id: string; nickname: string; avatar: string; score: number; gain: number; rank: number; prevRank: number };
+
+// One shape for every audience; fields an audience must not see are null for it.
+export type View = {
+  code: string;
+  title: string;
+  phase: Phase;
+  mode: Mode;
+  index: number;
+  total: number;
+  joinUrl: string;
+  avatars: string[];
+  players: { id: string; nickname: string; avatar: string; answered: boolean; connected: boolean }[];
+  question: { text: string; options: string[] } | null;
+  reveal: { options: { text: string; points: number; picks: number }[]; standings: Standing[] } | null;
+  podium: Standing[] | null;
+  // Players only: who you are and what you picked.
+  you: { id: string | null; pick: number | null; standing: Standing | null } | null;
+  // Screens allowed to run the game (the remote, or the display in PC control).
+  control: { canStart: boolean } | null;
+  // Display in phone control, until a remote connects: the link for the quizmaster's phone.
+  remoteUrl: string | null;
+};
+
+export type ServerMessage =
+  | { type: "view"; view: View }
+  | { type: "joined"; deviceToken: string }
+  | { type: "error"; message: string }
+  // The room is gone. nextCode: the host started a new game with the same quiz; redirect: where this screen continues.
+  | { type: "gone"; reason: string; nextCode?: string; redirect?: string };
+
+export const ClientMessage = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("hello"),
+    role: z.enum(["display", "remote", "player"]),
+    token: z.string().max(64).optional(),
+    code: z.string().max(6).optional(),
+    deviceToken: z.string().max(64).optional(),
+  }),
+  z.object({ type: z.literal("join"), nickname: z.string().max(60), avatar: z.string().max(100) }),
+  z.object({ type: z.literal("pick"), option: z.number().int() }),
+  z.object({ type: z.literal("host"), action: z.enum(["start", "close", "next", "end", "playAgain"]) }),
+  z.object({ type: z.literal("mode"), mode: z.enum(["pc", "phone"]) }),
+]);
+export type ClientMessage = z.infer<typeof ClientMessage>;

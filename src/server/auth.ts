@@ -38,6 +38,8 @@ export const requireUser: RequestHandler = (req, res, next) => {
 
 export const currentUser = (res: { locals: Record<string, unknown> }) => res.locals.user as User;
 
+export const clearSessionCookie = (res: Parameters<RequestHandler>[1]) => res.clearCookie(SESSION_COOKIE, cookie);
+
 const fail = (res: Parameters<RequestHandler>[1], message: string) =>
   res.status(400).type("text").send(`${message} Go back to the home page and try again.`);
 

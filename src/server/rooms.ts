@@ -1,0 +1,186 @@
+// Live rooms: held in memory only, never written to the database. Each wraps a game (game/room.ts) with its
+// screens, its secret links and the device tokens that let players back into their seat.
+import { randomBytes, randomInt } from "node:crypto";
+import { Router } from "express";
+import type { WebSocket } from "ws";
+import { z } from "zod";
+import type { Mode, ServerMessage, View } from "../shared/protocol.ts";
+import { clearSessionCookie, currentUser, requireUser } from "./auth.ts";
+import { db } from "./db.ts";
+import { config } from "./env.ts";
+import { standings, type Quiz, type Result, type Room, createRoom } from "./game/room.ts";
+import { findQuiz } from "./quizzes.ts";
+
+export type Client = { ws: WebSocket; role: "display" | "remote" | "player"; ip: string; playerId?: string };
+
+export type Live = {
+  code: string;
+  ownerId: number;
+  quiz: Quiz;
+  mode: Mode;
+  displayToken: string;
+  remoteToken: string;
+  room: Room;
+  clients: Set<Client>;
+  devices: Map<string, string>; // device token → player id
+  hostSeenAt: number;
+};
+
+// No look-alikes: no 0/O, no 1/I/L.
+const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const HOST_TIMEOUT_MS = 30 * 60 * 1000;
+
+const rooms = new Map<string, Live>();
+let avatars: string[] = [];
+
+export const setAvatars = (list: string[]) => void (avatars = list);
+export const isAvatar = (file: string) => avatars.includes(file);
+
+const secret = () => randomBytes(24).toString("base64url");
+const newCode = (): string => {
+  const code = Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
+  return rooms.has(code) ? newCode() : code;
+};
+
+const find = (test: (live: Live) => boolean) => [...rooms.values()].find(test);
+export const liveFor = (ownerId: number) => find((l) => l.ownerId === ownerId);
+export const byCode = (code: string) => rooms.get(code);
+export const byDisplayToken = (token: string) => find((l) => l.displayToken === token);
+export const byRemoteToken = (token: string) => find((l) => l.remoteToken === token);
+export const isLive = (live: Live) => rooms.get(live.code) === live;
+
+const links = (live: Live) => ({ code: live.code, displayUrl: `/display/${live.displayToken}`, remoteUrl: `/remote/${live.remoteToken}` });
+
+// Takes its own copy of the quiz, so editing the quiz during a game changes nothing.
+export const createLive = (ownerId: number, quiz: Quiz, mode: Mode): Live => {
+  const live: Live = {
+    code: newCode(),
+    ownerId,
+    quiz: structuredClone(quiz),
+    mode,
+    displayToken: secret(),
+    remoteToken: secret(),
+    room: createRoom(structuredClone(quiz)),
+    clients: new Set(),
+    devices: new Map(),
+    hostSeenAt: Date.now(),
+  };
+  rooms.set(live.code, live);
+  return live;
+};
+
+export const send = (client: Client, message: ServerMessage) => {
+  if (client.ws.readyState === client.ws.OPEN) client.ws.send(JSON.stringify(message));
+};
+
+export const canControl = (live: Live, client: Client) => client.role === "remote" || (client.role === "display" && live.mode === "pc");
+
+const viewFor = (live: Live, client: Client): View => {
+  const { room } = live;
+  const question = room.quiz.questions[room.index];
+  const connected = new Set([...live.clients].map((c) => c.playerId));
+  const ranked = room.phase === "reveal" || room.phase === "podium" ? standings(room.players) : null;
+  const me = client.playerId ? room.players.find((p) => p.id === client.playerId) : undefined;
+  const remoteConnected = [...live.clients].some((c) => c.role === "remote");
+  return {
+    code: live.code,
+    title: room.quiz.title,
+    phase: room.phase,
+    mode: live.mode,
+    index: room.index,
+    total: room.quiz.questions.length,
+    joinUrl: `${config.publicUrl}/join/${live.code}`,
+    avatars,
+    players: room.players.map((p) => ({ id: p.id, nickname: p.nickname, avatar: p.avatar, answered: p.pick !== null, connected: connected.has(p.id) })),
+    question: question && (room.phase === "question" || room.phase === "reveal") ? { text: question.text, options: question.options.map((o) => o.text) } : null,
+    reveal:
+      question && ranked && room.phase === "reveal"
+        ? {
+            options: question.options.map((o, i) => ({ text: o.text, points: o.points, picks: room.players.filter((p) => p.pick === i).length })),
+            standings: ranked,
+          }
+        : null,
+    podium: room.phase === "podium" ? ranked : null,
+    you: client.role === "player" ? { id: me?.id ?? null, pick: me?.pick ?? null, standing: ranked?.find((s) => s.id === me?.id) ?? null } : null,
+    control: canControl(live, client) ? { canStart: room.players.length > 0 } : null,
+    remoteUrl: client.role === "display" && live.mode === "phone" && !remoteConnected ? `${config.publicUrl}/remote/${live.remoteToken}` : null,
+  };
+};
+
+export const broadcast = (live: Live) => live.clients.forEach((client) => send(client, { type: "view", view: viewFor(live, client) }));
+
+export const apply = (live: Live, client: Client, result: Result) => {
+  if (!result.ok) return send(client, { type: "error", message: result.error });
+  live.room = result.room;
+  broadcast(live);
+};
+
+// Everyone is disconnected and nothing is kept.
+export const endLive = (live: Live, goodbye: (client: Client) => ServerMessage) => {
+  rooms.delete(live.code);
+  live.clients.forEach((client) => {
+    send(client, goodbye(client));
+    client.ws.close();
+  });
+  live.clients.clear();
+};
+
+export const ended = (): ServerMessage => ({ type: "gone", reason: "The quizmaster ended this room." });
+
+// "Play again": a new room with the same quiz. The display and remote follow; players have to rejoin.
+export const playAgain = (live: Live) => {
+  const fresh = createLive(live.ownerId, live.quiz, live.mode);
+  endLive(live, (client) =>
+    client.role === "display"
+      ? { type: "gone", reason: "New game", redirect: `/display/${fresh.displayToken}` }
+      : client.role === "remote"
+        ? { type: "gone", reason: "New game", redirect: `/remote/${fresh.remoteToken}` }
+        : { type: "gone", reason: "The quizmaster started a new game with the same quiz.", nextCode: fresh.code },
+  );
+};
+
+// If no host is connected for 30 minutes, the room ends.
+setInterval(() => {
+  const now = Date.now();
+  rooms.forEach((live) => {
+    if ([...live.clients].some((client) => canControl(live, client))) live.hostSeenAt = now;
+    else if (now - live.hostSeenAt > HOST_TIMEOUT_MS)
+      endLive(live, () => ({ type: "gone", reason: "No quizmaster was connected for 30 minutes, so the room ended." }));
+  });
+}, 60 * 1000).unref();
+
+const StartRoom = z.object({ quizId: z.number().int(), mode: z.enum(["pc", "phone"]), replace: z.boolean().optional() });
+
+export const roomRouter = Router();
+
+roomRouter.post("/api/rooms", requireUser, (req, res) => {
+  const parsed = StartRoom.safeParse(req.body);
+  if (!parsed.success) return void res.status(400).json({ error: "Pick a quiz and a control mode." });
+  const user = currentUser(res);
+  const quiz = findQuiz(user.id, parsed.data.quizId);
+  if (!quiz) return void res.status(404).json({ error: "That quiz doesn't exist." });
+  const running = liveFor(user.id);
+  if (running && !parsed.data.replace) return void res.status(409).json({ error: "You already have a running room." });
+  if (running) endLive(running, ended);
+  res.status(201).json(links(createLive(user.id, { title: quiz.title, questions: quiz.questions }, parsed.data.mode)));
+});
+
+roomRouter.get("/api/rooms/live", requireUser, (_req, res) => {
+  const live = liveFor(currentUser(res).id);
+  res.json(live ? links(live) : null);
+});
+
+roomRouter.delete("/api/rooms/live", requireUser, (_req, res) => {
+  const live = liveFor(currentUser(res).id);
+  if (live) endLive(live, ended);
+  res.sendStatus(204);
+});
+
+// Deleting the account deletes its sessions and quizzes (cascade) and ends its live room.
+roomRouter.delete("/api/account", requireUser, (_req, res) => {
+  const user = currentUser(res);
+  const live = liveFor(user.id);
+  if (live) endLive(live, ended);
+  db().prepare("delete from users where id = ?").run(user.id);
+  clearSessionCookie(res).sendStatus(204);
+});
