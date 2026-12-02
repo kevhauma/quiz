@@ -19,10 +19,11 @@ export type View = {
   avatars: string[];
   players: { id: string; nickname: string; avatar: string; answered: boolean; connected: boolean }[];
   question: { text: string; options: string[] } | null;
-  reveal: { options: { text: string; points: number; picks: number }[]; standings: Standing[] } | null;
+  // pickers: the avatars of the players who picked each option.
+  reveal: { options: { text: string; points: number; pickers: string[] }[]; standings: Standing[] } | null;
   podium: Standing[] | null;
   // Players only: who you are and what you picked.
-  you: { id: string | null; pick: number | null; standing: Standing | null } | null;
+  you: { id: string | null; pick: number | null; score: number; standing: Standing | null } | null;
   // Screens allowed to run the game (the remote, or the display in PC control).
   control: { canStart: boolean } | null;
   // Display in phone control, until a remote connects: the link for the quizmaster's phone.

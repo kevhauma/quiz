@@ -1,7 +1,7 @@
 // The quizmaster's phone in phone control: the same controls as the TV, plus a mini view of the current phase.
 import { useEffect } from "react";
 import { navigate, useRoom } from "../lib.ts";
-import { Centered, Controls, GoneScreen, Link, OptionNumber, pointsLabel, Standings } from "../ui.tsx";
+import { Centered, endRoom, GoneScreen, Link, Mirror, OptionNumber, PhonePage, pointsLabel, primaryAction, Standings, switchMode } from "../ui.tsx";
 
 export default function Remote({ token }: { token: string }) {
   const { view, error, gone, connected, send } = useRoom(() => ({ type: "hello", role: "remote", token }));
@@ -14,42 +14,83 @@ export default function Remote({ token }: { token: string }) {
   if (!view) return <Centered>{error ?? (connected ? "Loading…" : "Connecting…")}</Centered>;
 
   const answered = view.players.filter((p) => p.answered).length;
+  const primary = primaryAction(view);
   return (
-    <main className="mx-auto min-h-screen max-w-md space-y-4 bg-slate-950 p-4 text-white">
-      <header className="flex justify-between text-sm">
-        <span>
-          {view.title} · code <b className="font-mono">{view.code}</b>
-        </span>
-        <Link to="/quizzes">My quizzes</Link>
+    <PhonePage className="is-settled">
+      <header className="me">
+        <b>{view.title}</b>
+        <span className="pts">{view.code}</span>
       </header>
-      {!connected && <p className="rounded bg-amber-400 p-2 text-slate-950">Reconnecting…</p>}
+      <p className="note">
+        <Link to="/quizzes">My quizzes</Link>
+      </p>
+      {!connected && <p className="mq-err">Reconnecting…</p>}
 
-      <section className="space-y-2 rounded border border-white/20 p-3">
-        {view.phase === "lobby" && <p>{view.players.length} players in the lobby. {view.players.map((p) => p.nickname).join(", ")}</p>}
+      <section className="mq-mini">
+        {view.phase === "lobby" && (
+          <>
+            <p className="meta">{view.players.length} of 16 players in the lobby</p>
+            <div className="flex flex-wrap gap-[2.4cqw]">
+              {view.players.map((p) => (
+                <span key={p.id} className="[--m:12cqw]" title={p.nickname}>
+                  <Mirror file={p.avatar} lit />
+                </span>
+              ))}
+            </div>
+            {view.players.length > 0 && <p className="m-0">{view.players.map((p) => p.nickname).join(", ")}</p>}
+          </>
+        )}
         {(view.phase === "question" || view.phase === "reveal") && (
           <>
-            <p className="text-sm opacity-70">
+            <p className="meta">
               Question {view.index + 1} of {view.total}
               {view.phase === "question" && ` · ${answered} of ${view.players.length} answered`}
             </p>
-            <p className="font-bold">{view.question?.text}</p>
-            <ol className="space-y-1">
-              {view.question?.options.map((text, i) => (
-                <li key={i} className="flex items-center gap-2">
-                  <OptionNumber i={i} />
-                  <span className="flex-1">{text}</span>
-                  {view.reveal && <span>{view.reveal.options[i]?.picks} · {pointsLabel(view.reveal.options[i]?.points ?? 0)}</span>}
-                </li>
-              ))}
+            <p className="q">{view.question?.text}</p>
+            <ol>
+              {view.question?.options.map((text, i) => {
+                const result = view.reveal?.options[i];
+                return (
+                  <li key={i} className={result?.points === 0 ? "dim" : ""}>
+                    <OptionNumber i={i} />
+                    <span className="flex-1">{text}</span>
+                    {result && (
+                      <span className="meta">
+                        {result.pickers.length} · {pointsLabel(result.points)}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
             </ol>
           </>
         )}
-        {view.reveal && <Standings rows={view.reveal.standings} />}
-        {view.podium && <Standings rows={view.podium} showGain={false} />}
       </section>
+      {view.reveal && <Standings rows={view.reveal.standings} />}
+      {view.podium && <Standings rows={view.podium} final />}
 
-      {error && <p className="text-amber-300">{error}</p>}
-      {view.control ? <Controls view={view} send={send} /> : <p>Waiting for control…</p>}
-    </main>
+      {error && <p className="mq-err" role="alert">{error}</p>}
+      <div className="mq-sticky">
+        {view.control ? (
+          <>
+            {primary && (
+              <button className="mq-go" type="button" disabled={primary.disabled} onClick={() => send({ type: "host", action: primary.action })}>
+                {primary.label}
+              </button>
+            )}
+            <div className="grid grid-cols-2 gap-[3cqw]">
+              <button className="mq-go ghost" type="button" onClick={() => switchMode(view, send)}>
+                {view.mode === "pc" ? "Phone control" : "PC control"}
+              </button>
+              <button className="mq-go ghost" type="button" onClick={() => endRoom(send)}>
+                End room
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="note">Waiting for control…</p>
+        )}
+      </div>
+    </PhonePage>
   );
 }

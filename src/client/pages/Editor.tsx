@@ -56,12 +56,12 @@ export default function Editor({ id }: { id: string }) {
     <Page title={isNew ? "New quiz" : "Edit quiz"}>
       <label className="mb-6 block">
         Title
-        <input className="mt-1 block w-full rounded border p-2" maxLength={100} value={quiz.title} onChange={(e) => setQuiz({ ...quiz, title: e.target.value })} />
+        <input className="field mt-1" maxLength={100} value={quiz.title} onChange={(e) => setQuiz({ ...quiz, title: e.target.value })} />
       </label>
 
       <ol className="space-y-6">
         {quiz.questions.map((question, qi) => (
-          <li key={qi} className="space-y-3 rounded border p-3">
+          <li key={qi} className="space-y-3 rounded-md border border-gold/30 p-3">
             <div className="flex flex-wrap items-center gap-2">
               <b className="flex-1">Question {qi + 1}</b>
               <Button aria-label="Move up" disabled={qi === 0} onClick={() => setQuestions(move(quiz.questions, qi, qi - 1))}>↑</Button>
@@ -69,16 +69,16 @@ export default function Editor({ id }: { id: string }) {
               <Button disabled={quiz.questions.length >= 100} onClick={() => setQuestions(quiz.questions.toSpliced(qi + 1, 0, structuredClone(question)))}>Duplicate</Button>
               <Button disabled={quiz.questions.length <= 1} onClick={() => setQuestions(quiz.questions.toSpliced(qi, 1))}>Delete</Button>
             </div>
-            <textarea className="block w-full rounded border p-2" rows={2} maxLength={300} placeholder="Question" value={question.text} onChange={(e) => setQuestion(qi, { ...question, text: e.target.value })} />
+            <textarea className="field" rows={2} maxLength={300} placeholder="Question" value={question.text} onChange={(e) => setQuestion(qi, { ...question, text: e.target.value })} />
             <ol className="space-y-2">
               {question.options.map((option, oi) => {
                 const setOption = (next: Option) => setQuestion(qi, { ...question, options: question.options.map((o, i) => (i === oi ? next : o)) });
                 return (
                   <li key={oi} className="flex items-center gap-2">
                     <OptionNumber i={oi} />
-                    <input className="min-w-0 flex-1 rounded border p-2" maxLength={100} placeholder={`Option ${oi + 1}`} value={option.text} onChange={(e) => setOption({ ...option, text: e.target.value })} />
+                    <input className="field min-w-0 flex-1" maxLength={100} placeholder={`Option ${oi + 1}`} value={option.text} onChange={(e) => setOption({ ...option, text: e.target.value })} />
                     <input
-                      className="w-24 rounded border p-2 text-right"
+                      className="field w-24 text-right"
                       type="number"
                       step={1}
                       min={-1000}
@@ -101,7 +101,7 @@ export default function Editor({ id }: { id: string }) {
         ))}
       </ol>
 
-      <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-3 bg-white py-3">
+      <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-3 bg-ground py-3">
         <Button disabled={quiz.questions.length >= 100} onClick={() => setQuestions([...quiz.questions, blankQuestion()])}>
           Add question
         </Button>
@@ -111,7 +111,7 @@ export default function Editor({ id }: { id: string }) {
         {status.saved && <span>Saved.</span>}
       </div>
       {status.error && (
-        <div className="mt-2 text-red-600" role="alert">
+        <div className="mt-2 text-bad" role="alert">
           <p>{status.error}</p>
           <ul className="list-disc pl-5">
             {status.issues?.map((issue, i) => (

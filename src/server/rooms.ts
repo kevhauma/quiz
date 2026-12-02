@@ -96,12 +96,12 @@ const viewFor = (live: Live, client: Client): View => {
     reveal:
       question && ranked && room.phase === "reveal"
         ? {
-            options: question.options.map((o, i) => ({ text: o.text, points: o.points, picks: room.players.filter((p) => p.pick === i).length })),
+            options: question.options.map((o, i) => ({ text: o.text, points: o.points, pickers: room.players.filter((p) => p.pick === i).map((p) => p.avatar) })),
             standings: ranked,
           }
         : null,
     podium: room.phase === "podium" ? ranked : null,
-    you: client.role === "player" ? { id: me?.id ?? null, pick: me?.pick ?? null, standing: ranked?.find((s) => s.id === me?.id) ?? null } : null,
+    you: client.role === "player" ? { id: me?.id ?? null, pick: me?.pick ?? null, score: me?.score ?? 0, standing: ranked?.find((s) => s.id === me?.id) ?? null } : null,
     control: canControl(live, client) ? { canStart: room.players.length > 0 } : null,
     remoteUrl: client.role === "display" && live.mode === "phone" && !remoteConnected ? `${config.publicUrl}/remote/${live.remoteToken}` : null,
   };

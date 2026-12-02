@@ -83,7 +83,7 @@ On the game screens, glow, spotlight washes, bulb halos and stage haze are allow
 
 - Fonts: the mockups load Google Fonts. **The real app self-hosts its fonts**, because PRODUCT.md promises no tracking and the Google Fonts CDN exposes each visitor's IP address.
 - Tokens become CSS custom properties fed into Tailwind's theme. The TV canvas is a `container-type: inline-size` box sized in `cqw`, with an inner layer carrying `font-size: 1cqw`. (A `cqw` value set on the container itself resolves against the viewport, a trap we hit in the mockups.)
-- **One addition to PLAN.md:** the answered meter needs the server to broadcast an *answered count* (not picks) during the question phase. It's cheap, but it isn't in the plan yet.
+- The answered meter counts `players[].answered` from the room view, which already carries whether (never what) each player answered. The reveal view also carries each option's pickers (their avatars), so signs can show them.
 
 ---
 
@@ -158,7 +158,8 @@ My quizzes, Editor, Account and Privacy use the palette and type with standard c
 
 ## Next
 
-1. Draw the remaining screens in Broadway: lobby (the room code on the big sign, the 16 seats as mirrors), podium, host remote, join flow, ended, and the quizmaster screens.
-2. Mock the 13–16 option layout and the long-text states.
-3. Add the answered count to PLAN.md's room messages.
-4. Self-host Alfa Slab One and Josefin Sans, and feed the tokens into Tailwind.
+Implemented in the app: `src/client/broadway.css` (ported from the mockup), tokens in `src/client/index.css`, fonts self-hosted through Fontsource. Still open:
+
+1. Mock 16 players at the reveal properly. The TV board switches to two columns over 8 players and drops the avatar and +N to fit, so long names truncate early.
+2. Long text: a 300-character question is clamped to three lines on the TV (the phone shows it in full), and a 100-character answer is clamped to two.
+3. Test on a cheap smart TV or stick browser (see the performance risk above).

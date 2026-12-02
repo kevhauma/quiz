@@ -14,7 +14,7 @@ export function Landing() {
   const [code, setCode] = useState("");
   return (
     <main className="mx-auto max-w-md space-y-8 p-6">
-      <h1 className="text-3xl font-bold">Quiz</h1>
+      <h1 className="font-slab text-5xl text-gold-lt">Quiz</h1>
       <form
         className="space-y-2"
         onSubmit={(event) => {
@@ -22,10 +22,10 @@ export function Landing() {
           navigate(`/join/${code.trim().toUpperCase()}`);
         }}
       >
-        <label className="block text-lg font-semibold">
+        <label className="block text-lg font-bold">
           Join a game
           <input
-            className="mt-1 block w-full rounded border p-2 font-mono text-2xl uppercase tracking-widest"
+            className="field mt-1 font-slab text-2xl uppercase tracking-widest"
             value={code}
             maxLength={6}
             autoComplete="off"
@@ -43,7 +43,7 @@ export function Landing() {
             Signed in as {me.name}. <Link to="/quizzes">My quizzes</Link>
           </p>
         ) : (
-          <a className="inline-block rounded bg-indigo-600 px-4 py-2 font-semibold text-white" href="/auth/discord">
+          <a className="inline-flex min-h-11 items-center rounded-md border border-gold/60 px-4 pt-1 font-bold hover:bg-white/5" href="/auth/discord">
             Log in with Discord
           </a>
         )}
@@ -60,7 +60,7 @@ export function Account() {
   if (me === null)
     return (
       <Page title="Account">
-        <a className="underline" href="/auth/discord">Log in with Discord</a>
+        <a className="text-gold-lt underline underline-offset-4" href="/auth/discord">Log in with Discord</a>
       </Page>
     );
   return (

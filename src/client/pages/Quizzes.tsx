@@ -49,18 +49,18 @@ export default function Quizzes() {
     return (
       <Page title="My quizzes">
         <p>
-          <a className="underline" href="/auth/discord">Log in with Discord</a> to make and host quizzes.
+          <a className="text-gold-lt underline underline-offset-4" href="/auth/discord">Log in with Discord</a> to make and host quizzes.
         </p>
       </Page>
     );
 
   return (
     <Page title="My quizzes">
-      {error && <p className="mb-4 text-red-600">{error}</p>}
+      {error && <p className="mb-4 text-bad">{error}</p>}
       {live && (
-        <section className="mb-6 flex flex-wrap items-center gap-3 rounded border p-3">
+        <section className="mb-6 flex flex-wrap items-center gap-3 rounded-md border border-gold/30 p-3">
           <span>
-            Running room <b className="font-mono">{live.code}</b>
+            Running room <b className="font-slab tracking-widest">{live.code}</b>
           </span>
           <Link to={live.displayUrl}>Open display</Link>
           <Link to={live.remoteUrl}>Open remote</Link>
@@ -73,7 +73,7 @@ export default function Quizzes() {
       {quizzes?.length === 0 && <p>No quizzes yet. Make your first one.</p>}
       <ul className="space-y-2">
         {quizzes?.map((quiz) => (
-          <li key={quiz.id} className="flex flex-wrap items-center gap-3 rounded border p-3">
+          <li key={quiz.id} className="flex flex-wrap items-center gap-3 rounded-md border border-gold/30 p-3">
             <span className="flex-1">
               <b>{quiz.title}</b> · {quiz.questionCount} {quiz.questionCount === 1 ? "question" : "questions"}
             </span>

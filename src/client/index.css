@@ -1,1 +1,58 @@
 @import "tailwindcss";
+@import "./broadway.css";
+
+/* Broadway tokens (DESIGN.md Part 2). Tailwind exposes each as a utility (bg-gold, text-ink, font-slab…)
+   and as a CSS variable (--color-gold…) for broadway.css. Static: optStyle() reads c1–c8/i1–i8 from JS, which
+   Tailwind can't see, so every variable is always emitted. */
+@theme static {
+  --font-slab: "Alfa Slab One", Georgia, serif;
+  --font-sans: "Josefin Sans", system-ui, sans-serif;
+
+  --color-c1: #2d6fe0; --color-c2: #f07d14; --color-c3: #2aa84a; --color-c4: #f2c40c;
+  --color-c5: #e2283c; --color-c6: #8a4ce0; --color-c7: #e8509e; --color-c8: #12a99c;
+  --color-i1: #fff; --color-i2: #2a1000; --color-i3: #03240e; --color-i4: #2e2200;
+  --color-i5: #fff; --color-i6: #fff; --color-i7: #3a0420; --color-i8: #00302b;
+
+  --color-ink: #fff3d9;
+  --color-ink-dim: #e3b9a0;
+  --color-gold: #eab54e;
+  --color-gold-lt: #ffe39a;
+  --color-gold-dk: #8f5f17;
+  --color-bulb: #fff6d0;
+  --color-tink: #3a0a10;
+  --color-face: #6a0f1d;
+  --color-ground: #2c050b;
+  --color-good: #9cf28a;
+  --color-bad: #ff8a7a;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    caret-color: var(--color-gold-lt);
+    scrollbar-color: var(--color-gold) transparent;
+  }
+  ::selection { background: var(--color-gold-lt); color: var(--color-tink); }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  h1, h2, h3 { font-weight: 400; }
+}
+
+@layer components {
+  /* Quizmaster screens: standard controls on the palette, no glow. */
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+    background: #1a0306;
+    padding: 0.5rem 0.75rem;
+    color: var(--color-ink);
+  }
+  .field::placeholder { color: color-mix(in srgb, var(--color-ink-dim) 60%, transparent); }
+  .field:focus { border-color: var(--color-gold-lt); }
+}

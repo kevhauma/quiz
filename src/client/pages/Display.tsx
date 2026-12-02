@@ -1,101 +1,235 @@
-// The TV. Sized in vw so it reads from about 3 m on any screen. Controls appear only in PC control.
-import { useEffect } from "react";
-import type { View } from "../../shared/protocol.ts";
+// The TV: a fixed 16:9 Broadway stage that scales as one unit, read from about 3 m. The host bar shows only in PC control.
+import { useEffect, type CSSProperties, type ReactNode } from "react";
+import type { ClientMessage, View } from "../../shared/protocol.ts";
 import { navigate, useRoom } from "../lib.ts";
-import { Avatar, Centered, Controls, GoneScreen, OptionNumber, optionColor, pointsLabel, primaryAction, Qr, Standings } from "../ui.tsx";
+import { Avatar, Centered, endRoom, GoneScreen, Mirror, optStyle, primaryAction, Qr, scoreKind, signed, Standings, switchMode, useReveal } from "../ui.tsx";
 
-const Lobby = ({ view }: { view: View }) => (
-  <div className="grid h-full grid-cols-[auto_1fr] gap-[4vw]">
-    <div className="space-y-[1.5vw] text-center">
-      <p className="text-[1.6vw]">Join at {view.joinUrl.replace(/^https?:\/\//, "").replace(/\/join\/.*/, "")} with code</p>
-      <p className="font-mono text-[7vw] font-bold tracking-[0.15em]">{view.code}</p>
-      <Qr text={view.joinUrl} className="mx-auto w-[18vw] p-[0.5vw]" />
-      {view.remoteUrl && (
-        <div className="mt-[2vw] space-y-[0.8vw] rounded border border-white/30 p-[1vw]">
-          <p className="text-[1.2vw]">Quizmaster: scan with your phone to run the game from it</p>
-          <Qr text={view.remoteUrl} className="mx-auto w-[10vw] p-[0.4vw]" />
-        </div>
-      )}
+const SEATS = 16;
+
+const Proscenium = () => (
+  <>
+    <div className="mq-set" aria-hidden="true">
+      <i className="mq-floor" />
     </div>
-    <div>
-      <h1 className="mb-[1.5vw] text-[2.6vw] font-bold">{view.title}</h1>
-      <p className="mb-[1vw] text-[1.6vw]">{view.players.length} / 16 players</p>
-      <ul className="grid grid-cols-4 gap-[1.2vw]">
-        {view.players.map((p) => (
-          <li key={p.id} className="flex items-center gap-[0.8vw] text-[1.5vw]">
-            <Avatar file={p.avatar} size={56} />
-            {p.nickname}
-          </li>
-        ))}
-      </ul>
+    <div className="mq-pro" aria-hidden="true">
+      <i className="drape dl" />
+      <i className="drape dr" />
+      <i className="tie tl" />
+      <i className="tie tr" />
+      <i className="pil pl" />
+      <i className="pil pr" />
+      <i className="val" />
+    </div>
+  </>
+);
+
+const HangingSign = ({ children, plaque }: { children: ReactNode; plaque?: ReactNode }) => (
+  <div className="mq-hang">
+    <i className="mq-chain cl" aria-hidden="true" />
+    <i className="mq-chain cr" aria-hidden="true" />
+    <div className="mq-sign mq-frame">
+      <div className="in">{children}</div>
+      {plaque && <span className="mq-plaque">{plaque}</span>}
     </div>
   </div>
 );
 
-const Question = ({ view }: { view: View }) => {
-  const reveal = view.reveal;
+const QuestionSign = ({ view }: { view: View }) => (
+  <HangingSign plaque={`Question ${view.index + 1} of ${view.total}`}>
+    <h2 className={(view.question?.text.length ?? 0) > 70 ? "long" : ""}>{view.question?.text}</h2>
+  </HangingSign>
+);
+
+const Answers = ({ view }: { view: View }) => {
+  const options = view.question?.options ?? [];
+  const oneColumn = view.reveal && options.length <= 6;
   return (
-    <div className="grid h-full grid-cols-[1fr_auto] gap-[3vw]">
-      <div>
-        <p className="text-[1.4vw] opacity-70">
-          Question {view.index + 1} of {view.total}
-        </p>
-        <h1 className="mb-[2vw] text-[3vw] font-bold leading-tight">{view.question?.text}</h1>
-        <ol className={`grid gap-[0.8vw] ${(view.question?.options.length ?? 0) > 6 ? "grid-cols-2" : ""}`}>
-          {view.question?.options.map((text, i) => {
-            const result = reveal?.options[i];
-            const dim = result && result.points <= 0;
-            return (
-              <li key={i} className={`flex items-center gap-[1vw] rounded border-[0.25vw] p-[0.6vw] text-[2vw] ${dim ? "opacity-40" : ""}`} style={{ borderColor: optionColor(i) }}>
-                <OptionNumber i={i} />
-                <span className="flex-1">{text}</span>
-                {result && (
-                  <>
-                    <span className="text-[1.3vw] opacity-80">{result.picks} {result.picks === 1 ? "pick" : "picks"}</span>
-                    {result.points !== 0 && <span className="font-bold">{pointsLabel(result.points)}</span>}
-                  </>
-                )}
-              </li>
-            );
-          })}
+    <ol className="mq-tix" style={{ "--rows": oneColumn ? options.length : Math.ceil(options.length / 2) } as CSSProperties}>
+      {options.map((text, i) => {
+        const result = view.reveal?.options[i];
+        return (
+          <li key={i} className="tix" style={optStyle(i)} data-score={result && scoreKind(result.points)}>
+            <span className="chip">{i + 1}</span>
+            <span className={`txt ${text.length > 40 ? "long" : ""}`}>{text}</span>
+            {result && (
+              <>
+                <span className="picks" aria-label={`${result.pickers.length} picked this`}>
+                  {result.pickers.map((file, n) => (
+                    <Avatar key={n} file={file} />
+                  ))}
+                  <b>{result.pickers.length}</b>
+                </span>
+                <span className="stamp">{signed(result.points)}</span>
+              </>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+};
+
+const Cast = ({ view }: { view: View }) => (
+  <ul className={`mq-cast ${view.players.length > 10 ? "crowd" : ""}`}>
+    {view.players.map((p) => (
+      <li key={p.id} className={`${p.answered ? "lit" : ""} ${p.connected ? "" : "away"}`}>
+        <Mirror file={p.avatar} />
+        <span className="nm">{p.nickname}</span>
+        <span className="sr-only">{p.answered ? "has answered" : "has not answered"}</span>
+        {!p.connected && <span className="away-tag">reconnecting</span>}
+      </li>
+    ))}
+  </ul>
+);
+
+const Lobby = ({ view }: { view: View }) => (
+  <>
+    <HangingSign plaque={`Join at ${view.joinUrl.replace(/^https?:\/\//, "").replace(/\/join\/.*/, "")}`}>
+      <p className="mq-code" aria-label={`Room code ${view.code.split("").join(" ")}`}>
+        {view.code}
+      </p>
+    </HangingSign>
+    <div className="mq-lobby">
+      <div className="mq-qr">
+        <Qr text={view.joinUrl} />
+        <span>Scan to join</span>
+      </div>
+      <ul className="mq-seats" aria-label="Seats">
+        {Array.from({ length: SEATS }, (_, i) => view.players[i]).map((p, i) =>
+          p ? (
+            <li key={p.id} className={p.connected ? "" : "away"}>
+              <Mirror file={p.avatar} lit />
+              <span className="nm">{p.nickname}</span>
+            </li>
+          ) : (
+            <li key={`empty-${i}`} className="empty" aria-hidden="true">
+              <Mirror />
+            </li>
+          ),
+        )}
+        <li className="mq-count">
+          {view.players.length} of {SEATS} seats taken
+        </li>
+      </ul>
+      {view.remoteUrl ? (
+        <div className="mq-qr small">
+          <Qr text={view.remoteUrl} />
+          <span>Quizmaster: scan to run the game from your phone</span>
+        </div>
+      ) : (
+        <span />
+      )}
+    </div>
+  </>
+);
+
+const Podium = ({ view }: { view: View }) => {
+  const rows = view.podium ?? [];
+  const rest = rows.slice(3);
+  // Second, first, third, as on a podium.
+  const steps = [rows[1] && { s: rows[1], place: 2 }, rows[0] && { s: rows[0], place: 1 }, rows[2] && { s: rows[2], place: 3 }].filter(Boolean) as { s: (typeof rows)[0]; place: number }[];
+  return (
+    <>
+      <HangingSign plaque="Final scores">
+        <h2>{view.title}</h2>
+      </HangingSign>
+      <div className={`mq-podium ${rest.length ? "with-rest" : ""}`}>
+        <ol className="mq-steps">
+          {steps.map(({ s, place }) => (
+            <li key={s.id} className={`p${place}`}>
+              <Mirror file={s.avatar} lit />
+              <span className="nm">{s.nickname}</span>
+              <span className="pts">{s.score}</span>
+              <span className="block">{s.rank}</span>
+            </li>
+          ))}
         </ol>
-        {!reveal && (
-          <p className="mt-[1.5vw] text-[1.4vw]">
-            {view.players.filter((p) => p.answered).length} of {view.players.length} answered
-          </p>
+        {rest.length > 0 && (
+          <div className="mq-rest">
+            <Standings rows={rest} title="The rest of the cast" final />
+          </div>
         )}
       </div>
-      {reveal && (
-        <aside className="w-[38vw] text-[1.5vw]">
-          <h2 className="mb-[1vw] font-bold">Scores after question {view.index + 1}</h2>
-          <Standings rows={reveal.standings} />
-        </aside>
+    </>
+  );
+};
+
+const HostBar = ({ view, send, error }: { view: View; send: (m: ClientMessage) => void; error: string | null }) => {
+  const primary = primaryAction(view);
+  return (
+    <div className="mq-bar">
+      <span className="ttl">{view.title}</span>
+      {error ? (
+        <span className="err" role="alert">{error}</span>
+      ) : (
+        view.phase === "question" && (
+          <span>
+            {view.players.filter((p) => p.answered).length} of {view.players.length} have answered
+          </span>
+        )
+      )}
+      <span className="sp" />
+      <button className="mq-btn" type="button" onClick={() => switchMode(view, send)}>
+        Phone control
+      </button>
+      <button className="mq-btn" type="button" onClick={() => endRoom(send)}>
+        End room
+      </button>
+      {primary && (
+        <button className="mq-btn go" type="button" disabled={primary.disabled} onClick={() => send({ type: "host", action: primary.action })}>
+          {primary.label} <kbd>Space</kbd>
+        </button>
       )}
     </div>
   );
 };
 
-const Podium = ({ view }: { view: View }) => {
-  const rows = view.podium ?? [];
+export const Stage = ({ view, send, error, connected }: { view: View; send: (m: ClientMessage) => void; error: string | null; connected: boolean }) => {
+  const reveal = useReveal(view.phase === "reveal" ? view.index : null);
+  const count = view.question?.options.length ?? 0;
+  const size = view.phase === "reveal" ? "compact" : count > 12 ? "tight many" : count > 6 ? "compact many" : "";
   return (
-    <div className="space-y-[2vw]">
-      <h1 className="text-[3vw] font-bold">Final scores</h1>
-      <ol className="flex items-end justify-center gap-[3vw]">
-        {rows.slice(0, 3).map((s) => (
-          <li key={s.id} className="text-center text-[2vw]">
-            <Avatar file={s.avatar} size={s.rank === 1 ? 160 : 120} />
-            <p className="font-bold">{s.nickname}</p>
-            <p>
-              #{s.rank} · {s.score}
-            </p>
-          </li>
-        ))}
-      </ol>
-      {rows.length > 3 && (
-        <div className="mx-auto max-w-[50vw] text-[1.4vw]">
-          <Standings rows={rows.slice(3)} showGain={false} />
+    <div className="tv-fit">
+      <div className="tv">
+        <div className={`scr bw ${view.control ? "has-bar" : ""} ${view.phase === "podium" ? "is-settled" : reveal}`}>
+          <Proscenium />
+          <div className={`stage ${view.phase} ${size}`}>
+            {view.phase === "lobby" && <Lobby view={view} />}
+            {view.phase === "question" && (
+              <>
+                <QuestionSign view={view} />
+                <Answers view={view} />
+                <Cast view={view} />
+              </>
+            )}
+            {view.phase === "reveal" && view.reveal && (
+              <>
+                <QuestionSign view={view} />
+                <div className={`mq-split ${count > 6 ? "many" : ""}`}>
+                  <Answers view={view} />
+                  <div className="mq-inner">
+                    <Standings rows={view.reveal.standings} title="The standings" />
+                    <i className="mq-curtain l" aria-hidden="true" />
+                    <i className="mq-curtain r" aria-hidden="true" />
+                  </div>
+                </div>
+              </>
+            )}
+            {view.phase === "podium" && <Podium view={view} />}
+          </div>
+          {view.control && <HostBar view={view} send={send} error={error} />}
+          {view.remoteUrl && view.phase !== "lobby" && (
+            <div className="mq-wait">
+              <span className="mq-plaque">Waiting for the host</span>
+              <div className="mq-qr small">
+                <Qr text={view.remoteUrl} />
+                <span>Quizmaster: scan to take over</span>
+              </div>
+            </div>
+          )}
+          {!connected && <span className="mq-plaque mq-flag">Reconnecting…</span>}
         </div>
-      )}
+      </div>
     </div>
   );
 };
@@ -122,21 +256,5 @@ export default function Display({ token }: { token: string }) {
 
   if (gone && !gone.redirect) return <GoneScreen gone={gone} />;
   if (!view) return <Centered>{error ?? (connected ? "Loading…" : "Connecting…")}</Centered>;
-
-  return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-white">
-      <div className="flex-1 p-[3vw]">
-        {view.phase === "lobby" && <Lobby view={view} />}
-        {(view.phase === "question" || view.phase === "reveal") && <Question view={view} />}
-        {view.phase === "podium" && <Podium view={view} />}
-      </div>
-      {!connected && <p className="bg-amber-400 p-2 text-center text-slate-950">Reconnecting…</p>}
-      {view.control && (
-        <footer className="flex items-center justify-between gap-4 border-t border-white/20 px-[3vw] py-3">
-          <span>{error ?? view.title}</span>
-          <Controls view={view} send={send} />
-        </footer>
-      )}
-    </div>
-  );
+  return <Stage view={view} send={send} error={error} connected={connected} />;
 }
