@@ -8,7 +8,7 @@ After=network.target
 [Service]
 User=quiz
 WorkingDirectory=/opt/quiz
-Environment=PORT=3000
+Environment=PORT=3002
 EnvironmentFile=-/etc/quiz.env
 ExecStart=/usr/bin/env npm start
 Restart=on-failure
