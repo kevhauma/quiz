@@ -353,7 +353,8 @@
 .wk-sign .in { display: grid; place-items: center; min-height: 6.5rem; padding: 1.4rem 1.75rem 1.6rem; text-align: center; }
 .wk-sign h1, .wk-title-in { margin: 0; font-family: var(--font-slab); font-weight: 400; font-size: clamp(2rem, 6.5vw, 3.2rem); line-height: 1.1; color: var(--color-ink); text-shadow: 0 .2rem .15rem #1c0306; text-wrap: balance; overflow-wrap: anywhere; }
 .wk .mq-plaque { bottom: -1.05rem; margin: 0; padding: .5rem 1.2rem .3rem; font-size: .85rem; font-weight: 700; border-radius: .3rem; box-shadow: 0 .25rem .5rem rgba(0,0,0,.5); }
-.wk-title-in { display: block; width: 100%; field-sizing: content; resize: none; padding: .2em 0 0; border: 0; border-radius: .3rem; background: none; text-align: center; }
+/* Slab glyphs overhang a 1.1 line box, which field-sizing doesn't count; the extra leading and bottom padding stop a scrollbar */
+.wk-title-in { display: block; width: 100%; field-sizing: content; resize: none; overflow: hidden; padding: .2em 0 .15em; line-height: 1.2; border: 0; border-radius: .3rem; background: none; text-align: center; }
 .wk-title-in::placeholder { color: color-mix(in srgb, var(--color-ink-dim) 80%, transparent); }
 .wk-title-in:focus-visible { outline-offset: .3rem; }
 
