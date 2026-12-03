@@ -103,3 +103,12 @@ vitest on the core game logic only: the room's step-by-step flow and scoring/ran
 ## Out of scope (v1)
 
 Other question types, timers and speed bonuses, images in questions, teams, late joiners, kicking players, sharing or publishing quizzes, import/export, saved game history, paid plans, Docker, translations.
+
+## Feedback to pick up (2026-12-03)
+
+From playtesting. Not started. Check each against DESIGN.md before building: the answered lights never show *which* option was picked, no Buzz! sounds, and reduced motion is respected.
+
+- **Unanswered players:** make it clearer who hasn't answered yet, and ask the host to confirm before closing a question that not everyone has answered.
+- **Podium:** animate the podium reveal.
+- **Reactions after answering:** once you've answered, react while you wait, for example boo or applause sounds, or sending emojis.
+- **Sounds:** game sounds in general.
