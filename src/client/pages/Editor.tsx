@@ -28,6 +28,7 @@ export default function Editor({ id }: { id: string }) {
   const isNew = id === "new";
   const [quiz, setQuiz] = useState<Quiz | null>(isNew ? { title: "", questions: [blankQuestion()] } : null);
   const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; saved?: boolean }>({});
+  const [drag, setDrag] = useState<{ qi: number; oi: number } | null>(null);
 
   useEffect(() => {
     if (!isNew) api<Quiz>(`/api/quizzes/${id}`).then(setQuiz, (e: ApiError) => setStatus({ error: e.message }));
@@ -74,7 +75,24 @@ export default function Editor({ id }: { id: string }) {
               {question.options.map((option, oi) => {
                 const setOption = (next: Option) => setQuestion(qi, { ...question, options: question.options.map((o, i) => (i === oi ? next : o)) });
                 return (
-                  <li key={oi} className="flex items-center gap-2">
+                  <li
+                    key={oi}
+                    className="flex items-center gap-2"
+                    onDragOver={(e) => drag?.qi === qi && e.preventDefault()}
+                    onDrop={() => {
+                      if (drag?.qi === qi) setQuestion(qi, { ...question, options: move(question.options, drag.oi, oi) });
+                      setDrag(null);
+                    }}
+                  >
+                    <span
+                      draggable
+                      onDragStart={() => setDrag({ qi, oi })}
+                      onDragEnd={() => setDrag(null)}
+                      aria-label={`Reorder option ${oi + 1}`}
+                      className="cursor-grab select-none px-1 text-gold/60"
+                    >
+                      ⠿
+                    </span>
                     <OptionNumber i={oi} />
                     <input className="field min-w-0 flex-1" maxLength={100} placeholder={`Option ${oi + 1}`} value={option.text} onChange={(e) => setOption({ ...option, text: e.target.value })} />
                     <input
