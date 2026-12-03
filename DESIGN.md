@@ -77,7 +77,7 @@ Body text contrast ≥ 4.5:1, large text ≥ 3:1. Focus rings are white and offs
 
 ### Light is the material
 
-On the game screens, glow, spotlight washes, bulb halos and stage haze are allowed, because a TV studio is made of light. The rule: glow only comes from something that would emit light on a real set (a lamp, an LED edge, a lit panel). It never comes from a card, an input or text. The quizmaster screens (My quizzes, Editor, Account, Privacy) are work screens: they take Broadway's palette and type, use standard controls, and have no glow.
+On the game screens, glow, spotlight washes, bulb halos and stage haze are allowed, because a TV studio is made of light. The rule: glow only comes from something that would emit light on a real set (a lamp, an LED edge, a lit panel). It never comes from a card, an input or text. Home and the quizmaster screens (My quizzes, Editor, Account, Privacy) stand on the same stage as the game (Part 2, Work screens), but their work areas stay calm enough to read and type in.
 
 ### Implementation notes
 
@@ -138,9 +138,15 @@ The layout shifts: the sign shrinks, the answers stack in one column on the left
 - **Bulbs:** the sign has a 2% ring with bulbs on a 2.5% pitch, chasing once every 3.2 s over a 35% "unlit" layer. Answer rails use a 1.5% pitch and are steady during the question. The phone scales the same bulbs up (5.4% of phone width on the sign).
 - **Selection, scrollbars, caret:** gold `#ffe39a` on `#3a0a10`, gold thumb.
 
-### Quizmaster screens
+### Work screens (home and quizmaster)
 
-My quizzes, Editor, Account and Privacy use the palette and type with standard controls: a `#2c050b` ground, cream text, gold for the primary action and focus accents, Alfa Slab One for page titles only, and Josefin Sans (sentence case) for everything else. No velvet, no bulbs, no glow.
+Home, My quizzes, Editor, Account and Privacy stand on the full stage at page scale (`.wk` in `broadway.css`, sized in rem rather than cqw so the page can scroll and reflow): pleated velvet, a valance with gold scallops that holds the nav, and a plank floor with footlights as the footer. At 72rem and wider, gold pilasters with pulsing bulbs and tied-back drapes are fixed to the viewport, so the page scrolls between them. Each page title hangs in a sign on two chains with chasing bulbs.
+
+- **Home:** a marquee sign reading "Quiz", then the box office: a notched cream admit-one ticket where you type the room code on a dark sign face and press a dark Join button. Below it, the host's way in.
+- **My quizzes:** the running room is a sign whose bulbs always chase. Each quiz is its own sign. Its bulbs sit unlit and light up when you hover it or focus inside it.
+- **Editor:** a preview of the stage. The quiz title is typed straight into the hanging sign, and the page title moves to the plaque under it. Each question is a dark panel with a gold "Question N" plaque and round icon tools sitting on its top edge. The question text is written in a sign face. Each option row is its answer sign (same colour, number chip and Alfa Slab caps as on the TV), and its points sit in the seal it gets at the reveal: gold, red for a penalty, an empty dark star for zero. The sign you're editing lights its bulb rails and gets a cream ring, like the picked sign on a phone. The host bar is docked to the bottom.
+- Account and Privacy put their text in a dark panel on the velvet.
+- Text in the work areas is Josefin Sans in sentence case; buttons, labels and meta are tracked caps.
 
 ### Motion and reduced motion
 

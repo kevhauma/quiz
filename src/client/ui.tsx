@@ -1,9 +1,9 @@
-// Shared building blocks. Game screens use the Broadway classes in broadway.css; the quizmaster screens
-// (Page, Button, .field) use the same palette with standard controls. Option numbers and colours are fixed by PRODUCT.md.
-import { useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode } from "react";
+// Shared building blocks. Game screens use the Broadway classes in broadway.css; home and the quizmaster screens
+// (Stage, Page, Button) use its .wk work-screen classes. Option numbers and colours are fixed by PRODUCT.md.
+import { useEffect, useLayoutEffect, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from "react";
 import QRCode from "qrcode";
 import type { ClientMessage, Standing, View } from "../shared/protocol.ts";
-import { navigate, type Gone } from "./lib.ts";
+import { navigate, usePath, type Gone } from "./lib.ts";
 
 // 8 colour roles cycle; text on a face uses that colour's ink token.
 export const optStyle = (i: number) => ({ "--c": `var(--color-c${(i % 8) + 1})`, "--ci": `var(--color-i${(i % 8) + 1})` }) as CSSProperties;
@@ -11,7 +11,7 @@ export const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0"
 export const pointsLabel = signed;
 export const scoreKind = (n: number) => (n > 0 ? "pos" : n < 0 ? "neg" : "zero");
 
-export const Link = ({ to, children, className }: { to: string; children: ReactNode; className?: string }) => (
+export const Link = ({ to, children, className, ...rest }: { to: string; children: ReactNode; className?: string } & AnchorHTMLAttributes<HTMLAnchorElement>) => (
   <a
     href={to}
     className={className ?? "text-gold-lt underline underline-offset-4"}
@@ -20,29 +20,67 @@ export const Link = ({ to, children, className }: { to: string; children: ReactN
       event.preventDefault();
       navigate(to);
     }}
+    {...rest}
   >
     {children}
   </a>
 );
 
-export const Button = ({ primary, className = "", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { primary?: boolean }) => (
-  <button
-    type="button"
-    className={`inline-flex min-h-11 items-center justify-center rounded-md px-4 pt-1 font-bold disabled:opacity-40 ${primary ? "bg-linear-to-b from-gold-lt to-gold text-tink hover:brightness-110" : "border border-gold/60 text-ink hover:bg-white/5"} ${className}`}
-    {...props}
-  />
+// Buttons on the work screens (.wk-btn in broadway.css): gold when primary, a round icon button with `icon`.
+export const Button = ({ primary, icon, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { primary?: boolean; icon?: boolean }) => (
+  <button type="button" className={`wk-btn ${primary ? "go" : ""} ${icon ? "icon" : ""} ${className}`} title={icon ? props["aria-label"] : undefined} {...props} />
 );
 
-export const Page = ({ title, children }: { title: string; children: ReactNode }) => (
-  <main className="mx-auto max-w-3xl p-4">
-    <nav className="mb-6 flex gap-4 text-sm">
-      <Link to="/">Home</Link>
-      <Link to="/quizzes">My quizzes</Link>
-      <Link to="/account">Account</Link>
-    </nav>
-    <h1 className="mb-4 font-slab text-3xl text-gold-lt">{title}</h1>
+// Home and the quizmaster screens on the full stage: velvet, a valance with the nav, gold pilasters and tied-back
+// drapes on wide screens, and a plank floor with footlights.
+export const Stage = ({ nav = true, className = "", children }: { nav?: boolean; className?: string; children: ReactNode }) => {
+  const path = usePath();
+  const item = (to: string, label: string) => (
+    <Link to={to} className="" aria-current={path === to ? "page" : undefined}>
+      {label}
+    </Link>
+  );
+  return (
+    <div className={`bw wk ${className}`}>
+      <div className="wk-set" aria-hidden="true">
+        <i className="pil pl" /> <i className="pil pr" /> <i className="drape dl" /> <i className="drape dr" /> <i className="tie tl" /> <i className="tie tr" />
+      </div>
+      <header className="wk-val">
+        {nav && (
+          <nav aria-label="Main">
+            <Link to="/" className="brand">Quiz</Link>
+            {item("/quizzes", "My quizzes")}
+            {item("/account", "Account")}
+          </nav>
+        )}
+      </header>
+      <main className="wk-col">{children}</main>
+      <footer className="wk-floor">
+        <Link to="/privacy" className="">Privacy</Link>
+      </footer>
+    </div>
+  );
+};
+
+// The hanging sign at the top of a stage page: two chains, a gold frame of chasing bulbs, and an optional plaque.
+export const HangingSign = ({ plaque, children }: { plaque?: ReactNode; children: ReactNode }) => (
+  <header className="wk-hang">
+    <i className="mq-chain cl" aria-hidden="true" />
+    <i className="mq-chain cr" aria-hidden="true" />
+    <div className="mq-frame wk-sign">
+      <div className="in">{children}</div>
+    </div>
+    {plaque}
+  </header>
+);
+
+// A quizmaster page. `sign` replaces the title in the sign (the editor puts the quiz title field there), and the
+// page title then moves to the plaque under it.
+export const Page = ({ title, sign, children }: { title: string; sign?: ReactNode; children: ReactNode }) => (
+  <Stage>
+    <HangingSign plaque={sign && <h1 className="mq-plaque">{title}</h1>}>{sign ?? <h1>{title}</h1>}</HangingSign>
     {children}
-  </main>
+  </Stage>
 );
 
 export const Avatar = ({ file }: { file: string }) => <img src={`/avatars/${file}`} alt="" className="av" />;
@@ -64,6 +102,14 @@ export const Icon = {
   down: <svg className="ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 10.5 1 2h10z" fill="currentColor" /></svg>,
   same: <svg className="ic" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5" width="8" height="2" rx="1" fill="currentColor" /></svg>,
   check: <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  // Editor tools: one 24-unit grid, 2.4 stroke, round caps.
+  moveUp: <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  moveDown: <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  copy: <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2" /><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5" /></g></svg>,
+  trash: <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5m4-5.5v5.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>,
+  close: <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>,
+  plus: <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" /></svg>,
+  grip: <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="9" cy="6" r="1.8" /><circle cx="15" cy="6" r="1.8" /><circle cx="9" cy="12" r="1.8" /><circle cx="15" cy="12" r="1.8" /><circle cx="9" cy="18" r="1.8" /><circle cx="15" cy="18" r="1.8" /></g></svg>,
 };
 
 export const Movement = ({ s }: { s: Standing }) => {
