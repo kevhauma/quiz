@@ -1,10 +1,15 @@
 // The TV: a fixed 16:9 Broadway stage that scales as one unit, read from about 3 m. The host bar shows only in PC control.
-import { useEffect, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { ClientMessage, View } from "../../shared/protocol.ts";
 import { navigate, useRoom } from "../lib.ts";
+import { playCue, unlockSound } from "../sound.ts";
 import { Avatar, Centered, endRoom, GoneScreen, Mirror, optStyle, primaryAction, Qr, ReactionFloats, scoreKind, signed, Standings, switchMode, takeAction, useReactionFloats, useReveal } from "../ui.tsx";
 
 const SEATS = 16;
+
+const speaker = <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor" />;
+const SpeakerOn = <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">{speaker}<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
+const SpeakerOff = <svg className="ic" viewBox="0 0 24 24" aria-hidden="true">{speaker}<path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>;
 
 const Proscenium = () => (
   <>
@@ -186,6 +191,29 @@ const HostBar = ({ view, send, error }: { view: View; send: (m: ClientMessage) =
 
 export const Stage = ({ view, send, error, connected, floats }: { view: View; send: (m: ClientMessage) => void; error: string | null; connected: boolean; floats: { id: number; emoji: string; x: number }[] }) => {
   const reveal = useReveal(view.phase === "reveal" ? view.index : null);
+  const [muted, setMuted] = useState(false);
+
+  // A user gesture anywhere unlocks audio (the host's clicks in PC control); the speaker button covers phone control.
+  useEffect(() => {
+    addEventListener("pointerdown", unlockSound);
+    addEventListener("keydown", unlockSound);
+    return () => {
+      removeEventListener("pointerdown", unlockSound);
+      removeEventListener("keydown", unlockSound);
+    };
+  }, []);
+
+  const lastCue = useRef("");
+  useEffect(() => {
+    const key = `${view.phase}:${view.index}`;
+    if (key === lastCue.current) return;
+    lastCue.current = key;
+    if (muted) return;
+    if (view.phase === "question") playCue("question");
+    else if (view.phase === "reveal") playCue("reveal");
+    else if (view.phase === "podium") playCue("podium");
+  }, [view.phase, view.index, muted]);
+
   const count = view.question?.options.length ?? 0;
   const size = view.phase === "reveal" ? "compact" : count > 12 ? "tight many" : count > 6 ? "compact many" : "";
   return (
@@ -228,6 +256,18 @@ export const Stage = ({ view, send, error, connected, floats }: { view: View; se
             </div>
           )}
           {!connected && <span className="mq-plaque mq-flag">Reconnecting…</span>}
+          <button
+            className="mq-sound"
+            type="button"
+            aria-pressed={!muted}
+            aria-label={muted ? "Turn sound on" : "Turn sound off"}
+            onClick={() => {
+              unlockSound();
+              setMuted((m) => !m);
+            }}
+          >
+            {muted ? SpeakerOff : SpeakerOn}
+          </button>
           <ReactionFloats floats={floats} />
         </div>
       </div>
