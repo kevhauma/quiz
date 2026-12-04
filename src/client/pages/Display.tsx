@@ -132,7 +132,10 @@ const Podium = ({ view }: { view: View }) => {
   const rows = view.podium ?? [];
   const rest = rows.slice(3);
   // Second, first, third, as on a podium.
-  const steps = [rows[1] && { s: rows[1], place: 2 }, rows[0] && { s: rows[0], place: 1 }, rows[2] && { s: rows[2], place: 3 }].filter(Boolean) as { s: (typeof rows)[0]; place: number }[];
+  const steps = [1, 0, 2].flatMap((i) => {
+    const s = rows[i];
+    return s ? [{ s, place: i + 1 }] : [];
+  });
   return (
     <>
       <HangingSign plaque="Final scores">
