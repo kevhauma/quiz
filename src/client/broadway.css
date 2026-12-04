@@ -211,6 +211,10 @@
 .mq-steps .pts { font-family: var(--font-slab); font-weight: 400; font-size: 1.8em; color: var(--color-gold-lt); }
 .mq-steps .block { width: 100%; display: grid; place-items: center; padding-top: .5cqw; border-radius: .8cqw .8cqw 0 0; background: linear-gradient(var(--color-gold-lt), var(--color-gold) 40%, var(--color-gold-dk)); color: var(--color-tink); font-family: var(--font-slab); font-weight: 400; font-size: 3.4em; box-shadow: 0 1cqw 2cqw rgba(0,0,0,.5); }
 .mq-steps .p1 .block { height: 11cqw; } .mq-steps .p2 .block { height: 7.5cqw; } .mq-steps .p3 .block { height: 5cqw; }
+/* Reveal the steps bottom-up: 3rd, then 2nd, then 1st (reduced motion disables this globally). */
+@keyframes bw-rise { from { transform: translateY(14cqw); opacity: 0; } }
+.mq-steps li { animation: bw-rise .55s cubic-bezier(.2,.9,.3,1) both; }
+.mq-steps .p3 { animation-delay: .2s; } .mq-steps .p2 { animation-delay: .7s; } .mq-steps .p1 { animation-delay: 1.2s; }
 .mq-rest { position: relative; }
 .mq-rest .mq-board .row { grid-template-columns: 2.3cqw 2.6cqw 1fr 6cqw; }
 
