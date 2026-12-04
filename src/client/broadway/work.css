@@ -107,6 +107,15 @@
 .wk-none .in { justify-items: center; padding: 2rem 1.3rem; text-align: center; }
 .wk-none p { margin: 0; font-family: var(--font-slab); font-size: 1.3rem; }
 
+/* Past games under a quiz: a plain list of final standings per game */
+.mq-history { list-style: none; margin: 0; padding: .6rem 0 0; display: grid; gap: 1.1rem; border-top: 1px solid rgba(234,181,78,.35); }
+.mq-history-rows { list-style: none; margin: .3rem 0 0; padding: 0; display: grid; gap: .3rem; }
+.mq-history-rows li { display: flex; align-items: center; gap: .6rem; }
+.mq-history-rows .rk { flex: none; width: 1.5rem; font-family: var(--font-slab); color: var(--color-gold-lt); }
+.mq-history-rows .av { width: 1.9rem; height: 1.9rem; }
+.mq-history-rows .nm { flex: 1; overflow-wrap: anywhere; }
+.mq-history-rows .count { font-family: var(--font-slab); color: var(--color-gold-lt); }
+
 /* Editor: each question a panel with a plaque on its top edge; option rows are the answer signs themselves */
 .wk-qs { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: 3rem; }
 /* minmax(0, 1fr): the self-sizing textarea and the inputs must not push the column wider than the page */

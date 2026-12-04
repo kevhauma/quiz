@@ -81,6 +81,14 @@ quizRouter.put("/api/quizzes/:id", (req, res) => {
   res.sendStatus(204);
 });
 
+quizRouter.get("/api/quizzes/:id/results", (req, res) => {
+  type ResultRow = { id: number; quiz: string; standings: string; playedAt: number };
+  const rows = db()
+    .prepare("select id, quiz, standings, played_at as playedAt from results where quiz_id = ? and owner_id = ? order by played_at desc")
+    .all(parseId(req.params.id), currentUser(res).id) as ResultRow[];
+  res.json(rows.map((row) => ({ id: row.id, playedAt: row.playedAt, title: JSON.parse(row.quiz).title as string, standings: JSON.parse(row.standings) })));
+});
+
 quizRouter.delete("/api/quizzes/:id", (req, res) => {
   db().prepare("delete from quizzes where id = ? and owner_id = ?").run(parseId(req.params.id), currentUser(res).id);
   res.sendStatus(204);

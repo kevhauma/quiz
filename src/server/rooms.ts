@@ -16,6 +16,7 @@ export type Client = { ws: WebSocket; role: "display" | "remote" | "player"; ip:
 export type Live = {
   code: string;
   ownerId: number;
+  quizId: number;
   quiz: Quiz;
   mode: Mode;
   displayToken: string;
@@ -52,10 +53,11 @@ export const isLive = (live: Live) => rooms.get(live.code) === live;
 const links = (live: Live) => ({ code: live.code, displayUrl: `/display/${live.displayToken}`, remoteUrl: `/remote/${live.remoteToken}` });
 
 // Takes its own copy of the quiz, so editing the quiz during a game changes nothing.
-export const createLive = (ownerId: number, quiz: Quiz, mode: Mode): Live => {
+export const createLive = (ownerId: number, quizId: number, quiz: Quiz, mode: Mode): Live => {
   const live: Live = {
     code: newCode(),
     ownerId,
+    quizId,
     quiz: structuredClone(quiz),
     mode,
     displayToken: secret(),
@@ -111,6 +113,13 @@ export const broadcast = (live: Live) => live.clients.forEach((client) => send(c
 
 export const broadcastMessage = (live: Live, message: ServerMessage) => live.clients.forEach((client) => send(client, message));
 
+// Called once when a game reaches the podium: keeps the final standings and the quiz as it was played.
+export const saveResult = (live: Live, room: Room) => {
+  const finalStandings = standings(room.players).map(({ rank, nickname, avatar, score }) => ({ rank, nickname, avatar, score }));
+  db().prepare("insert into results (quiz_id, owner_id, quiz, standings, played_at) values (?, ?, ?, ?, ?)")
+    .run(live.quizId, live.ownerId, JSON.stringify(live.quiz), JSON.stringify(finalStandings), Date.now());
+};
+
 export const apply = (live: Live, client: Client, result: Result) => {
   if (!result.ok) return send(client, { type: "error", message: result.error });
   live.room = result.room;
@@ -131,7 +140,7 @@ export const ended = (): ServerMessage => ({ type: "gone", reason: "The quizmast
 
 // "Play again": a new room with the same quiz. The display and remote follow; players have to rejoin.
 export const playAgain = (live: Live) => {
-  const fresh = createLive(live.ownerId, live.quiz, live.mode);
+  const fresh = createLive(live.ownerId, live.quizId, live.quiz, live.mode);
   endLive(live, (client) =>
     client.role === "display"
       ? { type: "gone", reason: "New game", redirect: `/display/${fresh.displayToken}` }
@@ -164,7 +173,7 @@ roomRouter.post("/api/rooms", requireUser, (req, res) => {
   const running = liveFor(user.id);
   if (running && !parsed.data.replace) return void res.status(409).json({ error: "You already have a running room." });
   if (running) endLive(running, ended);
-  res.status(201).json(links(createLive(user.id, { title: quiz.title, questions: quiz.questions }, parsed.data.mode)));
+  res.status(201).json(links(createLive(user.id, quiz.id, { title: quiz.title, questions: quiz.questions }, parsed.data.mode)));
 });
 
 roomRouter.get("/api/rooms/live", requireUser, (_req, res) => {

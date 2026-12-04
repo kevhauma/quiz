@@ -8,7 +8,7 @@ import { config } from "./env.ts";
 import { close, join, next, pick, start } from "./game/room.ts";
 import { createLimiter } from "./rate-limit.ts";
 import {
-  apply, broadcast, broadcastMessage, byCode, byDisplayToken, byRemoteToken, canControl, endLive, ended, isAvatar, isLive, playAgain, send,
+  apply, broadcast, broadcastMessage, byCode, byDisplayToken, byRemoteToken, canControl, endLive, ended, isAvatar, isLive, playAgain, saveResult, send,
   type Client, type Live,
 } from "./rooms.ts";
 
@@ -87,7 +87,11 @@ const handle = (live: Live, client: Client, message: ClientMessage) => {
   switch (message.action) {
     case "start": return apply(live, client, start(live.room));
     case "close": return apply(live, client, close(live.room));
-    case "next": return apply(live, client, next(live.room));
+    case "next": {
+      const result = next(live.room);
+      if (result.ok && result.room.phase === "podium") saveResult(live, result.room);
+      return apply(live, client, result);
+    }
     case "end": return endLive(live, ended);
     case "playAgain":
       return live.room.phase === "podium" ? playAgain(live) : send(client, { type: "error", message: "Finish the quiz first." });
