@@ -37,6 +37,21 @@ export const Stage = ({ view, send, error, connected, floats }: { view: View; se
     else if (view.phase === "podium") playCue("podium");
   }, [view.phase, view.index, muted]);
 
+  // The last float's id only changes when a new emoji arrives (expiry drops the oldest).
+  const newestFloat = floats.at(-1)?.id;
+  useEffect(() => {
+    if (newestFloat !== undefined && !muted) playCue("emoji");
+  }, [newestFloat]);
+
+  const answered = view.players.filter((p) => p.answered).length;
+  const lastAnswered = useRef(answered);
+  useEffect(() => {
+    const rose = answered > lastAnswered.current;
+    lastAnswered.current = answered;
+    if (!rose || muted || view.phase !== "question") return;
+    playCue(answered === view.players.length ? "allAnswered" : "answer");
+  }, [answered]);
+
   const count = view.question?.options.length ?? 0;
   const size = view.phase === "reveal" ? "compact" : count > 12 ? "tight many" : count > 6 ? "compact many" : "";
   return (
