@@ -1,7 +1,7 @@
 // The quizmaster's phone in phone control: the same controls as the TV, plus a mini view of the current phase.
 import { useEffect } from "react";
 import { navigate, useRoom } from "../lib.ts";
-import { Centered, endRoom, GoneScreen, Link, Mirror, OptionNumber, PhonePage, pointsLabel, primaryAction, Standings, switchMode } from "../ui.tsx";
+import { Centered, endRoom, GoneScreen, Link, Mirror, OptionNumber, PhonePage, pointsLabel, primaryAction, Standings, switchMode, takeAction } from "../ui.tsx";
 
 export default function Remote({ token }: { token: string }) {
   const { view, error, gone, connected, send } = useRoom(() => ({ type: "hello", role: "remote", token }));
@@ -74,7 +74,7 @@ export default function Remote({ token }: { token: string }) {
         {view.control ? (
           <>
             {primary && (
-              <button className="mq-go" type="button" disabled={primary.disabled} onClick={() => send({ type: "host", action: primary.action })}>
+              <button className="mq-go" type="button" disabled={primary.disabled} onClick={() => takeAction(view, send)}>
                 {primary.label}
               </button>
             )}

@@ -2,7 +2,7 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 import type { ClientMessage, View } from "../../shared/protocol.ts";
 import { navigate, useRoom } from "../lib.ts";
-import { Avatar, Centered, endRoom, GoneScreen, Mirror, optStyle, primaryAction, Qr, scoreKind, signed, Standings, switchMode, useReveal } from "../ui.tsx";
+import { Avatar, Centered, endRoom, GoneScreen, Mirror, optStyle, primaryAction, Qr, scoreKind, signed, Standings, switchMode, takeAction, useReveal } from "../ui.tsx";
 
 const SEATS = 16;
 
@@ -176,7 +176,7 @@ const HostBar = ({ view, send, error }: { view: View; send: (m: ClientMessage) =
         End room
       </button>
       {primary && (
-        <button className="mq-btn go" type="button" disabled={primary.disabled} onClick={() => send({ type: "host", action: primary.action })}>
+        <button className="mq-btn go" type="button" disabled={primary.disabled} onClick={() => takeAction(view, send)}>
           {primary.label} <kbd>Space</kbd>
         </button>
       )}
@@ -248,7 +248,7 @@ export default function Display({ token }: { token: string }) {
       const primary = primaryAction(view);
       if (event.code !== "Space" || !primary || primary.disabled || (event.target as HTMLElement).closest("button, input, textarea")) return;
       event.preventDefault();
-      send({ type: "host", action: primary.action });
+      takeAction(view, send);
     };
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
