@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { ClientMessage, View } from "../../shared/protocol.ts";
 import { storage, useRoom } from "../lib.ts";
-import { Avatar, Centered, GoneScreen, Icon, Mirror, Movement, optStyle, PhonePage, scoreKind, Sign, signed, Standings, useReveal } from "../ui.tsx";
+import { Avatar, Centered, GoneScreen, Icon, Mirror, Movement, optStyle, PhonePage, ReactionBar, ReactionFloats, scoreKind, Sign, signed, Standings, useReactionFloats, useReveal } from "../ui.tsx";
 
 const JoinForm = ({ view, send, error }: { view: View; send: (m: ClientMessage) => void; error: string | null }) => {
   const [nickname, setNickname] = useState("");
@@ -50,9 +50,11 @@ const JoinForm = ({ view, send, error }: { view: View; send: (m: ClientMessage) 
 
 export default function Player({ code }: { code: string }) {
   const key = `quiz:device:${code}`;
+  const [floats, pushFloat] = useReactionFloats();
   const { view, error, gone, send } = useRoom(
     () => ({ type: "hello", role: "player", code, deviceToken: storage.get(key) }),
     (deviceToken) => storage.set(key, deviceToken),
+    pushFloat,
   );
   const reveal = useReveal(view?.phase === "reveal" ? view.index : null);
 
@@ -80,6 +82,7 @@ export default function Player({ code }: { code: string }) {
   const standing = view.you?.standing;
   return (
     <PhonePage className={view.phase === "podium" ? "is-settled" : reveal}>
+      <ReactionFloats floats={floats} />
       <header className="me">
         <span className="pa">
           <Avatar file={me.avatar} />
@@ -154,6 +157,8 @@ export default function Player({ code }: { code: string }) {
           <Standings rows={view.podium} highlight={me.id} final />
         </>
       )}
+
+      {view.phase !== "lobby" && <ReactionBar send={send} />}
     </PhonePage>
   );
 }

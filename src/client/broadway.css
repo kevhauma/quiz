@@ -284,6 +284,16 @@
 .mq-p .big { margin: 0; text-align: center; font-family: var(--font-slab); font-weight: 400; font-size: 2em; line-height: 1.1; }
 .mq-p .note { margin: 0; text-align: center; color: var(--color-ink-dim); }
 
+/* Reactions: a tap bar on the phone, and emojis that drift up on every screen (sized per container below) */
+.react-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 2cqw; }
+.react-bar button { display: grid; place-items: center; min-width: 48px; min-height: 48px; padding: 1.4cqw 2.2cqw; font-size: 7cqw; line-height: 1; border: .4cqw solid var(--color-gold-dk); border-radius: 99px; background: rgba(0,0,0,.25); cursor: pointer; }
+.react-bar button:active { transform: scale(.9); }
+.react-bar button:focus-visible { outline: 1cqw solid #fff; outline-offset: .6cqw; }
+.mq-floats { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+.mq-floats span { position: absolute; bottom: 6%; font-size: 7cqw; animation: bw-float 2.6s ease-out forwards; }
+.scr .mq-floats span { font-size: 3cqw; }
+@keyframes bw-float { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-60cqh) scale(1.1); opacity: 0; } }
+
 /* Join: avatar grid of mirrors */
 .mq-avatars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3cqw; }
 .mq-avatars button { --m: 17cqw; display: grid; place-items: center; min-height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }

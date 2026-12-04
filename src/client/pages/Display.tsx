@@ -2,7 +2,7 @@
 import { useEffect, type CSSProperties, type ReactNode } from "react";
 import type { ClientMessage, View } from "../../shared/protocol.ts";
 import { navigate, useRoom } from "../lib.ts";
-import { Avatar, Centered, endRoom, GoneScreen, Mirror, optStyle, primaryAction, Qr, scoreKind, signed, Standings, switchMode, takeAction, useReveal } from "../ui.tsx";
+import { Avatar, Centered, endRoom, GoneScreen, Mirror, optStyle, primaryAction, Qr, ReactionFloats, scoreKind, signed, Standings, switchMode, takeAction, useReactionFloats, useReveal } from "../ui.tsx";
 
 const SEATS = 16;
 
@@ -184,7 +184,7 @@ const HostBar = ({ view, send, error }: { view: View; send: (m: ClientMessage) =
   );
 };
 
-export const Stage = ({ view, send, error, connected }: { view: View; send: (m: ClientMessage) => void; error: string | null; connected: boolean }) => {
+export const Stage = ({ view, send, error, connected, floats }: { view: View; send: (m: ClientMessage) => void; error: string | null; connected: boolean; floats: { id: number; emoji: string; x: number }[] }) => {
   const reveal = useReveal(view.phase === "reveal" ? view.index : null);
   const count = view.question?.options.length ?? 0;
   const size = view.phase === "reveal" ? "compact" : count > 12 ? "tight many" : count > 6 ? "compact many" : "";
@@ -228,6 +228,7 @@ export const Stage = ({ view, send, error, connected }: { view: View; send: (m: 
             </div>
           )}
           {!connected && <span className="mq-plaque mq-flag">Reconnecting…</span>}
+          <ReactionFloats floats={floats} />
         </div>
       </div>
     </div>
@@ -235,7 +236,8 @@ export const Stage = ({ view, send, error, connected }: { view: View; send: (m: 
 };
 
 export default function Display({ token }: { token: string }) {
-  const { view, error, gone, connected, send } = useRoom(() => ({ type: "hello", role: "display", token }));
+  const [floats, pushFloat] = useReactionFloats();
+  const { view, error, gone, connected, send } = useRoom(() => ({ type: "hello", role: "display", token }), undefined, pushFloat);
 
   useEffect(() => {
     if (gone?.redirect) navigate(gone.redirect, true);
@@ -256,5 +258,5 @@ export default function Display({ token }: { token: string }) {
 
   if (gone && !gone.redirect) return <GoneScreen gone={gone} />;
   if (!view) return <Centered>{error ?? (connected ? "Loading…" : "Connecting…")}</Centered>;
-  return <Stage view={view} send={send} error={error} connected={connected} />;
+  return <Stage view={view} send={send} error={error} connected={connected} floats={floats} />;
 }

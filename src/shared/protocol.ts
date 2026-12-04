@@ -5,6 +5,10 @@ import { z } from "zod";
 export type Phase = "lobby" | "question" | "reveal" | "podium" | "ended";
 export type Mode = "pc" | "phone";
 
+// The reactions players can send while they wait. The emoji is the whole payload, so the set is closed.
+export const REACTIONS = ["👏", "😂", "😮", "🔥", "❤️", "👎"] as const;
+export type Reaction = (typeof REACTIONS)[number];
+
 export type Standing = { id: string; nickname: string; avatar: string; score: number; gain: number; rank: number; prevRank: number };
 
 // One shape for every audience; fields an audience must not see are null for it.
@@ -33,6 +37,7 @@ export type View = {
 export type ServerMessage =
   | { type: "view"; view: View }
   | { type: "joined"; deviceToken: string }
+  | { type: "reaction"; emoji: Reaction }
   | { type: "error"; message: string }
   // The room is gone. nextCode: the host started a new game with the same quiz; redirect: where this screen continues.
   | { type: "gone"; reason: string; nextCode?: string; redirect?: string };
@@ -47,6 +52,7 @@ export const ClientMessage = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("join"), nickname: z.string().max(60), avatar: z.string().max(100) }),
   z.object({ type: z.literal("pick"), option: z.number().int() }),
+  z.object({ type: z.literal("react"), emoji: z.enum(REACTIONS) }),
   z.object({ type: z.literal("host"), action: z.enum(["start", "close", "next", "end", "playAgain"]) }),
   z.object({ type: z.literal("mode"), mode: z.enum(["pc", "phone"]) }),
 ]);

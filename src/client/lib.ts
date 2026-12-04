@@ -46,14 +46,14 @@ export const storage = {
 // --- The room socket. Reconnects with backoff and re-sends hello (so a refresh or a dropped Wi-Fi keeps the seat).
 export type Gone = Extract<ServerMessage, { type: "gone" }>;
 
-export const useRoom = (hello: () => ClientMessage, onJoined?: (deviceToken: string) => void) => {
+export const useRoom = (hello: () => ClientMessage, onJoined?: (deviceToken: string) => void, onReaction?: (emoji: string) => void) => {
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [gone, setGone] = useState<Gone | null>(null);
   const [connected, setConnected] = useState(false);
   const socket = useRef<WebSocket | null>(null);
-  const latest = useRef({ hello, onJoined });
-  latest.current = { hello, onJoined };
+  const latest = useRef({ hello, onJoined, onReaction });
+  latest.current = { hello, onJoined, onReaction };
 
   useEffect(() => {
     let stopped = false;
@@ -71,6 +71,7 @@ export const useRoom = (hello: () => ClientMessage, onJoined?: (deviceToken: str
         const message = JSON.parse(event.data) as ServerMessage;
         if (message.type === "view") setView(message.view);
         else if (message.type === "error") setError(message.message);
+        else if (message.type === "reaction") latest.current.onReaction?.(message.emoji);
         else if (message.type === "joined") latest.current.onJoined?.(message.deviceToken);
         else {
           stopped = true;

@@ -8,9 +8,12 @@ import { config } from "./env.ts";
 import { close, join, next, pick, start } from "./game/room.ts";
 import { createLimiter } from "./rate-limit.ts";
 import {
-  apply, broadcast, byCode, byDisplayToken, byRemoteToken, canControl, endLive, ended, isAvatar, isLive, playAgain, send,
+  apply, broadcast, broadcastMessage, byCode, byDisplayToken, byRemoteToken, canControl, endLive, ended, isAvatar, isLive, playAgain, send,
   type Client, type Live,
 } from "./rooms.ts";
+
+// At most one reaction every 500 ms per player, so nobody can flood the screens.
+const REACT_INTERVAL_MS = 500;
 
 // Failed join attempts (unknown code, rejected join) per IP. Successful joins don't count, because a whole party
 // usually shares one public IP.
@@ -69,6 +72,12 @@ const joinPlayer = (live: Live, client: Client, nickname: string, avatar: string
 const handle = (live: Live, client: Client, message: ClientMessage) => {
   if (message.type === "join") return joinPlayer(live, client, message.nickname, message.avatar);
   if (message.type === "pick") return client.playerId && apply(live, client, pick(live.room, client.playerId, message.option));
+  if (message.type === "react") {
+    const now = Date.now();
+    if (!client.playerId || live.room.phase === "lobby" || now - (client.lastReactAt ?? 0) < REACT_INTERVAL_MS) return;
+    client.lastReactAt = now;
+    return broadcastMessage(live, { type: "reaction", emoji: message.emoji });
+  }
   if (message.type !== "host" && message.type !== "mode") return;
   if (!canControl(live, client)) return send(client, { type: "error", message: "Only the quizmaster can do that." });
   if (message.type === "mode") {

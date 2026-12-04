@@ -1,8 +1,8 @@
 // Shared building blocks. Game screens use the Broadway classes in broadway.css; home and the quizmaster screens
 // (Stage, Page, Button) use its .wk work-screen classes. Option numbers and colours are fixed by PRODUCT.md.
-import { useEffect, useLayoutEffect, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from "react";
 import QRCode from "qrcode";
-import type { ClientMessage, Standing, View } from "../shared/protocol.ts";
+import { REACTIONS, type ClientMessage, type Standing, type View } from "../shared/protocol.ts";
 import { navigate, usePath, type Gone } from "./lib.ts";
 
 // 8 colour roles cycle; text on a face uses that colour's ink token.
@@ -222,6 +222,39 @@ export const PhonePage = ({ children, className = "" }: { children: ReactNode; c
 export const Sign = ({ children }: { children: ReactNode }) => (
   <div className="sign mq-frame">
     <div className="in">{children}</div>
+  </div>
+);
+
+// Reactions: a bar players tap to send an emoji, and a layer of emojis that drift up and fade on every screen.
+export const ReactionBar = ({ send }: { send: (m: ClientMessage) => void }) => (
+  <div className="react-bar" aria-label="Send a reaction">
+    {REACTIONS.map((emoji) => (
+      <button key={emoji} type="button" aria-label={`React ${emoji}`} onClick={() => send({ type: "react", emoji })}>
+        {emoji}
+      </button>
+    ))}
+  </div>
+);
+
+let nextFloatId = 0;
+export const useReactionFloats = () => {
+  const [floats, setFloats] = useState<{ id: number; emoji: string; x: number }[]>([]);
+  const push = useCallback((emoji: string) => {
+    const id = nextFloatId++;
+    const x = 4 + Math.floor(Math.random() * 92);
+    setFloats((current) => [...current, { id, emoji, x }]);
+    setTimeout(() => setFloats((current) => current.filter((f) => f.id !== id)), 2600);
+  }, []);
+  return [floats, push] as const;
+};
+
+export const ReactionFloats = ({ floats }: { floats: { id: number; emoji: string; x: number }[] }) => (
+  <div className="mq-floats" aria-hidden="true">
+    {floats.map((f) => (
+      <span key={f.id} style={{ left: `${f.x}%` }}>
+        {f.emoji}
+      </span>
+    ))}
   </div>
 );
 

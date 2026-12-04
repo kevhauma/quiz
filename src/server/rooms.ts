@@ -11,7 +11,7 @@ import { config } from "./env.ts";
 import { standings, type Quiz, type Result, type Room, createRoom } from "./game/room.ts";
 import { findQuiz } from "./quizzes.ts";
 
-export type Client = { ws: WebSocket; role: "display" | "remote" | "player"; ip: string; playerId?: string };
+export type Client = { ws: WebSocket; role: "display" | "remote" | "player"; ip: string; playerId?: string; lastReactAt?: number };
 
 export type Live = {
   code: string;
@@ -108,6 +108,8 @@ const viewFor = (live: Live, client: Client): View => {
 };
 
 export const broadcast = (live: Live) => live.clients.forEach((client) => send(client, { type: "view", view: viewFor(live, client) }));
+
+export const broadcastMessage = (live: Live, message: ServerMessage) => live.clients.forEach((client) => send(client, message));
 
 export const apply = (live: Live, client: Client, result: Result) => {
   if (!result.ok) return send(client, { type: "error", message: result.error });
