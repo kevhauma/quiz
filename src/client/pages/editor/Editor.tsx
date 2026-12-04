@@ -1,0 +1,92 @@
+// Quiz editor: title, and per question its text and 2–16 options (text + points), ↑/↓, duplicate, delete. One Save.
+import { useEffect, useState } from "react";
+import { api, navigate, type ApiError } from "../../lib.ts";
+import { Button, Icon, Page } from "../../ui.tsx";
+import { QuestionCard } from "./QuestionCard.tsx";
+import { SaveErrors } from "./SaveErrors.tsx";
+import { blankQuestion, move } from "./helpers.ts";
+import type { Question, Quiz } from "./types.ts";
+
+export default function Editor({ id }: { id: string }) {
+  const isNew = id === "new";
+  const [quiz, setQuiz] = useState<Quiz | null>(isNew ? { title: "", questions: [blankQuestion()] } : null);
+  const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; saved?: boolean }>({});
+
+  useEffect(() => {
+    if (!isNew) api<Quiz>(`/api/quizzes/${id}`).then(setQuiz, (e: ApiError) => setStatus({ error: e.message }));
+  }, [id, isNew]);
+
+  if (!quiz)
+    return (
+      <Page title="Edit quiz">
+        <p className={status.error ? "wk-err" : "wk-note"}>{status.error ?? "Loading…"}</p>
+      </Page>
+    );
+
+  const setQuestions = (questions: Question[]) => setQuiz({ ...quiz, questions });
+  const setQuestion = (qi: number, question: Question) => setQuestions(quiz.questions.map((q, i) => (i === qi ? question : q)));
+
+  const save = async () => {
+    setStatus({});
+    try {
+      if (isNew) {
+        const { id: created } = await api<{ id: number }>("/api/quizzes", { method: "POST", body: quiz });
+        navigate(`/quizzes/${created}`, true);
+      } else await api(`/api/quizzes/${id}`, { method: "PUT", body: quiz });
+      setStatus({ saved: true });
+    } catch (e) {
+      const err = e as ApiError;
+      setStatus({ error: err.message, issues: err.issues });
+    }
+  };
+
+  // The editor previews the stage: the title sits in the hanging sign, each question in a sign face, each option is
+  // its answer sign (lit while you edit it), and its points are the seal it gets at the reveal.
+  return (
+    <Page
+      title={isNew ? "New quiz" : "Edit quiz"}
+      sign={
+        // A one-row textarea so a long title wraps in the sign; line breaks are kept out.
+        <textarea
+          className="wk-title-in"
+          rows={1}
+          aria-label="Quiz title"
+          placeholder="Quiz title"
+          maxLength={100}
+          value={quiz.title}
+          onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+          onChange={(e) => setQuiz({ ...quiz, title: e.target.value.replace(/\s*\n\s*/g, " ") })}
+        />
+      }
+    >
+      <ol className="wk-qs">
+        {quiz.questions.map((question, qi) => (
+          <QuestionCard
+            key={qi}
+            question={question}
+            index={qi}
+            total={quiz.questions.length}
+            onChange={(next) => setQuestion(qi, next)}
+            onMoveUp={() => setQuestions(move(quiz.questions, qi, qi - 1))}
+            onMoveDown={() => setQuestions(move(quiz.questions, qi, qi + 1))}
+            onDuplicate={() => setQuestions(quiz.questions.toSpliced(qi + 1, 0, structuredClone(question)))}
+            onDelete={() => setQuestions(quiz.questions.toSpliced(qi, 1))}
+          />
+        ))}
+      </ol>
+
+      {/* The host bar from the TV, docked to the bottom while you scroll. */}
+      <div className="wk-dock">
+        <span className="ttl">{quiz.title}</span>
+        {status.saved && <span className="ok">Saved.</span>}
+        <Button disabled={quiz.questions.length >= 100} onClick={() => setQuestions([...quiz.questions, blankQuestion()])}>
+          {Icon.plus} Add question
+        </Button>
+        <Button primary onClick={save}>
+          Save
+        </Button>
+      </div>
+      {status.error && <SaveErrors error={status.error} issues={status.issues} />}
+    </Page>
+  );
+}

@@ -1,0 +1,62 @@
+import { useEffect, useRef, useState } from "react";
+import type { ClientMessage, View } from "../../../shared/protocol.ts";
+import { playCue, unlockSound } from "../../sound.ts";
+import { ReactionFloats, useReveal } from "../../ui.tsx";
+import { HostBar } from "./HostBar.tsx";
+import { HostHandoff } from "./HostHandoff.tsx";
+import { Lobby } from "./Lobby.tsx";
+import { Podium } from "./Podium.tsx";
+import { Proscenium } from "./Proscenium.tsx";
+import { QuestionStage } from "./QuestionStage.tsx";
+import { ReconnectingFlag } from "./ReconnectingFlag.tsx";
+import { RevealStage } from "./RevealStage.tsx";
+import { SoundButton } from "./SoundButton.tsx";
+
+export const Stage = ({ view, send, error, connected, floats }: { view: View; send: (m: ClientMessage) => void; error: string | null; connected: boolean; floats: { id: number; emoji: string; x: number }[] }) => {
+  const reveal = useReveal(view.phase === "reveal" ? view.index : null);
+  const [muted, setMuted] = useState(false);
+
+  // A user gesture anywhere unlocks audio (the host's clicks in PC control); the speaker button covers phone control.
+  useEffect(() => {
+    addEventListener("pointerdown", unlockSound);
+    addEventListener("keydown", unlockSound);
+    return () => {
+      removeEventListener("pointerdown", unlockSound);
+      removeEventListener("keydown", unlockSound);
+    };
+  }, []);
+
+  const lastCue = useRef("");
+  useEffect(() => {
+    const key = `${view.phase}:${view.index}`;
+    if (key === lastCue.current) return;
+    lastCue.current = key;
+    if (muted) return;
+    if (view.phase === "question") playCue("question");
+    else if (view.phase === "reveal") playCue("reveal");
+    else if (view.phase === "podium") playCue("podium");
+  }, [view.phase, view.index, muted]);
+
+  const count = view.question?.options.length ?? 0;
+  const size = view.phase === "reveal" ? "compact" : count > 12 ? "tight many" : count > 6 ? "compact many" : "";
+  return (
+    <div className="tv-fit">
+      <div className="tv">
+        <div className={`scr bw ${view.control ? "has-bar" : ""} ${view.phase === "podium" ? "is-settled" : reveal}`}>
+          <Proscenium />
+          <div className={`stage ${view.phase} ${size}`}>
+            {view.phase === "lobby" && <Lobby view={view} />}
+            {view.phase === "question" && <QuestionStage view={view} />}
+            {view.phase === "reveal" && view.reveal && <RevealStage view={view} />}
+            {view.phase === "podium" && <Podium view={view} />}
+          </div>
+          {view.control && <HostBar view={view} send={send} error={error} />}
+          {view.remoteUrl && view.phase !== "lobby" && <HostHandoff remoteUrl={view.remoteUrl} />}
+          {!connected && <ReconnectingFlag />}
+          <SoundButton muted={muted} onToggle={() => setMuted((m) => !m)} />
+          <ReactionFloats floats={floats} />
+        </div>
+      </div>
+    </div>
+  );
+};
