@@ -13,7 +13,7 @@ export const Answers = ({ view }: { view: View }) => {
       {options.map((text, i) => {
         const result = bars ? undefined : view.reveal?.options[i];
         return (
-          <li key={i} className="tix" style={optStyle(i)} data-score={result && scoreKind(result.points)}>
+          <li key={i} className="tix" style={{ ...optStyle(i), viewTransitionName: `tix-${view.index}-${i}` }} data-score={result && scoreKind(result.points)}>
             <span className="chip">{i + 1}</span>
             <span className={`txt ${text.length > 40 ? "long" : ""}`}>{text}</span>
             {result?.pickers && (

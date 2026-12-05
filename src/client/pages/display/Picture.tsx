@@ -8,7 +8,7 @@ export const Picture = ({ view }: { view: View }) => {
   if (!image) return null;
   const hidden = !view.fullPicture && view.phase === "reveal" && !!view.standings;
   return (
-    <figure className={`mq-pic ${view.fullPicture ? "full" : ""} ${hidden ? "hidden" : ""}`} aria-hidden={hidden || undefined} style={{ "--pic": `url("${image.src}")` } as CSSProperties}>
+    <figure className={`mq-pic ${view.fullPicture ? "full" : ""} ${hidden ? "hidden" : ""}`} aria-hidden={hidden || undefined} style={{ "--pic": `url("${image.src}")`, viewTransitionName: `pic-${view.index}` } as CSSProperties}>
       <img src={image.src} alt={`Picture for question ${view.index + 1}`} />
       {view.phase === "picture" && <figcaption className="mq-plaque">Question {view.index + 1} of {view.total}</figcaption>}
     </figure>

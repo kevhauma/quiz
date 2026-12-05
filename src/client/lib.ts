@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import type { ClientMessage, ServerMessage, View } from "../shared/protocol.ts";
 
 // --- Routing: a handful of paths, so the History API is enough.
@@ -59,6 +60,25 @@ export const useRoom = (hello: () => ClientMessage, onJoined?: (deviceToken: str
     let stopped = false;
     let retry = 0;
     let timer: number | undefined;
+    // A new scene (phase, question or picture size) swaps in through a view transition (broadway/transitions.css).
+    // Views that arrive before the swap runs replace the pending one, so the newest always lands.
+    const sceneOf = (v: View) => `${v.phase}:${v.index}:${v.fullPicture}`;
+    let shown = "";
+    let pending: View | null = null;
+    const show = (next: View) => {
+      if (pending) return void (pending = next);
+      if (sceneOf(next) === shown || !document.startViewTransition) {
+        shown = sceneOf(next);
+        return setView(next);
+      }
+      pending = next;
+      document.startViewTransition(() => {
+        const latest = pending!;
+        pending = null;
+        shown = sceneOf(latest);
+        flushSync(() => setView(latest));
+      });
+    };
     const connect = () => {
       const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`);
       socket.current = ws;
@@ -69,7 +89,7 @@ export const useRoom = (hello: () => ClientMessage, onJoined?: (deviceToken: str
       };
       ws.onmessage = (event) => {
         const message = JSON.parse(event.data) as ServerMessage;
-        if (message.type === "view") setView(message.view);
+        if (message.type === "view") show(message.view);
         else if (message.type === "error") setError(message.message);
         else if (message.type === "reaction") latest.current.onReaction?.(message.emoji);
         else if (message.type === "joined") latest.current.onJoined?.(message.deviceToken);

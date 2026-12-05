@@ -15,7 +15,7 @@ export const RevealResult = ({ view, pick, standing, me }: { view: View; pick: n
           <h2>No answer this time: 0 points</h2>
         </Sign>
       ) : (
-        <div className="tix mine" style={optStyle(pick)} data-score={scoreKind(gain)}>
+        <div className="tix mine" style={{ ...optStyle(pick), viewTransitionName: `tix-${view.index}-${pick}` }} data-score={scoreKind(gain)}>
           <span className="chip">{pick + 1}</span>
           <span className="txt">{view.question?.options[pick]}</span>
           <span className="stamp">{signed(gain)}</span>

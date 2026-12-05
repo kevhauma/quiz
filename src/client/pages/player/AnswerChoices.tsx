@@ -14,7 +14,7 @@ export const AnswerChoices = ({ view, pick, send }: { view: View; pick: number |
       </Sign>
       <ol className="opts">
         {view.question.options.map((text, i) => (
-          <li key={i}>
+          <li key={i} style={{ viewTransitionName: `tix-${view.index}-${i}` }}>
             <AnswerButton text={text} index={i} picked={pick === i} onPick={() => send({ type: "pick", option: i })} />
           </li>
         ))}

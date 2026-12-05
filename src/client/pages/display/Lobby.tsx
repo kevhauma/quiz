@@ -19,7 +19,7 @@ export const Lobby = ({ view }: { view: View }) => (
       <ul className="mq-seats" aria-label="Seats">
         {Array.from({ length: SEATS }, (_, i) => view.players[i]).map((p, i) =>
           p ? (
-            <li key={p.id} className={p.connected ? "" : "away"}>
+            <li key={p.id} style={{ viewTransitionName: `p-${p.id}` }} className={p.connected ? "" : "away"}>
               <Mirror file={p.avatar} lit />
               <span className="nm">{p.nickname}</span>
             </li>

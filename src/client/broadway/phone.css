@@ -1,5 +1,6 @@
 /* ---------- Phone (player and host remote): a column sized in cqw of its width ---------- */
-.ph-page { min-height: 100dvh; }
+/* Clip sideways overflow (the reveal stamp starts at 2x): on a phone it would widen the layout viewport, which also cancels the scene transition. */
+.ph-page { min-height: 100dvh; overflow-x: clip; }
 .ph { container-type: inline-size; position: relative; max-width: 30rem; min-height: 100dvh; margin: 0 auto; }
 .ph-val { position: absolute; inset: 0 0 auto; height: 6cqw; background: linear-gradient(#2a0509, #4a0a12); border-bottom: .8cqw solid var(--color-gold); }
 .ph-val::after { height: 2.6cqw; background: radial-gradient(circle at 50% 0, var(--color-gold) 0 2cqw, var(--color-gold-dk) 2.1cqw 2.4cqw, transparent 2.5cqw) 0 0 / 5cqw 2.6cqw repeat-x; }

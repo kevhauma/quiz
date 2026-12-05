@@ -1,0 +1,35 @@
+/* ---------- Scene changes: a new phase, question or picture size swaps in through a view transition (useRoom).
+   The drapes stay put, the stage dims and comes back up like a lighting change, and whatever both scenes share
+   (the hanging sign, an answer sign, a player's mirror, the picture) glides to its new place. ---------- */
+.mq-pro { view-transition-name: vt-pro; }
+.stage { view-transition-name: vt-stage; }
+.mq-hang { view-transition-name: vt-sign; }
+.mq-p { view-transition-name: vt-phone; }
+.mq-p > .me { view-transition-name: vt-me; }
+.react-bar { view-transition-name: vt-react; }
+.mq-sticky { view-transition-name: vt-sticky; }
+/* The view transition moves and resizes the picture; a CSS transition on top would fight it. */
+@supports (view-transition-name: none) { .mq-pic { transition: none; } }
+
+/* Taps and clicks reach the live page while a scene changes. */
+::view-transition { pointer-events: none; }
+
+/* Shared elements: glide on an expo ease-out, their old and new faces crossfading on the way. */
+::view-transition-group(*) { animation-duration: .7s; animation-timing-function: cubic-bezier(.22,1,.36,1); }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: .45s; }
+
+/* The drapes and the host's controls are the same set in both scenes: show the live one, no crossfade. */
+::view-transition-old(vt-pro), ::view-transition-old(vt-sticky) { display: none; }
+::view-transition-new(vt-pro), ::view-transition-new(vt-sticky) { animation: none; }
+
+/* The stage: lights down on the old scene, then up on the new one, with a brief overlap so it never goes empty. */
+::view-transition-old(vt-stage), ::view-transition-old(vt-phone) { animation: vt-dim .3s cubic-bezier(.4,0,1,1) both; }
+::view-transition-new(vt-stage), ::view-transition-new(vt-phone) { animation: vt-up .55s cubic-bezier(.16,1,.3,1) .2s both; }
+@keyframes vt-dim { to { opacity: 0; filter: brightness(.35) blur(6px); transform: scale(.985); } }
+@keyframes vt-up { from { opacity: 0; filter: brightness(1.7) blur(6px); transform: scale(1.012); } }
+
+/* Something only in the new scene steps forward as the lights come up; something only in the old one bows out. */
+::view-transition-new(*):only-child { animation: vt-enter .6s cubic-bezier(.16,1,.3,1) .2s both; }
+::view-transition-old(*):only-child { animation: vt-exit .3s cubic-bezier(.4,0,1,1) both; }
+@keyframes vt-enter { from { opacity: 0; filter: blur(4px); transform: translateY(2.4vmin) scale(.96); } }
+@keyframes vt-exit { to { opacity: 0; filter: blur(4px); transform: translateY(1.2vmin) scale(.97); } }
