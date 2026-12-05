@@ -228,8 +228,8 @@
 .mq-bar .mq-clock b { font-family: var(--font-slab); font-weight: 400; }
 
 /* Reveal with the leaderboard hidden: the answers alone, clear of the floor */
-.stage.reveal > .mq-tix { margin-bottom: 5.6cqw; }
-.has-bar .stage.reveal > .mq-tix { margin-bottom: 1.4cqw; }
+.stage.reveal > .mq-tix, .stage.reveal > .mq-answers { margin-bottom: 5.6cqw; }
+.has-bar .stage.reveal > .mq-tix, .has-bar .stage.reveal > .mq-answers { margin-bottom: 1.4cqw; }
 
 /* Checkpoint: the standings full screen, bigger rows */
 .mq-checkpoint { position: relative; flex: 1; min-height: 0; margin: 3cqw 12cqw 5.6cqw; }
@@ -241,11 +241,20 @@
 .mq-checkpoint .mq-board .rows.cols2 .row { grid-template-columns: 2.6cqw 2.8cqw 1fr 5.6cqw 6cqw 3cqw; font-size: 1.45em; }
 .mq-checkpoint .mq-board .rows.cols2 .ra, .mq-checkpoint .mq-board .rows.cols2 .gain { display: block; }
 
-/* Bars reveal: a light fill across each answer sign, as wide as its share of the answers (anonymous: no avatars) */
-.tix:has(.bar) { isolation: isolate; }
-.tix .bar { position: absolute; inset: 0 auto 0 0; z-index: -1; width: calc(var(--pct) * 1%); border-radius: .2cqw; background: linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.28)); box-shadow: inset -.3cqw 0 0 rgba(255,255,255,.8); transform: scaleX(0); transform-origin: 0 50%; transition: transform .9s cubic-bezier(.22,1,.36,1); }
-.is-revealed .tix .bar { transform: scaleX(1); }
-.tix:has(.bar) .picks b { margin-left: 0; font-size: 1.15em; }
+/* Bars reveal: plain answer signs, then one bar split by answer in the option colours, wiping in left to right */
+.mq-answers { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mq-split .mq-answers > .mq-tix { flex: none; }
+.mq-graph { flex: none; height: 6.4cqw; margin: 1.8cqw 2.6cqw 0; padding: .6cqw; border-radius: 1.2cqw; background: linear-gradient(160deg, var(--color-gold-lt), var(--color-gold) 40%, var(--color-gold-dk) 75%, var(--color-gold)); box-shadow: 0 .8cqw 1.6cqw rgba(0,0,0,.55); }
+.mq-split .mq-graph { margin: 1.4cqw 0 0; height: 5.4cqw; }
+.mq-graph .fill { display: flex; height: 100%; overflow: hidden; border-radius: .7cqw; background: var(--color-ground); clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(.65,0,.25,1); }
+.is-revealed .mq-graph .fill { clip-path: inset(0); }
+.mq-graph .seg { display: flex; align-items: center; justify-content: center; gap: .7cqw; min-width: 0; overflow: hidden; white-space: nowrap; padding-top: .2cqw; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 72%, #fff) 0%, var(--c) 38% 62%, color-mix(in srgb, var(--c), #000 22%) 100%); color: var(--ci); font-family: var(--font-slab); font-size: 2.2em; box-shadow: inset -.25cqw 0 0 var(--color-gold-dk); }
+.mq-graph .seg:last-child { box-shadow: none; }
+.mq-graph .seg.thin .pc { display: none; }
+.mq-graph .chip { width: 3.2cqw; height: 3.2cqw; font-size: 1.5cqw; box-shadow: 0 0 0 .2cqw var(--color-gold-dk); }
+.mq-split .mq-graph .seg { font-size: 1.6em; }
+.mq-split .mq-graph .chip { width: 2.6cqw; height: 2.6cqw; font-size: 1.2cqw; }
+.mq-graph .none { margin: auto; color: var(--color-ink-dim); font-size: 1.4em; letter-spacing: .1em; text-transform: uppercase; }
 
 /* Question picture: one element that moves between full screen and small beside the answers, so the switch is a
    smooth resize (reduced motion makes it instant). Under the proscenium, so the drapes frame it. */
@@ -253,6 +262,6 @@
 .mq-pic img { width: 100%; height: 100%; min-height: 0; object-fit: contain; border-radius: .4cqw; }
 .mq-pic.full { top: 3.6cqw; left: 8cqw; width: 84cqw; height: calc(50.4cqw - var(--bar, 0cqw)); }
 .mq-pic.hidden { opacity: 0; transform: scale(.92); pointer-events: none; }
-.stage.with-pic > .mq-tix { margin-left: 33cqw; }
+.stage.with-pic .mq-tix, .stage.with-pic .mq-graph { margin-left: 33cqw; }
 /* The stage clock above already says "Everyone's in"; the bar keeps only the number so its buttons fit */
 .mq-bar .mq-clock .lbl { display: none; }

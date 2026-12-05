@@ -15,7 +15,7 @@ Phases: `lobby → [picture] → question → reveal → [standings] → ([pictu
 |---|---|---|
 | Start (≥1 player) | lobby | question 1 (or its picture step). The room locks, so nobody new can join. |
 | Next | picture | the question: answers open and its timer starts |
-| Close | question | reveal: scoring options are highlighted with their points, picks per option are shown (pickers' avatars, or anonymous bars with count and percent), and the scoreboard slides in from the side |
+| Close | question | reveal: scoring options are highlighted with their points, picks per option are shown (pickers' avatars, or one anonymous bar split by answer), and the scoreboard slides in from the side |
 | Next | reveal | the standings if a checkpoint follows, the next question (its picture step, or answers open right away), or the podium after the last question |
 | Next | standings | next question (or its picture step) |
 | End room | any | ended. Everyone is disconnected and nothing is kept. |
@@ -167,7 +167,7 @@ Agreed in a design session. All four shipped (2026-12-05). When each one ships, 
 ### Graph reveal
 
 - Set per question: "Reveal: avatars / bars", default avatars.
-- Bars show the count and percent per option ("3 · 25%"). Scoring options stay highlighted with their points.
+- Bars: one bar split by answer, each part in its option's colour with its number and percent of the answers (`| 25% | 50% | 25% |`). No points graphics at this reveal: no seals, nothing dimmed.
 - Fully anonymous: for that question the server sends no pickers to anyone, the remote included. Each phone still sees its own pick and "+N".
 
 ### Storage
