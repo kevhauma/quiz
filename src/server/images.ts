@@ -31,12 +31,16 @@ export const sweepImages = () => {
     .forEach((file) => unlinkSync(join(imageDir, file)));
 };
 
-// On every quiz save or delete: drops the owner's pictures that none of their quizzes and saved results point to.
-export const cleanupImages = (ownerId: number) => {
+// Uploads younger than this are kept: they may sit in an editor tab that hasn't saved yet.
+const UNSAVED_GRACE_MS = 24 * 60 * 60 * 1000;
+
+// On every quiz save or delete: drops the owner's pictures that none of their quizzes, saved results or running
+// room (`live`, its quiz as JSON) point to.
+export const cleanupImages = (ownerId: number, live = "") => {
   const texts = db().prepare("select questions from quizzes where owner_id = ? union all select quiz from results where owner_id = ?").pluck().all(ownerId, ownerId) as string[];
-  const used = new Set(texts.flatMap((text) => [...text.matchAll(IMAGE_FILES)].map((m) => m[1])));
+  const used = new Set([...texts, live].flatMap((text) => [...text.matchAll(IMAGE_FILES)].map((m) => m[1])));
   const remove = db().prepare("delete from images where owner_id = ? and file = ?");
-  (db().prepare("select file from images where owner_id = ?").pluck().all(ownerId) as string[])
+  (db().prepare("select file from images where owner_id = ? and created_at < ?").pluck().all(ownerId, Date.now() - UNSAVED_GRACE_MS) as string[])
     .filter((file) => !used.has(file))
     .forEach((file) => remove.run(ownerId, file));
   sweepImages();
@@ -54,6 +58,6 @@ imageRouter.post("/api/images", requireUser, express.raw({ type: () => true, lim
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
   }
-  db().prepare("insert or ignore into images (owner_id, file, created_at) values (?, ?, ?)").run(currentUser(res).id, file, Date.now());
+  db().prepare("insert into images (owner_id, file, created_at) values (?, ?, ?) on conflict do update set created_at = excluded.created_at").run(currentUser(res).id, file, Date.now());
   res.status(201).json({ src: `/images/${file}` });
 });

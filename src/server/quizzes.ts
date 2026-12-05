@@ -5,6 +5,7 @@ import { currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
 import { DEFAULT_SETTINGS, type Quiz } from "./game/room.ts";
 import { cleanupImages, LOCAL_IMAGE } from "./images.ts";
+import { liveFor } from "./rooms.ts";
 import { MAX_REACTION_LENGTH, MAX_REACTIONS } from "../shared/protocol.ts";
 
 const MAX_QUIZZES = 100;
@@ -71,6 +72,9 @@ export const findQuiz = (ownerId: number, id: number): (Quiz & { id: number }) |
   return row && { id: row.id, title: row.title, settings: { ...DEFAULT_SETTINGS, ...JSON.parse(row.settings) }, questions: JSON.parse(row.questions) };
 };
 
+// The running room plays its own copy of the quiz, which may still use pictures the saved quiz dropped.
+const cleanup = (ownerId: number) => cleanupImages(ownerId, JSON.stringify(liveFor(ownerId)?.quiz ?? ""));
+
 const parseId = (value: string) => (/^\d+$/.test(value) ? Number(value) : NaN);
 
 const invalid = (error: z.ZodError) => ({
@@ -98,7 +102,7 @@ quizRouter.post("/api/quizzes", (req, res) => {
   const { lastInsertRowid } = db()
     .prepare("insert into quizzes (owner_id, title, settings, questions, updated_at) values (?, ?, ?, ?, ?)")
     .run(user.id, parsed.data.title, JSON.stringify(parsed.data.settings), JSON.stringify(parsed.data.questions), Date.now());
-  cleanupImages(user.id);
+  cleanup(user.id);
   res.status(201).json({ id: Number(lastInsertRowid) });
 });
 
@@ -115,7 +119,7 @@ quizRouter.put("/api/quizzes/:id", (req, res) => {
     .prepare("update quizzes set title = ?, settings = ?, questions = ?, updated_at = ? where id = ? and owner_id = ?")
     .run(parsed.data.title, JSON.stringify(parsed.data.settings), JSON.stringify(parsed.data.questions), Date.now(), parseId(req.params.id), currentUser(res).id);
   if (!changes) return void res.status(404).json({ error: "That quiz doesn't exist." });
-  cleanupImages(currentUser(res).id);
+  cleanup(currentUser(res).id);
   res.sendStatus(204);
 });
 
@@ -129,6 +133,6 @@ quizRouter.get("/api/quizzes/:id/results", (req, res) => {
 
 quizRouter.delete("/api/quizzes/:id", (req, res) => {
   db().prepare("delete from quizzes where id = ? and owner_id = ?").run(parseId(req.params.id), currentUser(res).id);
-  cleanupImages(currentUser(res).id);
+  cleanup(currentUser(res).id);
   res.sendStatus(204);
 });
