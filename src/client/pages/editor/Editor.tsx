@@ -1,8 +1,9 @@
 // Quiz editor: title, and per question its text and 2–16 options (text + points), ↑/↓, duplicate, delete. One Save.
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { api, navigate, type ApiError } from "../../lib.ts";
 import { Button, Icon, Page } from "../../ui.tsx";
 import { QuestionCard } from "./QuestionCard.tsx";
+import { Checkpoint } from "./Checkpoint.tsx";
 import { QuizSettings } from "./QuizSettings.tsx";
 import { SaveErrors } from "./SaveErrors.tsx";
 import { blankQuestion, move } from "./helpers.ts";
@@ -10,7 +11,7 @@ import type { Question, Quiz } from "./types.ts";
 
 export default function Editor({ id }: { id: string }) {
   const isNew = id === "new";
-  const [quiz, setQuiz] = useState<Quiz | null>(isNew ? { title: "", settings: { timer: null, closeOnTimeout: true, closeOnAllAnswered: false }, questions: [blankQuestion()] } : null);
+  const [quiz, setQuiz] = useState<Quiz | null>(isNew ? { title: "", settings: { timer: null, closeOnTimeout: true, closeOnAllAnswered: false, hideStandings: false }, questions: [blankQuestion()] } : null);
   const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; saved?: boolean }>({});
 
   useEffect(() => {
@@ -63,18 +64,23 @@ export default function Editor({ id }: { id: string }) {
       <QuizSettings settings={quiz.settings} onChange={(settings) => setQuiz({ ...quiz, settings })} />
       <ol className="wk-qs">
         {quiz.questions.map((question, qi) => (
-          <QuestionCard
-            key={qi}
-            question={question}
-            index={qi}
-            total={quiz.questions.length}
-            defaultTimer={quiz.settings.timer}
-            onChange={(next) => setQuestion(qi, next)}
-            onMoveUp={() => setQuestions(move(quiz.questions, qi, qi - 1))}
-            onMoveDown={() => setQuestions(move(quiz.questions, qi, qi + 1))}
-            onDuplicate={() => setQuestions(quiz.questions.toSpliced(qi + 1, 0, structuredClone(question)))}
-            onDelete={() => setQuestions(quiz.questions.toSpliced(qi, 1))}
-          />
+          <Fragment key={qi}>
+            <QuestionCard
+              question={question}
+              index={qi}
+              total={quiz.questions.length}
+              defaultTimer={quiz.settings.timer}
+              onChange={(next) => setQuestion(qi, next)}
+              onMoveUp={() => setQuestions(move(quiz.questions, qi, qi - 1))}
+              onMoveDown={() => setQuestions(move(quiz.questions, qi, qi + 1))}
+              onDuplicate={() => setQuestions(quiz.questions.toSpliced(qi + 1, 0, structuredClone(question)))}
+              onDelete={() => setQuestions(quiz.questions.toSpliced(qi, 1))}
+            />
+            {/* Never after the last question: the podium follows it. */}
+            {qi < quiz.questions.length - 1 && (
+              <Checkpoint on={!!question.standingsAfter} after={qi + 1} onChange={(on) => setQuestion(qi, { ...question, standingsAfter: on || undefined })} />
+            )}
+          </Fragment>
         ))}
       </ol>
 

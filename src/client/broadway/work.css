@@ -174,3 +174,8 @@
 .wk-in { min-height: 2.5rem; padding: .3rem .6rem .15rem; border: 2px solid rgba(234,181,78,.6); border-radius: .4rem; background: var(--color-ground); color: var(--color-ink); font: inherit; letter-spacing: .04em; text-transform: none; }
 .wk-secs .wk-in { width: 5.2rem; }
 .wk-q .wk-fields { margin-left: 2.05rem; }
+/* Checkpoints between questions: a dashed "+ checkpoint", or a plaque once added */
+.wk-cp { display: flex; align-items: center; justify-content: center; gap: .45rem; margin: -2rem 0; }
+.wk-cp .wk-add { margin: 0; opacity: .7; }
+.wk-cp .wk-add:hover, .wk-cp .wk-add:focus-visible { opacity: 1; }
+.wk-cp.on .wk-plq { margin: 0; }

@@ -4,7 +4,7 @@ import { Avatar, optStyle, scoreKind, signed } from "../../ui.tsx";
 
 export const Answers = ({ view }: { view: View }) => {
   const options = view.question?.options ?? [];
-  const oneColumn = view.reveal && options.length <= 6;
+  const oneColumn = view.reveal && view.standings && options.length <= 6;
   return (
     <ol className="mq-tix" style={{ "--rows": oneColumn ? options.length : Math.ceil(options.length / 2) } as CSSProperties}>
       {options.map((text, i) => {

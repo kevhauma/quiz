@@ -3,10 +3,11 @@
 
 export type Option = { text: string; points: number };
 // timer: undefined follows the quiz setting, null is "no timer", a number overrides the length in seconds.
-export type Question = { text: string; options: Option[]; timer?: number | null };
-export type Settings = { timer: number | null; closeOnTimeout: boolean; closeOnAllAnswered: boolean };
+// standingsAfter: a checkpoint, full-screen standings between this question's reveal and the next question.
+export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean };
+export type Settings = { timer: number | null; closeOnTimeout: boolean; closeOnAllAnswered: boolean; hideStandings: boolean };
 export type Quiz = { title: string; settings: Settings; questions: Question[] };
-export type Phase = "lobby" | "question" | "reveal" | "podium" | "ended";
+export type Phase = "lobby" | "question" | "reveal" | "standings" | "podium" | "ended";
 
 export type Player = {
   id: string;
@@ -14,20 +15,23 @@ export type Player = {
   avatar: string;
   score: number;
   pick: number | null;
-  // Points from the question just closed, and the rank held before it (for the ▲/▼ on the scoreboard).
+  // Points from the question just closed.
   gain: number;
-  prevRank: number;
+  // Score and rank on the last standings shown, so the board's +N and ▲/▼ include moves made while it was hidden.
+  baseScore: number;
+  baseRank: number;
 };
 
 // deadline: when the open question's timer runs out. closingAt: when "everyone has answered" closes it. Both in ms.
 export type Room = { quiz: Quiz; phase: Phase; index: number; players: Player[]; deadline: number | null; closingAt: number | null };
 export type Result = { ok: true; room: Room } | { ok: false; error: string };
 
-export type Standing = Pick<Player, "id" | "nickname" | "avatar" | "score" | "gain" | "prevRank"> & { rank: number };
+// gain and prevRank: since the last standings shown.
+export type Standing = Pick<Player, "id" | "nickname" | "avatar" | "score"> & { gain: number; rank: number; prevRank: number };
 
 export const MAX_PLAYERS = 16;
 export const CLOSING_MS = 3000;
-export const DEFAULT_SETTINGS: Settings = { timer: null, closeOnTimeout: true, closeOnAllAnswered: false };
+export const DEFAULT_SETTINGS: Settings = { timer: null, closeOnTimeout: true, closeOnAllAnswered: false, hideStandings: false };
 
 const ok = (room: Room): Result => ({ ok: true, room });
 const fail = (error: string): Result => ({ ok: false, error });
@@ -62,7 +66,7 @@ export const join = (room: Room, player: { id: string; nickname: string; avatar:
   if (length < 1 || length > 20) return fail("Pick a nickname of 1 to 20 characters.");
   if (room.players.some((p) => sameName(p.nickname, nickname))) return fail("That nickname is taken.");
   if (room.players.some((p) => p.avatar === player.avatar)) return fail("That avatar is taken.");
-  return ok({ ...room, players: [...room.players, { ...player, nickname, score: 0, pick: null, gain: 0, prevRank: 1 }] });
+  return ok({ ...room, players: [...room.players, { ...player, nickname, score: 0, pick: null, gain: 0, baseScore: 0, baseRank: 1 }] });
 };
 
 export const start = (room: Room, now = Date.now()): Result =>
@@ -87,18 +91,30 @@ export const pick = (room: Room, playerId: string, option: number, now = Date.no
 export const close = (room: Room): Result => {
   const question = room.quiz.questions[room.index];
   if (room.phase !== "question" || !question) return fail("There is no open question.");
-  const before = new Map(standings(room.players).map((s) => [s.id, s.rank]));
   const players = room.players.map((p) => {
     const gain = p.pick === null ? 0 : (question.options[p.pick]?.points ?? 0);
-    return { ...p, gain, score: p.score + gain, prevRank: before.get(p.id) ?? 1 };
+    return { ...p, gain, score: p.score + gain };
   });
   return ok({ ...room, phase: "reveal", players, deadline: null, closingAt: null });
 };
 
+// Whether the players can see the standings in this phase.
+export const standingsShown = (room: Room) => room.phase === "standings" || (room.phase === "reveal" && !room.quiz.settings.hideStandings);
+
 export const next = (room: Room, now = Date.now()): Result => {
-  if (room.phase !== "reveal") return fail("Close the question first.");
+  if (room.phase !== "reveal" && room.phase !== "standings") return fail("Close the question first.");
   if (room.index >= room.quiz.questions.length - 1) return ok({ ...room, phase: "podium" });
-  return ok(open({ ...room, players: room.players.map((p) => ({ ...p, pick: null, gain: 0 })) }, room.index + 1, now));
+  if (room.phase === "reveal" && room.quiz.questions[room.index]?.standingsAfter) return ok({ ...room, phase: "standings" });
+  // The standings just shown become the base the next +N and ▲/▼ count from.
+  const ranks = new Map(standings(room.players).map((s) => [s.id, s.rank]));
+  const rebase = standingsShown(room);
+  const players = room.players.map((p) => ({
+    ...p,
+    pick: null,
+    gain: 0,
+    ...(rebase && { baseScore: p.score, baseRank: ranks.get(p.id) ?? 1 }),
+  }));
+  return ok(open({ ...room, players }, room.index + 1, now));
 };
 
 export const end = (room: Room): Result => ok({ ...room, phase: "ended" });
@@ -107,12 +123,12 @@ export const end = (room: Room): Result => ok({ ...room, phase: "ended" });
 export const standings = (players: Player[]): Standing[] =>
   players
     .toSorted((a, b) => b.score - a.score || a.nickname.localeCompare(b.nickname, undefined, { sensitivity: "base" }))
-    .map(({ id, nickname, avatar, score, gain, prevRank }) => ({
+    .map(({ id, nickname, avatar, score, baseScore, baseRank }) => ({
       id,
       nickname,
       avatar,
       score,
-      gain,
-      prevRank,
+      gain: score - baseScore,
+      prevRank: baseRank,
       rank: 1 + players.filter((other) => other.score > score).length,
     }));

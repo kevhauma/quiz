@@ -8,7 +8,7 @@ import type { Mode, ServerMessage, View } from "../shared/protocol.ts";
 import { clearSessionCookie, currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
 import { config } from "./env.ts";
-import { autoCloseAt, close, standings, timerSeconds, type Quiz, type Result, type Room, createRoom } from "./game/room.ts";
+import { autoCloseAt, close, standings, standingsShown, timerSeconds, type Quiz, type Result, type Room, createRoom } from "./game/room.ts";
 import { findQuiz } from "./quizzes.ts";
 
 export type Client = { ws: WebSocket; role: "display" | "remote" | "player"; ip: string; playerId?: string; lastReactAt?: number };
@@ -82,7 +82,7 @@ const viewFor = (live: Live, client: Client): View => {
   const { room } = live;
   const question = room.quiz.questions[room.index];
   const connected = new Set([...live.clients].map((c) => c.playerId));
-  const ranked = room.phase === "reveal" || room.phase === "podium" ? standings(room.players) : null;
+  const ranked = standingsShown(room) || room.phase === "podium" ? standings(room.players) : null;
   const me = client.playerId ? room.players.find((p) => p.id === client.playerId) : undefined;
   const remoteConnected = [...live.clients].some((c) => c.role === "remote");
   const now = Date.now();
@@ -101,14 +101,15 @@ const viewFor = (live: Live, client: Client): View => {
     timer: room.phase === "question" && room.deadline !== null && seconds !== null ? { seconds, endsIn: room.deadline - now } : null,
     closingIn: room.phase === "question" && room.closingAt !== null ? room.closingAt - now : null,
     reveal:
-      question && ranked && room.phase === "reveal"
-        ? {
-            options: question.options.map((o, i) => ({ text: o.text, points: o.points, pickers: room.players.filter((p) => p.pick === i).map((p) => p.avatar) })),
-            standings: ranked,
-          }
+      question && room.phase === "reveal"
+        ? { options: question.options.map((o, i) => ({ text: o.text, points: o.points, pickers: room.players.filter((p) => p.pick === i).map((p) => p.avatar) })) }
         : null,
+    standings: standingsShown(room) ? ranked : null,
     podium: room.phase === "podium" ? ranked : null,
-    you: client.role === "player" ? { id: me?.id ?? null, pick: me?.pick ?? null, score: me?.score ?? 0, standing: ranked?.find((s) => s.id === me?.id) ?? null } : null,
+    you:
+      client.role === "player"
+        ? { id: me?.id ?? null, pick: me?.pick ?? null, gain: me?.gain ?? 0, score: me?.score ?? 0, standing: ranked?.find((s) => s.id === me?.id) ?? null }
+        : null,
     control: canControl(live, client) ? { canStart: room.players.length > 0 } : null,
     remoteUrl: client.role === "display" && live.mode === "phone" && !remoteConnected ? `${config.publicUrl}/remote/${live.remoteToken}` : null,
   };

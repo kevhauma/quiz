@@ -9,18 +9,19 @@
 
 ## Game flow
 
-Phases: `lobby → question → reveal → (question → reveal)… → podium → ended`
+Phases: `lobby → question → reveal → [standings] → (question → reveal → [standings])… → podium → ended`. `standings` only follows a question with a checkpoint (Standings below).
 
 | Host action | From | To |
 |---|---|---|
 | Start (≥1 player) | lobby | question 1. The room locks, so nobody new can join. |
 | Close | question | reveal: scoring options are highlighted with their points, picks per option are shown, and the scoreboard slides in from the side |
-| Next | reveal | next question (answers open right away), or the podium after the last question |
+| Next | reveal | the standings if a checkpoint follows, the next question (answers open right away), or the podium after the last question |
+| Next | standings | next question |
 | End room | any | ended. Everyone is disconnected and nothing is kept. |
 
 - The quizmaster moves every step by hand, unless the quiz closes questions by itself (Timer below). No speed bonus.
 - A player's last pick before Close is their answer. Not answering scores 0.
-- **Scoreboard**: total points, "+N" for this question, ▲/▼ rank change, and rows that slide into their new position. Ties share a rank and are ordered by nickname. On the phone, the same list is shown with the player's own row highlighted.
+- **Scoreboard**: total points, "+N" and ▲/▼ rank change since the last standings shown, and rows that slide into their new position. Ties share a rank and are ordered by nickname. On the phone, the same list is shown with the player's own row highlighted.
 - **Podium**: the top 3 large, the rest listed. The host gets "Play again", which opens a new room with the same quiz, so players have to rejoin.
 - **Reconnects**: a player keeps a device token in localStorage, so refreshing or rejoining puts them back in the same seat, even after the room has locked. The host reconnects through their session.
 - If no host is connected for 30 minutes, the room ends.
@@ -54,8 +55,8 @@ Numbered 1–16 with 8 colours cycling (1 and 9 share a colour). The TV shows th
 users     id, discord_id (unique), display_name, created_at
 sessions  token, user_id, expires_at
 quizzes   id, owner_id, title, settings (JSON), questions (JSON), updated_at
-          settings  = { timer, closeOnTimeout, closeOnAllAnswered }
-          questions = [{ text, options: [{ text, points }], timer? }]
+          settings  = { timer, closeOnTimeout, closeOnAllAnswered, hideStandings }
+          questions = [{ text, options: [{ text, points }], timer?, standingsAfter? }]
 ```
 
 - Live rooms are never written to the database.
@@ -77,12 +78,12 @@ quizzes   id, owner_id, title, settings (JSON), questions (JSON), updated_at
 
 1. **Landing**: "Log in with Discord" and "Join a game" (code input)
 2. **My quizzes**: list, new, edit, delete, Start
-3. **Quiz editor**: title, quiz settings (timer, close toggles). Per question: text, options (add/remove up to 16, text + points), timer override, ↑/↓, duplicate, delete. One Save button.
+3. **Quiz editor**: title, quiz settings (timer, close toggles, hide leaderboard at reveal). Per question: text, options (add/remove up to 16, text + points), timer override, ↑/↓, duplicate, delete. "+ checkpoint" between questions. One Save button.
 4. **Account**: log out, delete account, link to the privacy page
 5. **Privacy**: what is stored (Discord ID, name, quizzes) and how to delete it
-6. **Display (TV)**: lobby → question → reveal + scoreboard → podium. Controls appear only in PC mode.
+6. **Display (TV)**: lobby → question → reveal (+ scoreboard unless hidden) → [standings] → podium. Controls appear only in PC mode.
 7. **Host remote (phone)**: the same controls, plus a mini view of the current phase
-8. **Player**: join (nickname + avatar) → waiting → answer → reveal + scoreboard → podium
+8. **Player**: join (nickname + avatar) → waiting → answer → reveal (+ scoreboard unless hidden) → [standings] → podium
 
 ## Abuse limits
 
@@ -117,7 +118,7 @@ From playtesting. Not started. Check each against DESIGN.md before building: the
 
 ## Next features (designed 2026-12-05)
 
-Agreed in a design session. Shipped: timer. When each one ships, update the lines above that it changes (Game flow "No timers", Data model, Validation, Screens, Out of scope) and PRODUCT.md "Text only in questions". Suggested build order: timer, standings, graph reveal, pictures.
+Agreed in a design session. Shipped: timer, standings. When each one ships, update the lines above that it changes (Game flow "No timers", Data model, Validation, Screens, Out of scope) and PRODUCT.md "Text only in questions". Suggested build order: timer, standings, graph reveal, pictures.
 
 ### Timer
 

@@ -8,6 +8,7 @@ import { LobbyWait } from "./LobbyWait.tsx";
 import { PlayerHeader } from "./PlayerHeader.tsx";
 import { PodiumResult } from "./PodiumResult.tsx";
 import { RevealResult } from "./RevealResult.tsx";
+import { StandingsResult } from "./StandingsResult.tsx";
 
 export default function Player({ code }: { code: string }) {
   const key = `quiz:device:${code}`;
@@ -17,7 +18,7 @@ export default function Player({ code }: { code: string }) {
     (deviceToken) => storage.set(key, deviceToken),
     pushFloat,
   );
-  const reveal = useReveal(view?.phase === "reveal" ? view.index : null);
+  const reveal = useReveal(view?.phase === "reveal" || view?.phase === "standings" ? `${view.phase}:${view.index}` : null);
 
   if (gone) return <GoneScreen gone={gone} />;
   if (!view) return <Centered>{error ?? "Connecting…"}</Centered>;
@@ -42,6 +43,8 @@ export default function Player({ code }: { code: string }) {
       {view.phase === "question" && view.question && <AnswerChoices view={view} pick={pick} send={send} />}
 
       {view.phase === "reveal" && view.reveal && <RevealResult view={view} pick={pick} standing={standing} me={me} />}
+
+      {view.phase === "standings" && view.standings && <StandingsResult rows={view.standings} standing={standing} me={me} />}
 
       {view.phase === "podium" && view.podium && <PodiumResult view={view} standing={standing} me={me} />}
 

@@ -149,3 +149,49 @@ describe("timer", () => {
     expect(autoCloseAt(unwrap(pick(room, "Ann", 0, 1000)))).toBe(4000);
   });
 });
+
+describe("standings checkpoints", () => {
+  const play = (room: Room, picks: Record<string, number>) =>
+    unwrap(close(Object.entries(picks).reduce((r, [id, option]) => unwrap(pick(r, id, option)), room)));
+  const threeQuestions = (room: Room, settings: Partial<Settings>, after: number[]): Room => ({
+    ...room,
+    quiz: {
+      ...room.quiz,
+      settings: { ...room.quiz.settings, ...settings },
+      questions: [0, 1, 2].map((i) => ({ ...quiz.questions[0]!, text: `Q${i + 1}`, standingsAfter: after.includes(i) })),
+    },
+  });
+
+  it("goes reveal → standings → next question after a checkpoint, and never after the last question", () => {
+    let room = unwrap(start(threeQuestions(withPlayers("Ann"), {}, [0, 2])));
+    room = unwrap(next(play(room, { Ann: 0 })));
+    expect([room.phase, room.index]).toEqual(["standings", 0]);
+    expect(errorOf(close(room))).toMatch(/no open question/);
+    room = unwrap(next(room));
+    expect([room.phase, room.index]).toEqual(["question", 1]);
+    room = unwrap(next(play(room, { Ann: 0 })));
+    expect([room.phase, room.index]).toEqual(["question", 2]);
+    room = unwrap(next(play(room, { Ann: 0 })));
+    expect(room.phase).toBe("podium");
+  });
+
+  it("with the board hidden, counts +N and ▲/▼ from the last standings shown", () => {
+    let room = unwrap(start(threeQuestions(withPlayers("Ann", "Bob"), { hideStandings: true }, [1])));
+    room = unwrap(next(play(room, { Bob: 0 }))); // Bob 1000, Ann 0
+    room = play(room, { Ann: 0, Bob: 2 }); // Ann 1000, Bob 800
+    room = unwrap(next(room));
+    expect(room.phase).toBe("standings");
+    expect(standings(room.players).map((s) => [s.nickname, s.score, s.gain, s.rank, s.prevRank])).toEqual([
+      ["Ann", 1000, 1000, 1, 1],
+      ["Bob", 800, 800, 2, 1],
+    ]);
+    room = play(unwrap(next(room)), { Bob: 0 }); // Ann 1000, Bob 1800
+    expect(standings(room.players).map((s) => [s.nickname, s.gain, s.prevRank])).toEqual([["Bob", 1000, 2], ["Ann", 0, 1]]);
+  });
+
+  it("with the board shown, the checkpoint repeats the reveal's +N", () => {
+    let room = unwrap(start(threeQuestions(withPlayers("Ann"), {}, [0])));
+    room = unwrap(next(play(room, { Ann: 1 })));
+    expect(standings(room.players)[0]?.gain).toBe(250);
+  });
+});

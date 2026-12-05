@@ -2,7 +2,7 @@ import type { Settings } from "./types.ts";
 
 // Quiz-wide settings, above the questions.
 export const QuizSettings = ({ settings, onChange }: { settings: Settings; onChange: (settings: Settings) => void }) => {
-  const check = (key: "closeOnTimeout" | "closeOnAllAnswered", label: string) => (
+  const check = (key: "closeOnTimeout" | "closeOnAllAnswered" | "hideStandings", label: string) => (
     <label className="wk-check">
       <input type="checkbox" checked={settings[key]} onChange={(e) => onChange({ ...settings, [key]: e.target.checked })} />
       {label}
@@ -21,6 +21,7 @@ export const QuizSettings = ({ settings, onChange }: { settings: Settings; onCha
         {check("closeOnTimeout", "Close when time runs out")}
         {check("closeOnAllAnswered", "Close when everyone has answered")}
       </div>
+      <div className="wk-fields">{check("hideStandings", "Hide leaderboard at reveal")}</div>
     </section>
   );
 };

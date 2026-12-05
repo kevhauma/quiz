@@ -6,13 +6,21 @@ import { QuestionSign } from "./QuestionSign.tsx";
 export const RevealStage = ({ view }: { view: View }) => {
   if (!view.reveal) return null;
   const count = view.question?.options.length ?? 0;
+  // The quiz hides the leaderboard at the reveal: the answers alone, full width.
+  if (!view.standings)
+    return (
+      <>
+        <QuestionSign view={view} />
+        <Answers view={view} />
+      </>
+    );
   return (
     <>
       <QuestionSign view={view} />
       <div className={`mq-split ${count > 6 ? "many" : ""}`}>
         <Answers view={view} />
         <div className="mq-inner">
-          <Standings rows={view.reveal.standings} title="The standings" />
+          <Standings rows={view.standings} title="The standings" />
           <i className="mq-curtain l" aria-hidden="true" />
           <i className="mq-curtain r" aria-hidden="true" />
         </div>

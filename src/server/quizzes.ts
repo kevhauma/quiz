@@ -16,6 +16,7 @@ export const QuizInput = z.object({
       timer: seconds.nullable().default(DEFAULT_SETTINGS.timer),
       closeOnTimeout: z.boolean().default(DEFAULT_SETTINGS.closeOnTimeout),
       closeOnAllAnswered: z.boolean().default(DEFAULT_SETTINGS.closeOnAllAnswered),
+      hideStandings: z.boolean().default(DEFAULT_SETTINGS.hideStandings),
     })
     .prefault({}),
   questions: z
@@ -32,6 +33,7 @@ export const QuizInput = z.object({
           .min(2, "A question needs at least 2 options.")
           .max(16, "A question can have at most 16 options."),
         timer: seconds.nullable().optional(),
+        standingsAfter: z.boolean().optional(),
       }),
     )
     .min(1, "Add at least one question.")

@@ -32,8 +32,9 @@ export default function Remote({ token }: { token: string }) {
       <section className="mq-mini">
         {view.phase === "lobby" && <LobbyMini players={view.players} />}
         {(view.phase === "question" || view.phase === "reveal") && <QuestionMini view={view} answered={answered} />}
+        {view.phase === "standings" && <p className="meta">Standings after question {view.index + 1} of {view.total}</p>}
       </section>
-      {view.reveal && <Standings rows={view.reveal.standings} />}
+      {view.standings && <Standings rows={view.standings} />}
       {view.podium && <Standings rows={view.podium} final />}
 
       {error && <p className="mq-err" role="alert">{error}</p>}

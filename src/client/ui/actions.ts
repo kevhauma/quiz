@@ -4,7 +4,7 @@ import type { ClientMessage, View } from "../../shared/protocol.ts";
 export const primaryAction = (view: View): { action: "start" | "close" | "next" | "playAgain"; label: string; disabled?: boolean } | null =>
   view.phase === "lobby" ? { action: "start", label: "Start", disabled: !view.control?.canStart }
   : view.phase === "question" ? { action: "close", label: "Close question" }
-  : view.phase === "reveal" ? { action: "next", label: view.index + 1 >= view.total ? "Podium" : "Next" }
+  : view.phase === "reveal" || view.phase === "standings" ? { action: "next", label: view.index + 1 >= view.total ? "Podium" : "Next" }
   : view.phase === "podium" ? { action: "playAgain", label: "Play again" }
   : null;
 

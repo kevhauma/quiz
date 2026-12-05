@@ -2,13 +2,14 @@
 // The client imports types only, so zod stays out of the browser bundle.
 import { z } from "zod";
 
-export type Phase = "lobby" | "question" | "reveal" | "podium" | "ended";
+export type Phase = "lobby" | "question" | "reveal" | "standings" | "podium" | "ended";
 export type Mode = "pc" | "phone";
 
 // The reactions players can send while they wait. The emoji is the whole payload, so the set is closed.
 export const REACTIONS = ["👏", "😂", "😮", "🔥", "❤️", "👎"] as const;
 export type Reaction = (typeof REACTIONS)[number];
 
+// gain and prevRank count from the last standings shown.
 export type Standing = { id: string; nickname: string; avatar: string; score: number; gain: number; rank: number; prevRank: number };
 
 // One shape for every audience; fields an audience must not see are null for it.
@@ -28,10 +29,12 @@ export type View = {
   // Everyone has answered and "close when everyone has answered" is on: ms until the question closes.
   closingIn: number | null;
   // pickers: the avatars of the players who picked each option.
-  reveal: { options: { text: string; points: number; pickers: string[] }[]; standings: Standing[] } | null;
+  reveal: { options: { text: string; points: number; pickers: string[] }[] } | null;
+  // At the reveal (unless the quiz hides the leaderboard) and at a checkpoint.
+  standings: Standing[] | null;
   podium: Standing[] | null;
-  // Players only: who you are and what you picked.
-  you: { id: string | null; pick: number | null; score: number; standing: Standing | null } | null;
+  // Players only: who you are, what you picked and what it scored.
+  you: { id: string | null; pick: number | null; gain: number; score: number; standing: Standing | null } | null;
   // Screens allowed to run the game (the remote, or the display in PC control).
   control: { canStart: boolean } | null;
   // Display in phone control, until a remote connects: the link for the quizmaster's phone.
