@@ -122,7 +122,14 @@ const onConnection = (ws: WebSocket, req: IncomingMessage) => {
       if (!live) live = hello(client, parsed.data);
       return;
     }
-    if (live && isLive(live)) handle(live, client, parsed.data);
+    if (live && isLive(live)) {
+      // One failing step must not take down every room on the instance.
+      try {
+        handle(live, client, parsed.data);
+      } catch (error) {
+        console.error(error);
+      }
+    }
   });
   ws.on("close", () => {
     if (live?.clients.delete(client)) broadcast(live);

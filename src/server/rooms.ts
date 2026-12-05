@@ -137,9 +137,10 @@ export const broadcast = (live: Live) => live.clients.forEach((client) => send(c
 export const broadcastMessage = (live: Live, message: ServerMessage) => live.clients.forEach((client) => send(client, message));
 
 // Called once when a game reaches the podium: keeps the final standings and the quiz as it was played.
+// The quiz may have been deleted during the game: its id then becomes null, as `on delete set null` would.
 export const saveResult = (live: Live, room: Room) => {
   const finalStandings = standings(room.players).map(({ rank, nickname, avatar, score }) => ({ rank, nickname, avatar, score }));
-  db().prepare("insert into results (quiz_id, owner_id, quiz, standings, played_at) values (?, ?, ?, ?, ?)")
+  db().prepare("insert into results (quiz_id, owner_id, quiz, standings, played_at) values ((select id from quizzes where id = ?), ?, ?, ?, ?)")
     .run(live.quizId, live.ownerId, JSON.stringify(live.quiz), JSON.stringify(finalStandings), Date.now());
 };
 
