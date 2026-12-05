@@ -5,10 +5,13 @@ export type Option = { text: string; points: number };
 // timer: undefined follows the quiz setting, null is "no timer", a number overrides the length in seconds.
 // standingsAfter: a checkpoint, full-screen standings between this question's reveal and the next question.
 // reveal: "bars" shows only counts per option at the reveal, never who picked what.
-export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean; reveal?: "avatars" | "bars" };
+// image: an uploaded picture (src, plus a copy of at most 1920px as small) or an http(s) link (src only).
+export type Image = { src: string; small?: string };
+export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean; reveal?: "avatars" | "bars"; image?: Image };
 export type Settings = { timer: number | null; closeOnTimeout: boolean; closeOnAllAnswered: boolean; hideStandings: boolean };
 export type Quiz = { title: string; settings: Settings; questions: Question[] };
-export type Phase = "lobby" | "question" | "reveal" | "standings" | "podium" | "ended";
+// picture: a picture question's fullscreen picture step, before its answers open.
+export type Phase = "lobby" | "picture" | "question" | "reveal" | "standings" | "podium" | "ended";
 
 export type Player = {
   id: string;
@@ -51,6 +54,10 @@ const open = (room: Room, index: number, now: number): Room => {
   return { ...room, phase: "question", index, deadline: seconds === null ? null : now + seconds * 1000, closingAt: null };
 };
 
+// Shows question `index`: its picture step first if it has a picture, otherwise straight to open answers.
+const show = (room: Room, index: number, now: number): Room =>
+  room.quiz.questions[index]?.image ? { ...room, phase: "picture", index, deadline: null, closingAt: null } : open(room, index, now);
+
 // When the open question closes by itself, if it does: the timer (with "close when time runs out") or the 3 s
 // countdown after the last player answered, whichever comes first.
 export const autoCloseAt = (room: Room): number | null => {
@@ -75,7 +82,7 @@ export const start = (room: Room, now = Date.now()): Result =>
     ? fail("The game has already started.")
     : room.players.length === 0
       ? fail("Wait for at least one player.")
-      : ok(open(room, 0, now));
+      : ok(show(room, 0, now));
 
 // The last pick before Close is the answer. The last player to answer starts the closing countdown (once: later
 // changes don't restart it).
@@ -103,6 +110,7 @@ export const close = (room: Room): Result => {
 export const standingsShown = (room: Room) => room.phase === "standings" || (room.phase === "reveal" && !room.quiz.settings.hideStandings);
 
 export const next = (room: Room, now = Date.now()): Result => {
+  if (room.phase === "picture") return ok(open(room, room.index, now));
   if (room.phase !== "reveal" && room.phase !== "standings") return fail("Close the question first.");
   if (room.index >= room.quiz.questions.length - 1) return ok({ ...room, phase: "podium" });
   if (room.phase === "reveal" && room.quiz.questions[room.index]?.standingsAfter) return ok({ ...room, phase: "standings" });
@@ -115,7 +123,7 @@ export const next = (room: Room, now = Date.now()): Result => {
     gain: 0,
     ...(rebase && { baseScore: p.score, baseRank: ranks.get(p.id) ?? 1 }),
   }));
-  return ok(open({ ...room, players }, room.index + 1, now));
+  return ok(show({ ...room, players }, room.index + 1, now));
 };
 
 export const end = (room: Room): Result => ok({ ...room, phase: "ended" });

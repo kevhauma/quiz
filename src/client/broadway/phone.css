@@ -88,3 +88,11 @@
 .mq-p .mq-clock b, .mq-mini .mq-clock b { font-family: var(--font-slab); font-weight: 400; font-size: 1.4em; font-variant-numeric: tabular-nums; }
 .mq-p .mq-clock.low, .mq-mini .mq-clock.low { background: linear-gradient(#ff9a8e, #c71f30); color: #fff; }
 .mq-p .mq-clock.out b, .mq-mini .mq-clock.out b { font-size: 1em; }
+
+/* Question picture on the phone: the small copy above the answers; a tap shows the original full screen */
+.mq-p .pic { display: block; width: 100%; padding: 1.4cqw; border: 0; border-radius: 3cqw; background: linear-gradient(160deg, var(--color-gold-lt), var(--color-gold) 40%, var(--color-gold-dk)); cursor: zoom-in; box-shadow: 0 1.5cqw 3cqw rgba(0,0,0,.45); }
+.mq-p .pic img { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: 1.8cqw; background: var(--color-ground); }
+.mq-zoom { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; cursor: zoom-out; }
+.mq-zoom::backdrop { background: #000; }
+.mq-zoom img { width: 100%; height: 100%; object-fit: contain; }
+.mq-mini .thumb { display: block; width: 100%; max-height: 40cqw; object-fit: contain; border-radius: 2cqw; background: var(--color-ground); }

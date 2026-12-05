@@ -179,3 +179,9 @@
 .wk-cp .wk-add { margin: 0; opacity: .7; }
 .wk-cp .wk-add:hover, .wk-cp .wk-add:focus-visible { opacity: 1; }
 .wk-cp.on .wk-plq { margin: 0; }
+/* Editor picture: a preview with Remove, or Upload / link */
+.wk-pic { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.wk-pic img { max-width: min(16rem, 100%); max-height: 10rem; border-radius: .5rem; border: 2px solid var(--color-gold-dk); background: var(--color-ground); object-fit: contain; }
+.wk-btn:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+.wk-link { flex: 1; min-width: 12rem; }
+.wk-q .wk-picf { margin-left: 0; }

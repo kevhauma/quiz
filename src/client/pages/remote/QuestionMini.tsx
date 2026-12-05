@@ -9,6 +9,8 @@ export const QuestionMini = ({ view, answered }: { view: View; answered: number 
       {view.phase === "question" && ` · ${answered} of ${view.players.length} answered`}
     </p>
     {view.phase === "question" && <Countdown view={view} />}
+    {view.question?.image && <img className="thumb" src={view.question.image.small ?? view.question.image.src} alt={`Picture for question ${view.index + 1}`} />}
+    {view.phase === "picture" && <p className="meta">The picture is full screen on the TV. Answers open next.</p>}
     <p className="q">{view.question?.text}</p>
     <ol>
       {view.question?.options.map((text, i) => (

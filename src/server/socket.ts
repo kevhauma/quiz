@@ -85,6 +85,12 @@ const handle = (live: Live, client: Client, message: ClientMessage) => {
     return broadcast(live);
   }
   switch (message.action) {
+    case "picture": {
+      const phase = live.room.phase;
+      if (!live.room.quiz.questions[live.room.index]?.image || (phase !== "question" && phase !== "reveal")) return;
+      live.fullPicture = !live.fullPicture;
+      return broadcast(live);
+    }
     case "start": return apply(live, client, start(live.room));
     case "close": return apply(live, client, close(live.room));
     case "next": {

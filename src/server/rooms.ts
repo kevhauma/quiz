@@ -9,6 +9,7 @@ import { clearSessionCookie, currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
 import { config } from "./env.ts";
 import { autoCloseAt, close, standings, standingsShown, timerSeconds, type Quiz, type Result, type Room, createRoom } from "./game/room.ts";
+import { sweepImages } from "./images.ts";
 import { findQuiz } from "./quizzes.ts";
 
 export type Client = { ws: WebSocket; role: "display" | "remote" | "player"; ip: string; playerId?: string; lastReactAt?: number };
@@ -26,6 +27,8 @@ export type Live = {
   devices: Map<string, string>; // device token → player id
   hostSeenAt: number;
   autoClose?: NodeJS.Timeout;
+  // The host's "Fullscreen picture" toggle: the TV view only, reset on every new phase.
+  fullPicture: boolean;
 };
 
 // No look-alikes: no 0/O, no 1/I/L.
@@ -67,6 +70,7 @@ export const createLive = (ownerId: number, quizId: number, quiz: Quiz, mode: Mo
     clients: new Set(),
     devices: new Map(),
     hostSeenAt: Date.now(),
+    fullPicture: false,
   };
   rooms.set(live.code, live);
   return live;
@@ -97,7 +101,13 @@ const viewFor = (live: Live, client: Client): View => {
     joinUrl: `${config.publicUrl}/join/${live.code}`,
     avatars,
     players: room.players.map((p) => ({ id: p.id, nickname: p.nickname, avatar: p.avatar, answered: p.pick !== null, connected: connected.has(p.id) })),
-    question: question && (room.phase === "question" || room.phase === "reveal") ? { text: question.text, options: question.options.map((o) => o.text) } : null,
+    question:
+      question && (room.phase === "picture" || room.phase === "question" || room.phase === "reveal")
+        ? { text: question.text, options: question.options.map((o) => o.text), image: question.image ?? null }
+        : null,
+    fullPicture: room.phase === "picture" || (live.fullPicture && (room.phase === "question" || room.phase === "reveal")),
+    // The TV preloads the next question's picture during the reveal.
+    nextImage: client.role === "display" && (room.phase === "reveal" || room.phase === "standings") ? (room.quiz.questions[room.index + 1]?.image?.src ?? null) : null,
     timer: room.phase === "question" && room.deadline !== null && seconds !== null ? { seconds, endsIn: room.deadline - now } : null,
     closingIn: room.phase === "question" && room.closingAt !== null ? room.closingAt - now : null,
     reveal:
@@ -134,6 +144,7 @@ export const saveResult = (live: Live, room: Room) => {
 
 // Every room change goes through here, so the auto-close timer always matches the room.
 const setRoom = (live: Live, room: Room) => {
+  if (room.phase !== live.room.phase || room.index !== live.room.index) live.fullPicture = false;
   live.room = room;
   clearTimeout(live.autoClose);
   const at = autoCloseAt(room);
@@ -218,5 +229,6 @@ roomRouter.delete("/api/account", requireUser, (_req, res) => {
   const live = liveFor(user.id);
   if (live) endLive(live, ended);
   db().prepare("delete from users where id = ?").run(user.id);
+  sweepImages();
   clearSessionCookie(res).sendStatus(204);
 });

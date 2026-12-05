@@ -10,6 +10,7 @@ export const describe = (path: string) =>
     .replace(/\.(text|points|options)$/, "")
     .replace(/^settings\.timer$/, "Timer")
     .replace(/\.timer$/, ", timer")
+    .replace(/\.image\.\w+$/, ", picture")
     .replace(/^title$/, "Title") || "Quiz";
 
 export const move = <T,>(list: T[], from: number, to: number) => {

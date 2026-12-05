@@ -1,5 +1,6 @@
 // One process serves the API, the WebSocket and the web pages. Run with plain `node` (native TypeScript type
 // stripping): `npm run dev` serves the client through Vite's middleware, `npm start` serves the `vite build` output.
+import { mkdirSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import express from "express";
@@ -7,6 +8,7 @@ import { authRouter } from "./auth.ts";
 import { loadAvatars } from "./avatars.ts";
 import { db } from "./db.ts";
 import { config } from "./env.ts";
+import { imageDir, imageRouter } from "./images.ts";
 import { quizRouter } from "./quizzes.ts";
 import { roomRouter, setAvatars } from "./rooms.ts";
 import { attachSockets } from "./socket.ts";
@@ -16,6 +18,7 @@ const writes = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 setAvatars(loadAvatars()); // throws, and so refuses to start, with fewer than 16 avatars
 db(); // opens the database and applies migrations before the first request
+mkdirSync(imageDir, { recursive: true });
 
 const app = express();
 const server = createServer(app);
@@ -30,8 +33,13 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.json({ limit: "512kb" }));
-app.use(authRouter, quizRouter, roomRouter);
+app.use(authRouter, quizRouter, roomRouter, imageRouter);
 app.use("/api", (_req, res) => void res.status(404).json({ error: "Not found." }));
+// Content-addressed, so cached for good; nosniff keeps browsers to the type checked at upload.
+app.use(
+  "/images",
+  express.static(imageDir, { index: false, immutable: true, maxAge: "1y", fallthrough: false, setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff") }),
+);
 
 if (prod) {
   app.use(express.static("dist", { index: false }));

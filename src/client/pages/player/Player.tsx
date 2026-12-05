@@ -5,6 +5,7 @@ import { AlreadyStarted } from "./AlreadyStarted.tsx";
 import { AnswerChoices } from "./AnswerChoices.tsx";
 import { JoinForm } from "./JoinForm.tsx";
 import { LobbyWait } from "./LobbyWait.tsx";
+import { LookAtScreen } from "./LookAtScreen.tsx";
 import { PlayerHeader } from "./PlayerHeader.tsx";
 import { PodiumResult } from "./PodiumResult.tsx";
 import { RevealResult } from "./RevealResult.tsx";
@@ -39,6 +40,8 @@ export default function Player({ code }: { code: string }) {
       <PlayerHeader me={me} score={view.you?.score ?? 0} />
 
       {view.phase === "lobby" && <LobbyWait avatar={me.avatar} />}
+
+      {view.phase === "picture" && <LookAtScreen view={view} />}
 
       {view.phase === "question" && view.question && <AnswerChoices view={view} pick={pick} send={send} />}
 

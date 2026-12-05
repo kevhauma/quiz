@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button, Icon } from "../../ui.tsx";
 import { OptionRow } from "./OptionRow.tsx";
+import { PictureField } from "./PictureField.tsx";
 import { Seconds } from "./QuizSettings.tsx";
 import { move } from "./helpers.ts";
 import type { Option, Question } from "./types.ts";
@@ -30,6 +31,7 @@ export const QuestionCard = ({ question, index, total, defaultTimer, onChange, o
         <Button icon aria-label="Delete" disabled={total <= 1} onClick={onDelete}>{Icon.trash}</Button>
       </div>
       <textarea className="wk-qtext" aria-label={`Question ${index + 1}`} rows={2} maxLength={300} placeholder="Question" value={question.text} onChange={(e) => onChange({ ...question, text: e.target.value })} />
+      <PictureField image={question.image} index={index} onChange={(image) => onChange({ ...question, image })} />
       <ol className="wk-opts">
         {question.options.map((option, oi) => (
           <OptionRow

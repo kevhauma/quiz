@@ -1,5 +1,5 @@
 import type { ClientMessage, View } from "../../../shared/protocol.ts";
-import { Countdown, endRoom, primaryAction, switchMode, takeAction } from "../../ui.tsx";
+import { canTogglePicture, Countdown, endRoom, primaryAction, switchMode, takeAction, togglePicture } from "../../ui.tsx";
 
 export const HostBar = ({ view, send, error }: { view: View; send: (m: ClientMessage) => void; error: string | null }) => {
   const primary = primaryAction(view);
@@ -17,6 +17,11 @@ export const HostBar = ({ view, send, error }: { view: View; send: (m: ClientMes
       )}
       {view.phase === "question" && <Countdown view={view} />}
       <span className="sp" />
+      {canTogglePicture(view) && (
+        <button className="mq-btn" type="button" aria-pressed={view.fullPicture} onClick={() => togglePicture(send)}>
+          Fullscreen picture
+        </button>
+      )}
       <button className="mq-btn" type="button" onClick={() => switchMode(view, send)}>
         Phone control
       </button>

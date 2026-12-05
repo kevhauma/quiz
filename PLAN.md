@@ -9,14 +9,15 @@
 
 ## Game flow
 
-Phases: `lobby → question → reveal → [standings] → (question → reveal → [standings])… → podium → ended`. `standings` only follows a question with a checkpoint (Standings below).
+Phases: `lobby → [picture] → question → reveal → [standings] → ([picture] → question → reveal → [standings])… → podium → ended`. `picture` only opens a question with a picture (Pictures below), and `standings` only follows a question with a checkpoint (Standings below).
 
 | Host action | From | To |
 |---|---|---|
-| Start (≥1 player) | lobby | question 1. The room locks, so nobody new can join. |
+| Start (≥1 player) | lobby | question 1 (or its picture step). The room locks, so nobody new can join. |
+| Next | picture | the question: answers open and its timer starts |
 | Close | question | reveal: scoring options are highlighted with their points, picks per option are shown (pickers' avatars, or anonymous bars with count and percent), and the scoreboard slides in from the side |
-| Next | reveal | the standings if a checkpoint follows, the next question (answers open right away), or the podium after the last question |
-| Next | standings | next question |
+| Next | reveal | the standings if a checkpoint follows, the next question (its picture step, or answers open right away), or the podium after the last question |
+| Next | standings | next question (or its picture step) |
 | End room | any | ended. Everyone is disconnected and nothing is kept. |
 
 - The quizmaster moves every step by hand, unless the quiz closes questions by itself (Timer below). No speed bonus.
@@ -56,11 +57,12 @@ users     id, discord_id (unique), display_name, created_at
 sessions  token, user_id, expires_at
 quizzes   id, owner_id, title, settings (JSON), questions (JSON), updated_at
           settings  = { timer, closeOnTimeout, closeOnAllAnswered, hideStandings }
-          questions = [{ text, options: [{ text, points }], timer?, standingsAfter?, reveal? }]
+          questions = [{ text, options: [{ text, points }], timer?, standingsAfter?, reveal?, image?: { src, small? } }]
+images    owner_id, file, created_at      (file = <sha256>.<ext> in DATA_DIR/images)
 ```
 
 - Live rooms are never written to the database.
-- Deleting the account deletes the user's sessions and quizzes.
+- Deleting the account deletes the user's sessions, quizzes, results and uploaded pictures.
 
 ## Validation (on Save, server-side with zod)
 
@@ -68,6 +70,7 @@ quizzes   id, owner_id, title, settings (JSON), questions (JSON), updated_at
 - Question text: 1–300 characters. 2–16 options, each with text of 1–100 characters and integer points from −1000 to 1000.
 - No rule that some option must score more than 0.
 - Timer lengths (quiz default and per question): whole seconds, 10–600.
+- Picture: an uploaded `/images/<sha256>.<ext>` path or an `http(s)` link of at most 2000 characters. Uploads: PNG, JPEG, GIF, WebP or AVIF by content, at most 80 MB.
 
 ## Auth
 
@@ -78,12 +81,12 @@ quizzes   id, owner_id, title, settings (JSON), questions (JSON), updated_at
 
 1. **Landing**: "Log in with Discord" and "Join a game" (code input)
 2. **My quizzes**: list, new, edit, delete, Start
-3. **Quiz editor**: title, quiz settings (timer, close toggles, hide leaderboard at reveal). Per question: text, options (add/remove up to 16, text + points), timer override, reveal as avatars or bars, ↑/↓, duplicate, delete. "+ checkpoint" between questions. One Save button.
+3. **Quiz editor**: title, quiz settings (timer, close toggles, hide leaderboard at reveal). Per question: text, options (add/remove up to 16, text + points), picture (upload or link), timer override, reveal as avatars or bars, ↑/↓, duplicate, delete. "+ checkpoint" between questions. One Save button.
 4. **Account**: log out, delete account, link to the privacy page
-5. **Privacy**: what is stored (Discord ID, name, quizzes) and how to delete it
-6. **Display (TV)**: lobby → question → reveal (+ scoreboard unless hidden) → [standings] → podium. Controls appear only in PC mode.
-7. **Host remote (phone)**: the same controls, plus a mini view of the current phase
-8. **Player**: join (nickname + avatar) → waiting → answer → reveal (+ scoreboard unless hidden) → [standings] → podium
+5. **Privacy**: what is stored (Discord ID, name, quizzes, pictures, results), what picture links expose, and how to delete it
+6. **Display (TV)**: lobby → [picture] → question → reveal (+ scoreboard unless hidden) → [standings] → podium. Controls appear only in PC mode.
+7. **Host remote (phone)**: the same controls, plus a mini view of the current phase (timer, picture thumbnail)
+8. **Player**: join (nickname + avatar) → waiting → ["Look at the screen"] → answer → reveal (+ scoreboard unless hidden) → [standings] → podium
 
 ## Abuse limits
 
@@ -105,7 +108,7 @@ vitest on the core game logic only: the room's step-by-step flow and scoring/ran
 
 ## Out of scope (v1)
 
-Other question types, speed bonuses, pausing or adding time, images in questions, teams, late joiners, kicking players, sharing or publishing quizzes, import/export, saved game history, paid plans, Docker, translations.
+Other question types, speed bonuses, pausing or adding time, pictures on options, teams, late joiners, kicking players, sharing or publishing quizzes, import/export, saved game history, paid plans, Docker, translations.
 
 ## Feedback to pick up (2026-12-03)
 
@@ -118,7 +121,7 @@ From playtesting. Not started. Check each against DESIGN.md before building: the
 
 ## Next features (designed 2026-12-05)
 
-Agreed in a design session. Shipped: timer, standings, graph reveal. When each one ships, update the lines above that it changes (Game flow "No timers", Data model, Validation, Screens, Out of scope) and PRODUCT.md "Text only in questions". Suggested build order: timer, standings, graph reveal, pictures.
+Agreed in a design session. All four shipped (2026-12-05). When each one ships, update the lines above that it changes (Game flow "No timers", Data model, Validation, Screens, Out of scope) and PRODUCT.md "Text only in questions". Suggested build order: timer, standings, graph reveal, pictures.
 
 ### Timer
 

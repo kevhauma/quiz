@@ -28,7 +28,7 @@ A configurable live quiz. The quizmaster writes questions with 2–16 answer opt
 
 - See PLAN.md for flow, data model, screens and scope.
 - Every question is multiple choice. Players pick exactly one option and can change their pick until the question closes.
-- Text only in questions. The only images are the player avatars, which the owner draws.
+- A question can have one picture (uploaded, or an http(s) link). Options are text only. The other images are the player avatars, which the owner draws.
 - Interface in English.
 - No analytics, no tracking. Only the session cookie, which is strictly necessary.
 

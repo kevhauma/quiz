@@ -5,6 +5,7 @@ import { Countdown, ReactionFloats, useReveal } from "../../ui.tsx";
 import { HostBar } from "./HostBar.tsx";
 import { HostHandoff } from "./HostHandoff.tsx";
 import { Lobby } from "./Lobby.tsx";
+import { Picture } from "./Picture.tsx";
 import { Podium } from "./Podium.tsx";
 import { Proscenium } from "./Proscenium.tsx";
 import { QuestionStage } from "./QuestionStage.tsx";
@@ -44,6 +45,10 @@ export const Stage = ({ view, send, error, connected, floats }: { view: View; se
     if (newestFloat !== undefined && !muted) playCue("emoji");
   }, [newestFloat]);
 
+  useEffect(() => {
+    if (view.nextImage) new Image().src = view.nextImage;
+  }, [view.nextImage]);
+
   const answered = view.players.filter((p) => p.answered).length;
   const lastAnswered = useRef(answered);
   useEffect(() => {
@@ -54,19 +59,27 @@ export const Stage = ({ view, send, error, connected, floats }: { view: View; se
   }, [answered]);
 
   const count = view.question?.options.length ?? 0;
-  const size = view.phase === "reveal" && view.standings ? "compact" : view.phase !== "question" && view.phase !== "reveal" ? "" : count > 12 ? "tight many" : count > 6 ? "compact many" : "";
+  // The small picture sits left of the answers, which then take the narrower two-column signs.
+  const withPicture = !!view.question?.image && (view.phase === "question" || (view.phase === "reveal" && !view.standings));
+  const size =
+    view.phase === "reveal" && view.standings ? "compact"
+    : view.phase !== "question" && view.phase !== "reveal" ? ""
+    : count > 12 ? "tight many"
+    : count > 6 || withPicture ? "compact many"
+    : "";
   return (
     <div className="tv-fit">
       <div className="tv">
         <div className={`scr bw ${view.control ? "has-bar" : ""} ${view.phase === "podium" ? "is-settled" : reveal}`}>
           <Proscenium />
-          <div className={`stage ${view.phase} ${size}`}>
+          <div className={`stage ${view.phase} ${size} ${withPicture ? "with-pic" : ""}`}>
             {view.phase === "lobby" && <Lobby view={view} />}
             {view.phase === "question" && <QuestionStage view={view} />}
             {view.phase === "reveal" && view.reveal && <RevealStage view={view} />}
             {view.phase === "standings" && <StandingsStage view={view} />}
             {view.phase === "podium" && <Podium view={view} />}
           </div>
+          <Picture view={view} />
           {view.phase === "question" && <Countdown view={view} />}
           {view.control && <HostBar view={view} send={send} error={error} />}
           {view.remoteUrl && view.phase !== "lobby" && <HostHandoff remoteUrl={view.remoteUrl} />}

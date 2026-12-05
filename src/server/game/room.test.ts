@@ -195,3 +195,18 @@ describe("standings checkpoints", () => {
     expect(standings(room.players)[0]?.gain).toBe(250);
   });
 });
+
+describe("pictures", () => {
+  it("opens a picture question with its picture step: answers closed and no timer until Next", () => {
+    const base = withSettings(withPlayers("Ann"), { timer: 20 });
+    const room0 = { ...base, quiz: { ...base.quiz, questions: base.quiz.questions.map((q, i) => (i === 1 ? { ...q, image: { src: "https://example.com/a.png" } } : q)) } };
+    let room = unwrap(start(room0, 0));
+    expect(room.phase).toBe("question");
+    room = unwrap(next(unwrap(close(room)), 1000));
+    expect([room.phase, room.index, room.deadline]).toEqual(["picture", 1, null]);
+    expect(errorOf(pick(room, "Ann", 0))).toMatch(/closed/);
+    expect(autoCloseAt(room)).toBeNull();
+    room = unwrap(next(room, 5000));
+    expect([room.phase, room.index, room.deadline]).toEqual(["question", 1, 25000]);
+  });
+});

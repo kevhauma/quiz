@@ -4,8 +4,15 @@ import { z } from "zod";
 import { currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
 import { DEFAULT_SETTINGS, type Quiz } from "./game/room.ts";
+import { cleanupImages, LOCAL_IMAGE } from "./images.ts";
 
 const MAX_QUIZZES = 100;
+
+// An uploaded picture's path, or an http(s) link.
+const imageUrl = z
+  .string()
+  .max(2000, "Keep picture links to 2000 characters.")
+  .refine((v) => LOCAL_IMAGE.test(v) || (/^https?:\/\/\S+$/i.test(v) && URL.canParse(v)), "Use an uploaded picture or an http(s) link.");
 
 const seconds = z.number().int("Use whole seconds.").min(10, "A timer runs at least 10 seconds.").max(600, "A timer runs at most 600 seconds.");
 
@@ -35,6 +42,7 @@ export const QuizInput = z.object({
         timer: seconds.nullable().optional(),
         standingsAfter: z.boolean().optional(),
         reveal: z.enum(["avatars", "bars"]).optional(),
+        image: z.object({ src: imageUrl, small: imageUrl.optional() }).optional(),
       }),
     )
     .min(1, "Add at least one question.")
@@ -75,6 +83,7 @@ quizRouter.post("/api/quizzes", (req, res) => {
   const { lastInsertRowid } = db()
     .prepare("insert into quizzes (owner_id, title, settings, questions, updated_at) values (?, ?, ?, ?, ?)")
     .run(user.id, parsed.data.title, JSON.stringify(parsed.data.settings), JSON.stringify(parsed.data.questions), Date.now());
+  cleanupImages(user.id);
   res.status(201).json({ id: Number(lastInsertRowid) });
 });
 
@@ -91,6 +100,7 @@ quizRouter.put("/api/quizzes/:id", (req, res) => {
     .prepare("update quizzes set title = ?, settings = ?, questions = ?, updated_at = ? where id = ? and owner_id = ?")
     .run(parsed.data.title, JSON.stringify(parsed.data.settings), JSON.stringify(parsed.data.questions), Date.now(), parseId(req.params.id), currentUser(res).id);
   if (!changes) return void res.status(404).json({ error: "That quiz doesn't exist." });
+  cleanupImages(currentUser(res).id);
   res.sendStatus(204);
 });
 
@@ -104,5 +114,6 @@ quizRouter.get("/api/quizzes/:id/results", (req, res) => {
 
 quizRouter.delete("/api/quizzes/:id", (req, res) => {
   db().prepare("delete from quizzes where id = ? and owner_id = ?").run(parseId(req.params.id), currentUser(res).id);
+  cleanupImages(currentUser(res).id);
   res.sendStatus(204);
 });

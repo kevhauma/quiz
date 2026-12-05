@@ -2,7 +2,7 @@
 // The client imports types only, so zod stays out of the browser bundle.
 import { z } from "zod";
 
-export type Phase = "lobby" | "question" | "reveal" | "standings" | "podium" | "ended";
+export type Phase = "lobby" | "picture" | "question" | "reveal" | "standings" | "podium" | "ended";
 export type Mode = "pc" | "phone";
 
 // The reactions players can send while they wait. The emoji is the whole payload, so the set is closed.
@@ -23,7 +23,12 @@ export type View = {
   joinUrl: string;
   avatars: string[];
   players: { id: string; nickname: string; avatar: string; answered: boolean; connected: boolean }[];
-  question: { text: string; options: string[] } | null;
+  // image: src is the original; small (uploads only) is a copy of at most 1920px for phones.
+  question: { text: string; options: string[]; image: { src: string; small?: string } | null } | null;
+  // The TV shows the picture full screen (always at the picture step; at the host's toggle during question and reveal).
+  fullPicture: boolean;
+  // Display only, at the reveal: the next question's picture, to preload.
+  nextImage: string | null;
   // The open question's timer: its length, and ms left when this view was sent (clocks differ, so no timestamps).
   timer: { seconds: number; endsIn: number } | null;
   // Everyone has answered and "close when everyone has answered" is on: ms until the question closes.
@@ -60,7 +65,7 @@ export const ClientMessage = z.discriminatedUnion("type", [
   z.object({ type: z.literal("join"), nickname: z.string().max(60), avatar: z.string().max(100) }),
   z.object({ type: z.literal("pick"), option: z.number().int() }),
   z.object({ type: z.literal("react"), emoji: z.enum(REACTIONS) }),
-  z.object({ type: z.literal("host"), action: z.enum(["start", "close", "next", "end", "playAgain"]) }),
+  z.object({ type: z.literal("host"), action: z.enum(["start", "close", "next", "end", "playAgain", "picture"]) }),
   z.object({ type: z.literal("mode"), mode: z.enum(["pc", "phone"]) }),
 ]);
 export type ClientMessage = z.infer<typeof ClientMessage>;
