@@ -107,6 +107,8 @@ const handle = (live: Live, client: Client, message: ClientMessage) => {
 const onConnection = (ws: WebSocket, req: IncomingMessage) => {
   const client: Client = { ws, role: "player", ip: clientIp(req) };
   let live: Live | undefined;
+  // An oversized or malformed frame emits "error" (then the socket closes); unhandled, it would kill the process.
+  ws.on("error", () => {});
   ws.on("message", (data) => {
     let raw: unknown;
     try {
