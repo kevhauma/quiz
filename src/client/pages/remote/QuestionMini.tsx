@@ -1,4 +1,5 @@
 import type { View } from "../../../shared/protocol.ts";
+import { Countdown } from "../../ui.tsx";
 import { MiniOption } from "./MiniOption.tsx";
 
 export const QuestionMini = ({ view, answered }: { view: View; answered: number }) => (
@@ -7,6 +8,7 @@ export const QuestionMini = ({ view, answered }: { view: View; answered: number 
       Question {view.index + 1} of {view.total}
       {view.phase === "question" && ` · ${answered} of ${view.players.length} answered`}
     </p>
+    {view.phase === "question" && <Countdown view={view} />}
     <p className="q">{view.question?.text}</p>
     <ol>
       {view.question?.options.map((text, i) => (

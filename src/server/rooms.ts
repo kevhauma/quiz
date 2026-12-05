@@ -8,7 +8,7 @@ import type { Mode, ServerMessage, View } from "../shared/protocol.ts";
 import { clearSessionCookie, currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
 import { config } from "./env.ts";
-import { standings, type Quiz, type Result, type Room, createRoom } from "./game/room.ts";
+import { autoCloseAt, close, standings, timerSeconds, type Quiz, type Result, type Room, createRoom } from "./game/room.ts";
 import { findQuiz } from "./quizzes.ts";
 
 export type Client = { ws: WebSocket; role: "display" | "remote" | "player"; ip: string; playerId?: string; lastReactAt?: number };
@@ -25,6 +25,7 @@ export type Live = {
   clients: Set<Client>;
   devices: Map<string, string>; // device token → player id
   hostSeenAt: number;
+  autoClose?: NodeJS.Timeout;
 };
 
 // No look-alikes: no 0/O, no 1/I/L.
@@ -84,6 +85,8 @@ const viewFor = (live: Live, client: Client): View => {
   const ranked = room.phase === "reveal" || room.phase === "podium" ? standings(room.players) : null;
   const me = client.playerId ? room.players.find((p) => p.id === client.playerId) : undefined;
   const remoteConnected = [...live.clients].some((c) => c.role === "remote");
+  const now = Date.now();
+  const seconds = timerSeconds(room.quiz, room.index);
   return {
     code: live.code,
     title: room.quiz.title,
@@ -95,6 +98,8 @@ const viewFor = (live: Live, client: Client): View => {
     avatars,
     players: room.players.map((p) => ({ id: p.id, nickname: p.nickname, avatar: p.avatar, answered: p.pick !== null, connected: connected.has(p.id) })),
     question: question && (room.phase === "question" || room.phase === "reveal") ? { text: question.text, options: question.options.map((o) => o.text) } : null,
+    timer: room.phase === "question" && room.deadline !== null && seconds !== null ? { seconds, endsIn: room.deadline - now } : null,
+    closingIn: room.phase === "question" && room.closingAt !== null ? room.closingAt - now : null,
     reveal:
       question && ranked && room.phase === "reveal"
         ? {
@@ -120,15 +125,28 @@ export const saveResult = (live: Live, room: Room) => {
     .run(live.quizId, live.ownerId, JSON.stringify(live.quiz), JSON.stringify(finalStandings), Date.now());
 };
 
+// Every room change goes through here, so the auto-close timer always matches the room.
+const setRoom = (live: Live, room: Room) => {
+  live.room = room;
+  clearTimeout(live.autoClose);
+  const at = autoCloseAt(room);
+  if (at !== null)
+    live.autoClose = setTimeout(() => {
+      const result = close(live.room);
+      if (isLive(live) && autoCloseAt(live.room) === at && result.ok) setRoom(live, result.room);
+    }, at - Date.now());
+  broadcast(live);
+};
+
 export const apply = (live: Live, client: Client, result: Result) => {
   if (!result.ok) return send(client, { type: "error", message: result.error });
-  live.room = result.room;
-  broadcast(live);
+  setRoom(live, result.room);
 };
 
 // Everyone is disconnected and nothing is kept.
 export const endLive = (live: Live, goodbye: (client: Client) => ServerMessage) => {
   rooms.delete(live.code);
+  clearTimeout(live.autoClose);
   live.clients.forEach((client) => {
     send(client, goodbye(client));
     client.ws.close();
@@ -173,7 +191,7 @@ roomRouter.post("/api/rooms", requireUser, (req, res) => {
   const running = liveFor(user.id);
   if (running && !parsed.data.replace) return void res.status(409).json({ error: "You already have a running room." });
   if (running) endLive(running, ended);
-  res.status(201).json(links(createLive(user.id, quiz.id, { title: quiz.title, questions: quiz.questions }, parsed.data.mode)));
+  res.status(201).json(links(createLive(user.id, quiz.id, { title: quiz.title, settings: quiz.settings, questions: quiz.questions }, parsed.data.mode)));
 });
 
 roomRouter.get("/api/rooms/live", requireUser, (_req, res) => {

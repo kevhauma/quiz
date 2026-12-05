@@ -82,3 +82,9 @@
 .dot { display: inline-grid; flex: none; place-items: center; width: 1.8em; height: 1.8em; padding-top: .15em; border-radius: 50%; background: var(--c); color: var(--ci); font-family: var(--font-slab); font-weight: 400; font-size: .85em; }
 .mq-sticky { position: sticky; bottom: 0; display: grid; gap: 3cqw; padding: 3cqw 0 4cqw; background: linear-gradient(transparent, #2a0509 30%); }
 
+
+/* Question timer on the phone and the remote: a gold pill */
+.mq-p .mq-clock, .mq-mini .mq-clock { display: flex; align-items: center; justify-content: center; gap: 2.4cqw; align-self: center; justify-self: start; min-width: 18cqw; padding: 1.6cqw 4cqw 1cqw; border-radius: 99px; background: linear-gradient(var(--color-gold-lt), var(--color-gold)); color: var(--color-tink); letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 1cqw 2cqw rgba(0,0,0,.4); }
+.mq-p .mq-clock b, .mq-mini .mq-clock b { font-family: var(--font-slab); font-weight: 400; font-size: 1.4em; font-variant-numeric: tabular-nums; }
+.mq-p .mq-clock.low, .mq-mini .mq-clock.low { background: linear-gradient(#ff9a8e, #c71f30); color: #fff; }
+.mq-p .mq-clock.out b, .mq-mini .mq-clock.out b { font-size: 1em; }

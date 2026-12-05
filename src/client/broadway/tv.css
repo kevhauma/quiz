@@ -217,3 +217,12 @@
 .mq-wait .mq-plaque { position: static; transform: none; font-size: 2em; }
 .mq-flag { top: 3.2cqw; bottom: auto; z-index: 6; }
 
+
+/* Question timer: a gold stage clock hanging over the right drape; the bar shows it as plain text */
+.scr > .mq-clock { position: absolute; top: 3cqw; right: 3cqw; z-index: 4; display: grid; justify-items: end; gap: .6cqw; }
+.scr > .mq-clock b { display: grid; place-items: center; min-width: 7cqw; height: 7cqw; padding: .5cqw 1.2cqw 0; border-radius: 99px; background: radial-gradient(circle at 40% 32%, #fffaf0, #f1dfb8 72%); color: var(--color-tink); font-family: var(--font-slab); font-weight: 400; font-size: 3.2cqw; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 0 0 .5cqw var(--color-gold-dk), 0 0 0 .8cqw var(--color-gold), 0 .8cqw 1.6cqw rgba(0,0,0,.6); }
+.scr > .mq-clock.low b { color: #fff; background: radial-gradient(circle at 40% 32%, #ff9a8e, #c71f30 72%); }
+.scr > .mq-clock.out b { font-size: 1.8cqw; }
+.scr > .mq-clock .lbl { padding: .45cqw 1.2cqw .3cqw; border-radius: .4cqw; background: linear-gradient(var(--color-gold-lt), var(--color-gold)); color: var(--color-tink); font-size: 1.3em; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; box-shadow: 0 .3cqw .6cqw rgba(0,0,0,.5); }
+.mq-bar .mq-clock { display: inline-flex; gap: .8cqw; color: var(--color-gold-lt); }
+.mq-bar .mq-clock b { font-family: var(--font-slab); font-weight: 400; }

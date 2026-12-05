@@ -23,6 +23,10 @@ export type View = {
   avatars: string[];
   players: { id: string; nickname: string; avatar: string; answered: boolean; connected: boolean }[];
   question: { text: string; options: string[] } | null;
+  // The open question's timer: its length, and ms left when this view was sent (clocks differ, so no timestamps).
+  timer: { seconds: number; endsIn: number } | null;
+  // Everyone has answered and "close when everyone has answered" is on: ms until the question closes.
+  closingIn: number | null;
   // pickers: the avatars of the players who picked each option.
   reveal: { options: { text: string; points: number; pickers: string[] }[]; standings: Standing[] } | null;
   podium: Standing[] | null;

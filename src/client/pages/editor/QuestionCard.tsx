@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { Button, Icon } from "../../ui.tsx";
 import { OptionRow } from "./OptionRow.tsx";
+import { Seconds } from "./QuizSettings.tsx";
 import { move } from "./helpers.ts";
 import type { Option, Question } from "./types.ts";
 
 // One question's panel: its text, its draggable option rows, and the question-level controls. Drag state lives here
 // because an option can only be reordered within its own question.
-export const QuestionCard = ({ question, index, total, onChange, onMoveUp, onMoveDown, onDuplicate, onDelete }: {
+export const QuestionCard = ({ question, index, total, defaultTimer, onChange, onMoveUp, onMoveDown, onDuplicate, onDelete }: {
   question: Question;
   index: number;
   total: number;
+  defaultTimer: number | null;
   onChange: (question: Question) => void;
   onMoveUp: () => void;
   onMoveDown: () => void;
@@ -51,6 +53,21 @@ export const QuestionCard = ({ question, index, total, onChange, onMoveUp, onMov
       <Button className="wk-add" disabled={question.options.length >= 16} onClick={() => setOptions([...question.options, { text: "", points: 0 }])}>
         {Icon.plus} Add option
       </Button>
+      <div className="wk-fields">
+        <label className="wk-field">
+          Timer
+          <select
+            className="wk-in"
+            value={question.timer === undefined ? "default" : question.timer === null ? "none" : "custom"}
+            onChange={(e) => onChange({ ...question, timer: e.target.value === "default" ? undefined : e.target.value === "none" ? null : (defaultTimer ?? 30) })}
+          >
+            <option value="default">Quiz default{defaultTimer === null ? " (none)" : ` (${defaultTimer} s)`}</option>
+            <option value="custom">Own length</option>
+            <option value="none">No timer</option>
+          </select>
+        </label>
+        {typeof question.timer === "number" && <Seconds value={question.timer} label={`Question ${index + 1} timer`} onChange={(timer) => onChange({ ...question, timer })} />}
+      </div>
     </li>
   );
 };

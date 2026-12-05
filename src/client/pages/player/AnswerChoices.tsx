@@ -1,11 +1,12 @@
 import type { ClientMessage, View } from "../../../shared/protocol.ts";
-import { Sign } from "../../ui.tsx";
+import { Countdown, Sign } from "../../ui.tsx";
 import { AnswerButton } from "./AnswerButton.tsx";
 
 export const AnswerChoices = ({ view, pick, send }: { view: View; pick: number | null; send: (m: ClientMessage) => void }) => {
   if (!view.question) return null;
   return (
     <>
+      <Countdown view={view} />
       <Sign>
         <h2>{view.question.text}</h2>
       </Sign>
@@ -17,7 +18,7 @@ export const AnswerChoices = ({ view, pick, send }: { view: View; pick: number |
         ))}
       </ol>
       <p className="hint">
-        Question {view.index + 1} of {view.total}. Change your pick until the host closes it.
+        Question {view.index + 1} of {view.total}. Change your pick until it closes.
       </p>
     </>
   );

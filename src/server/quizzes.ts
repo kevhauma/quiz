@@ -3,12 +3,21 @@ import { Router } from "express";
 import { z } from "zod";
 import { currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
-import type { Quiz } from "./game/room.ts";
+import { DEFAULT_SETTINGS, type Quiz } from "./game/room.ts";
 
 const MAX_QUIZZES = 100;
 
+const seconds = z.number().int("Use whole seconds.").min(10, "A timer runs at least 10 seconds.").max(600, "A timer runs at most 600 seconds.");
+
 export const QuizInput = z.object({
   title: z.string().trim().min(1, "Give the quiz a title.").max(100, "Keep the title to 100 characters."),
+  settings: z
+    .object({
+      timer: seconds.nullable().default(DEFAULT_SETTINGS.timer),
+      closeOnTimeout: z.boolean().default(DEFAULT_SETTINGS.closeOnTimeout),
+      closeOnAllAnswered: z.boolean().default(DEFAULT_SETTINGS.closeOnAllAnswered),
+    })
+    .prefault({}),
   questions: z
     .array(
       z.object({
@@ -22,17 +31,18 @@ export const QuizInput = z.object({
           )
           .min(2, "A question needs at least 2 options.")
           .max(16, "A question can have at most 16 options."),
+        timer: seconds.nullable().optional(),
       }),
     )
     .min(1, "Add at least one question.")
     .max(100, "A quiz can have at most 100 questions."),
 });
 
-type Row = { id: number; title: string; questions: string; updated_at: number };
+type Row = { id: number; title: string; settings: string; questions: string };
 
 export const findQuiz = (ownerId: number, id: number): (Quiz & { id: number }) | undefined => {
-  const row = db().prepare("select id, title, questions from quizzes where id = ? and owner_id = ?").get(id, ownerId) as Row | undefined;
-  return row && { id: row.id, title: row.title, questions: JSON.parse(row.questions) };
+  const row = db().prepare("select id, title, settings, questions from quizzes where id = ? and owner_id = ?").get(id, ownerId) as Row | undefined;
+  return row && { id: row.id, title: row.title, settings: { ...DEFAULT_SETTINGS, ...JSON.parse(row.settings) }, questions: JSON.parse(row.questions) };
 };
 
 const parseId = (value: string) => (/^\d+$/.test(value) ? Number(value) : NaN);
@@ -60,8 +70,8 @@ quizRouter.post("/api/quizzes", (req, res) => {
   const { count } = db().prepare("select count(*) as count from quizzes where owner_id = ?").get(user.id) as { count: number };
   if (count >= MAX_QUIZZES) return void res.status(400).json({ error: `You can keep at most ${MAX_QUIZZES} quizzes. Delete one first.` });
   const { lastInsertRowid } = db()
-    .prepare("insert into quizzes (owner_id, title, questions, updated_at) values (?, ?, ?, ?)")
-    .run(user.id, parsed.data.title, JSON.stringify(parsed.data.questions), Date.now());
+    .prepare("insert into quizzes (owner_id, title, settings, questions, updated_at) values (?, ?, ?, ?, ?)")
+    .run(user.id, parsed.data.title, JSON.stringify(parsed.data.settings), JSON.stringify(parsed.data.questions), Date.now());
   res.status(201).json({ id: Number(lastInsertRowid) });
 });
 
@@ -75,8 +85,8 @@ quizRouter.put("/api/quizzes/:id", (req, res) => {
   const parsed = QuizInput.safeParse(req.body);
   if (!parsed.success) return void res.status(400).json(invalid(parsed.error));
   const { changes } = db()
-    .prepare("update quizzes set title = ?, questions = ?, updated_at = ? where id = ? and owner_id = ?")
-    .run(parsed.data.title, JSON.stringify(parsed.data.questions), Date.now(), parseId(req.params.id), currentUser(res).id);
+    .prepare("update quizzes set title = ?, settings = ?, questions = ?, updated_at = ? where id = ? and owner_id = ?")
+    .run(parsed.data.title, JSON.stringify(parsed.data.settings), JSON.stringify(parsed.data.questions), Date.now(), parseId(req.params.id), currentUser(res).id);
   if (!changes) return void res.status(404).json({ error: "That quiz doesn't exist." });
   res.sendStatus(204);
 });

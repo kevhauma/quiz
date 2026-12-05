@@ -3,13 +3,14 @@ import { useEffect, useState } from "react";
 import { api, navigate, type ApiError } from "../../lib.ts";
 import { Button, Icon, Page } from "../../ui.tsx";
 import { QuestionCard } from "./QuestionCard.tsx";
+import { QuizSettings } from "./QuizSettings.tsx";
 import { SaveErrors } from "./SaveErrors.tsx";
 import { blankQuestion, move } from "./helpers.ts";
 import type { Question, Quiz } from "./types.ts";
 
 export default function Editor({ id }: { id: string }) {
   const isNew = id === "new";
-  const [quiz, setQuiz] = useState<Quiz | null>(isNew ? { title: "", questions: [blankQuestion()] } : null);
+  const [quiz, setQuiz] = useState<Quiz | null>(isNew ? { title: "", settings: { timer: null, closeOnTimeout: true, closeOnAllAnswered: false }, questions: [blankQuestion()] } : null);
   const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; saved?: boolean }>({});
 
   useEffect(() => {
@@ -59,6 +60,7 @@ export default function Editor({ id }: { id: string }) {
         />
       }
     >
+      <QuizSettings settings={quiz.settings} onChange={(settings) => setQuiz({ ...quiz, settings })} />
       <ol className="wk-qs">
         {quiz.questions.map((question, qi) => (
           <QuestionCard
@@ -66,6 +68,7 @@ export default function Editor({ id }: { id: string }) {
             question={question}
             index={qi}
             total={quiz.questions.length}
+            defaultTimer={quiz.settings.timer}
             onChange={(next) => setQuestion(qi, next)}
             onMoveUp={() => setQuestions(move(quiz.questions, qi, qi - 1))}
             onMoveDown={() => setQuestions(move(quiz.questions, qi, qi + 1))}

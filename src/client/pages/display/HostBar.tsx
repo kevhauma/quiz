@@ -1,5 +1,5 @@
 import type { ClientMessage, View } from "../../../shared/protocol.ts";
-import { endRoom, primaryAction, switchMode, takeAction } from "../../ui.tsx";
+import { Countdown, endRoom, primaryAction, switchMode, takeAction } from "../../ui.tsx";
 
 export const HostBar = ({ view, send, error }: { view: View; send: (m: ClientMessage) => void; error: string | null }) => {
   const primary = primaryAction(view);
@@ -15,6 +15,7 @@ export const HostBar = ({ view, send, error }: { view: View; send: (m: ClientMes
           </span>
         )
       )}
+      {view.phase === "question" && <Countdown view={view} />}
       <span className="sp" />
       <button className="mq-btn" type="button" onClick={() => switchMode(view, send)}>
         Phone control

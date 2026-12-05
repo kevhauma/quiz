@@ -8,6 +8,8 @@ export const describe = (path: string) =>
     .replace(/^questions\.(\d+)/, (_, q) => `Question ${Number(q) + 1}`)
     .replace(/\.options\.(\d+)/, (_, o) => `, option ${Number(o) + 1}`)
     .replace(/\.(text|points|options)$/, "")
+    .replace(/^settings\.timer$/, "Timer")
+    .replace(/\.timer$/, ", timer")
     .replace(/^title$/, "Title") || "Quiz";
 
 export const move = <T,>(list: T[], from: number, to: number) => {

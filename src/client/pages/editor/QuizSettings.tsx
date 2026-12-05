@@ -1,0 +1,33 @@
+import type { Settings } from "./types.ts";
+
+// Quiz-wide settings, above the questions.
+export const QuizSettings = ({ settings, onChange }: { settings: Settings; onChange: (settings: Settings) => void }) => {
+  const check = (key: "closeOnTimeout" | "closeOnAllAnswered", label: string) => (
+    <label className="wk-check">
+      <input type="checkbox" checked={settings[key]} onChange={(e) => onChange({ ...settings, [key]: e.target.checked })} />
+      {label}
+    </label>
+  );
+  return (
+    <section className="wk-panel wk-settings" aria-label="Quiz settings">
+      <div className="wk-fields">
+        <label className="wk-check">
+          <input type="checkbox" checked={settings.timer !== null} onChange={(e) => onChange({ ...settings, timer: e.target.checked ? 30 : null })} />
+          Timer
+        </label>
+        {settings.timer !== null && <Seconds value={settings.timer} label="Timer length" onChange={(timer) => onChange({ ...settings, timer })} />}
+      </div>
+      <div className="wk-fields">
+        {check("closeOnTimeout", "Close when time runs out")}
+        {check("closeOnAllAnswered", "Close when everyone has answered")}
+      </div>
+    </section>
+  );
+};
+
+export const Seconds = ({ value, label, onChange }: { value: number; label: string; onChange: (value: number) => void }) => (
+  <span className="wk-secs">
+    <input className="wk-in" type="number" step={1} min={10} max={600} aria-label={`${label} in seconds`} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+    seconds
+  </span>
+);

@@ -2,7 +2,7 @@
 
 ## Concepts
 
-- **Quiz**: owned by one quizmaster and private to them. It has a title and an ordered list of questions.
+- **Quiz**: owned by one quizmaster and private to them. It has a title, settings and an ordered list of questions.
 - **Question**: text plus 2–16 options. Each option has text and points (integer, −1000…1000). Any number of options can score points.
 - **Room**: one live run of a quiz, held in server memory only. When it starts, it takes a copy of the quiz, so editing the quiz during a game changes nothing. Each quizmaster can have one live room at a time. Starting a second one asks "End your running room?".
 - **Player**: nickname plus avatar, valid for one room only. It is deleted when the room ends.
@@ -18,7 +18,7 @@ Phases: `lobby → question → reveal → (question → reveal)… → podium �
 | Next | reveal | next question (answers open right away), or the podium after the last question |
 | End room | any | ended. Everyone is disconnected and nothing is kept. |
 
-- The quizmaster moves every step by hand. No timers, no speed bonus.
+- The quizmaster moves every step by hand, unless the quiz closes questions by itself (Timer below). No speed bonus.
 - A player's last pick before Close is their answer. Not answering scores 0.
 - **Scoreboard**: total points, "+N" for this question, ▲/▼ rank change, and rows that slide into their new position. Ties share a rank and are ordered by nickname. On the phone, the same list is shown with the player's own row highlighted.
 - **Podium**: the top 3 large, the rest listed. The host gets "Play again", which opens a new room with the same quiz, so players have to rejoin.
@@ -53,8 +53,9 @@ Numbered 1–16 with 8 colours cycling (1 and 9 share a colour). The TV shows th
 ```
 users     id, discord_id (unique), display_name, created_at
 sessions  token, user_id, expires_at
-quizzes   id, owner_id, title, questions (JSON), updated_at
-          questions = [{ text, options: [{ text, points }] }]
+quizzes   id, owner_id, title, settings (JSON), questions (JSON), updated_at
+          settings  = { timer, closeOnTimeout, closeOnAllAnswered }
+          questions = [{ text, options: [{ text, points }], timer? }]
 ```
 
 - Live rooms are never written to the database.
@@ -65,6 +66,7 @@ quizzes   id, owner_id, title, questions (JSON), updated_at
 - Title: 1–100 characters. 1–100 questions per quiz, at most 100 quizzes per account.
 - Question text: 1–300 characters. 2–16 options, each with text of 1–100 characters and integer points from −1000 to 1000.
 - No rule that some option must score more than 0.
+- Timer lengths (quiz default and per question): whole seconds, 10–600.
 
 ## Auth
 
@@ -75,7 +77,7 @@ quizzes   id, owner_id, title, questions (JSON), updated_at
 
 1. **Landing**: "Log in with Discord" and "Join a game" (code input)
 2. **My quizzes**: list, new, edit, delete, Start
-3. **Quiz editor**: title. Per question: text, options (add/remove up to 16, text + points), ↑/↓, duplicate, delete. One Save button.
+3. **Quiz editor**: title, quiz settings (timer, close toggles). Per question: text, options (add/remove up to 16, text + points), timer override, ↑/↓, duplicate, delete. One Save button.
 4. **Account**: log out, delete account, link to the privacy page
 5. **Privacy**: what is stored (Discord ID, name, quizzes) and how to delete it
 6. **Display (TV)**: lobby → question → reveal + scoreboard → podium. Controls appear only in PC mode.
@@ -102,7 +104,7 @@ vitest on the core game logic only: the room's step-by-step flow and scoring/ran
 
 ## Out of scope (v1)
 
-Other question types, timers and speed bonuses, images in questions, teams, late joiners, kicking players, sharing or publishing quizzes, import/export, saved game history, paid plans, Docker, translations.
+Other question types, speed bonuses, pausing or adding time, images in questions, teams, late joiners, kicking players, sharing or publishing quizzes, import/export, saved game history, paid plans, Docker, translations.
 
 ## Feedback to pick up (2026-12-03)
 
@@ -112,3 +114,58 @@ From playtesting. Not started. Check each against DESIGN.md before building: the
 - **Podium:** animate the podium reveal.
 - **Reactions after answering:** once you've answered, react while you wait, for example boo or applause sounds, or sending emojis.
 - **Sounds:** game sounds in general.
+
+## Next features (designed 2026-12-05)
+
+Agreed in a design session. Shipped: timer. When each one ships, update the lines above that it changes (Game flow "No timers", Data model, Validation, Screens, Out of scope) and PRODUCT.md "Text only in questions". Suggested build order: timer, standings, graph reveal, pictures.
+
+### Timer
+
+- **Quiz setting:** a timer length in whole seconds, 10–600, off by default.
+- **Per question:** overrides the length only: "quiz default", "N seconds" or "no timer".
+- **Two separate quiz toggles:**
+  - **Close when time runs out.**
+  - **Close when everyone has answered.** Everyone means every player, connected or not, so a player who dropped off blocks it and the host closes by hand. When the last player answers, a fixed 3s countdown runs ("Everyone's in, closing…"). Players can still change their pick during it, but changes don't restart it.
+- If both toggles are on, whichever fires first closes the question.
+- With "close when time runs out" off, the timer is decoration: at 0 it shows "Time's up" and answers stay open.
+- The host can always close by hand. No pausing, no adding time, no speed bonus.
+- The server holds the deadline. Screens count down from it, so a reload or reconnect shows the right time left.
+- The timer shows on the TV, the phones, the remote and the PC host bar.
+
+### Standings
+
+- **Quiz setting "hide leaderboard at reveal"**, off by default.
+  - Off: the reveal shows answers and standings side by side, as today.
+  - On: the reveal shows only the answers, full width. Phones show only right/wrong and "+N" for the question.
+- **Checkpoints:** the editor offers "+ checkpoint" between questions, in both modes, but never after the last question (the podium follows). After the reveal of the question before a checkpoint, Next goes to a new `standings` phase: full-screen standings on the TV, the standings with your own row highlighted on phones. Next again goes to the following question.
+- Stored as a `standingsAfter` flag on the question before the checkpoint, so question numbering doesn't change.
+- "+N" and ▲/▼ count from the last standings that were shown, so moves made while the board was hidden still appear.
+- No live toggle for the host. It is a quiz setting only.
+
+### Pictures
+
+- One optional picture per question, never on options. Added by upload or by `http(s)` URL.
+- **Uploads:**
+  - Logged-in users only. Images only (GIF included). SVG is refused because it can carry scripts, and the type is checked by file content, not by name.
+  - Up to 80 MB per upload, with no per-user cap. Accepted risk: on a public instance, any user can fill the disk.
+  - Before uploading, the browser makes a copy with a 1920px longest side, so the server stores the original plus that copy. GIFs and URL images have one version.
+  - Served from `/images/<content-hash>.<ext>`.
+- **TV:**
+  - Uses the original only.
+  - Every picture question opens with a fullscreen picture step. Answers aren't open, phones say "Look at the screen", and no timer runs.
+  - Next opens the normal question screen with the picture, where answers open and the timer starts.
+  - Fullscreen and small switch with a smooth resize transition.
+  - The TV preloads the next question's picture during the current reveal.
+- **Host:** a "Fullscreen picture" button during the question and the reveal, on the remote and the PC host bar. It only changes the TV view, never answers or the timer. The remote also shows the timer and a thumbnail of the picture.
+- **Phone:** shows the 1920px copy above the answers. Tapping it goes fullscreen and loads the original.
+- **Cleanup:** on every quiz save or delete, the user's images that no quiz and no saved result points to are removed.
+
+### Graph reveal
+
+- Set per question: "Reveal: avatars / bars", default avatars.
+- Bars show the count and percent per option ("3 · 25%"). Scoring options stay highlighted with their points.
+- Fully anonymous: for that question the server sends no pickers to anyone, the remote included. Each phone still sees its own pick and "+N".
+
+### Storage
+
+- A migration adds the quiz settings. The results snapshot stores them too.

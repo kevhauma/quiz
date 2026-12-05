@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { close, createRoom, end, join, MAX_PLAYERS, next, pick, standings, start, type Quiz, type Result, type Room } from "./room.ts";
+import {
+  autoCloseAt, close, createRoom, DEFAULT_SETTINGS, end, join, MAX_PLAYERS, next, pick, standings, start, type Quiz, type Result, type Room, type Settings,
+} from "./room.ts";
 
 const quiz: Quiz = {
   title: "Test",
+  settings: DEFAULT_SETTINGS,
   questions: [
     { text: "Q1", options: [{ text: "A", points: 1000 }, { text: "B", points: 250 }, { text: "C", points: -200 }] },
     { text: "Q2", options: [{ text: "A", points: 0 }, { text: "B", points: 500 }] },
@@ -17,6 +20,10 @@ const errorOf = (result: Result): string => (result.ok ? "" : result.error);
 
 const withPlayers = (...names: string[]): Room =>
   names.reduce((room, name, i) => unwrap(join(room, { id: name, nickname: name, avatar: `a${i}` })), createRoom(quiz));
+const withSettings = (room: Room, settings: Partial<Settings>, timers: (number | null | undefined)[] = []): Room => ({
+  ...room,
+  quiz: { ...room.quiz, settings: { ...room.quiz.settings, ...settings }, questions: room.quiz.questions.map((q, i) => ({ ...q, timer: timers[i] })) },
+});
 
 describe("flow", () => {
   it("needs a player to start, then locks the room", () => {
@@ -103,5 +110,42 @@ describe("standings", () => {
   it("lists equal scores alphabetically with the same rank", () => {
     const room = withPlayers("Zoe", "amy", "Max");
     expect(standings(room.players).map((s) => [s.nickname, s.rank])).toEqual([["amy", 1], ["Max", 1], ["Zoe", 1]]);
+  });
+});
+
+describe("timer", () => {
+  it("starts each question's timer from the quiz default or the question's override", () => {
+    const room = withSettings(withPlayers("Ann"), { timer: 20 }, [undefined, null]);
+    const first = unwrap(start(room, 1000));
+    expect(first.deadline).toBe(21000);
+    const second = unwrap(next(unwrap(close(first)), 5000));
+    expect(second.deadline).toBeNull();
+    const custom = unwrap(start(withSettings(withPlayers("Ann"), { timer: null }, [45]), 0));
+    expect(custom.deadline).toBe(45000);
+  });
+
+  it("closes at the deadline only with close-when-time-runs-out on", () => {
+    const room = withSettings(withPlayers("Ann"), { timer: 10 });
+    expect(autoCloseAt(unwrap(start(room, 0)))).toBe(10000);
+    expect(autoCloseAt(unwrap(start(withSettings(room, { closeOnTimeout: false }), 0)))).toBeNull();
+  });
+
+  it("counts down 3 s once everyone has answered, and later changes don't restart it", () => {
+    let room = unwrap(start(withSettings(withPlayers("Ann", "Bob"), { closeOnAllAnswered: true }), 0));
+    room = unwrap(pick(room, "Ann", 0, 100));
+    expect(autoCloseAt(room)).toBeNull();
+    room = unwrap(pick(room, "Bob", 1, 200));
+    expect(autoCloseAt(room)).toBe(3200);
+    room = unwrap(pick(room, "Bob", 0, 1500));
+    expect(autoCloseAt(room)).toBe(3200);
+    expect(autoCloseAt(unwrap(close(room)))).toBeNull();
+  });
+
+  it("closes at whichever comes first when both toggles are on", () => {
+    let room = unwrap(start(withSettings(withPlayers("Ann"), { timer: 10, closeOnAllAnswered: true }), 0));
+    room = unwrap(pick(room, "Ann", 0, 8000));
+    expect(autoCloseAt(room)).toBe(10000);
+    room = unwrap(start(withSettings(withPlayers("Ann"), { timer: 10, closeOnAllAnswered: true }), 0));
+    expect(autoCloseAt(unwrap(pick(room, "Ann", 0, 1000)))).toBe(4000);
   });
 });
