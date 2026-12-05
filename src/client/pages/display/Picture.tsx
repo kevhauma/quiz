@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { View } from "../../../shared/protocol.ts";
 
 // The question's picture on the TV, always the original. One element switches between full screen and small, so the
@@ -7,7 +8,7 @@ export const Picture = ({ view }: { view: View }) => {
   if (!image) return null;
   const hidden = !view.fullPicture && view.phase === "reveal" && !!view.standings;
   return (
-    <figure className={`mq-pic ${view.fullPicture ? "full" : ""} ${hidden ? "hidden" : ""}`} aria-hidden={hidden || undefined}>
+    <figure className={`mq-pic ${view.fullPicture ? "full" : ""} ${hidden ? "hidden" : ""}`} aria-hidden={hidden || undefined} style={{ "--pic": `url("${image.src}")` } as CSSProperties}>
       <img src={image.src} alt={`Picture for question ${view.index + 1}`} />
       {view.phase === "picture" && <figcaption className="mq-plaque">Question {view.index + 1} of {view.total}</figcaption>}
     </figure>
