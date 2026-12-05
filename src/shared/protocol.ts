@@ -28,8 +28,8 @@ export type View = {
   timer: { seconds: number; endsIn: number } | null;
   // Everyone has answered and "close when everyone has answered" is on: ms until the question closes.
   closingIn: number | null;
-  // pickers: the avatars of the players who picked each option.
-  reveal: { options: { text: string; points: number; pickers: string[] }[] } | null;
+  // pickers: the avatars of the players who picked each option; null when the question reveals as bars (anonymous).
+  reveal: { options: { text: string; points: number; count: number; pickers: string[] | null }[] } | null;
   // At the reveal (unless the quiz hides the leaderboard) and at a checkpoint.
   standings: Standing[] | null;
   podium: Standing[] | null;

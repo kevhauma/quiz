@@ -34,6 +34,7 @@ export const QuizInput = z.object({
           .max(16, "A question can have at most 16 options."),
         timer: seconds.nullable().optional(),
         standingsAfter: z.boolean().optional(),
+        reveal: z.enum(["avatars", "bars"]).optional(),
       }),
     )
     .min(1, "Add at least one question.")

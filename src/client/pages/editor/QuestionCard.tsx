@@ -67,6 +67,13 @@ export const QuestionCard = ({ question, index, total, defaultTimer, onChange, o
           </select>
         </label>
         {typeof question.timer === "number" && <Seconds value={question.timer} label={`Question ${index + 1} timer`} onChange={(timer) => onChange({ ...question, timer })} />}
+        <label className="wk-field">
+          Reveal
+          <select className="wk-in" value={question.reveal ?? "avatars"} onChange={(e) => onChange({ ...question, reveal: e.target.value === "bars" ? "bars" : undefined })}>
+            <option value="avatars">Avatars</option>
+            <option value="bars">Bars (anonymous)</option>
+          </select>
+        </label>
       </div>
     </li>
   );

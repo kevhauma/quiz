@@ -4,7 +4,8 @@
 export type Option = { text: string; points: number };
 // timer: undefined follows the quiz setting, null is "no timer", a number overrides the length in seconds.
 // standingsAfter: a checkpoint, full-screen standings between this question's reveal and the next question.
-export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean };
+// reveal: "bars" shows only counts per option at the reveal, never who picked what.
+export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean; reveal?: "avatars" | "bars" };
 export type Settings = { timer: number | null; closeOnTimeout: boolean; closeOnAllAnswered: boolean; hideStandings: boolean };
 export type Quiz = { title: string; settings: Settings; questions: Question[] };
 export type Phase = "lobby" | "question" | "reveal" | "standings" | "podium" | "ended";

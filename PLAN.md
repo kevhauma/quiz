@@ -14,7 +14,7 @@ Phases: `lobby → question → reveal → [standings] → (question → reveal 
 | Host action | From | To |
 |---|---|---|
 | Start (≥1 player) | lobby | question 1. The room locks, so nobody new can join. |
-| Close | question | reveal: scoring options are highlighted with their points, picks per option are shown, and the scoreboard slides in from the side |
+| Close | question | reveal: scoring options are highlighted with their points, picks per option are shown (pickers' avatars, or anonymous bars with count and percent), and the scoreboard slides in from the side |
 | Next | reveal | the standings if a checkpoint follows, the next question (answers open right away), or the podium after the last question |
 | Next | standings | next question |
 | End room | any | ended. Everyone is disconnected and nothing is kept. |
@@ -56,7 +56,7 @@ users     id, discord_id (unique), display_name, created_at
 sessions  token, user_id, expires_at
 quizzes   id, owner_id, title, settings (JSON), questions (JSON), updated_at
           settings  = { timer, closeOnTimeout, closeOnAllAnswered, hideStandings }
-          questions = [{ text, options: [{ text, points }], timer?, standingsAfter? }]
+          questions = [{ text, options: [{ text, points }], timer?, standingsAfter?, reveal? }]
 ```
 
 - Live rooms are never written to the database.
@@ -78,7 +78,7 @@ quizzes   id, owner_id, title, settings (JSON), questions (JSON), updated_at
 
 1. **Landing**: "Log in with Discord" and "Join a game" (code input)
 2. **My quizzes**: list, new, edit, delete, Start
-3. **Quiz editor**: title, quiz settings (timer, close toggles, hide leaderboard at reveal). Per question: text, options (add/remove up to 16, text + points), timer override, ↑/↓, duplicate, delete. "+ checkpoint" between questions. One Save button.
+3. **Quiz editor**: title, quiz settings (timer, close toggles, hide leaderboard at reveal). Per question: text, options (add/remove up to 16, text + points), timer override, reveal as avatars or bars, ↑/↓, duplicate, delete. "+ checkpoint" between questions. One Save button.
 4. **Account**: log out, delete account, link to the privacy page
 5. **Privacy**: what is stored (Discord ID, name, quizzes) and how to delete it
 6. **Display (TV)**: lobby → question → reveal (+ scoreboard unless hidden) → [standings] → podium. Controls appear only in PC mode.
@@ -118,7 +118,7 @@ From playtesting. Not started. Check each against DESIGN.md before building: the
 
 ## Next features (designed 2026-12-05)
 
-Agreed in a design session. Shipped: timer, standings. When each one ships, update the lines above that it changes (Game flow "No timers", Data model, Validation, Screens, Out of scope) and PRODUCT.md "Text only in questions". Suggested build order: timer, standings, graph reveal, pictures.
+Agreed in a design session. Shipped: timer, standings, graph reveal. When each one ships, update the lines above that it changes (Game flow "No timers", Data model, Validation, Screens, Out of scope) and PRODUCT.md "Text only in questions". Suggested build order: timer, standings, graph reveal, pictures.
 
 ### Timer
 

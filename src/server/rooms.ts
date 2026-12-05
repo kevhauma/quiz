@@ -102,7 +102,13 @@ const viewFor = (live: Live, client: Client): View => {
     closingIn: room.phase === "question" && room.closingAt !== null ? room.closingAt - now : null,
     reveal:
       question && room.phase === "reveal"
-        ? { options: question.options.map((o, i) => ({ text: o.text, points: o.points, pickers: room.players.filter((p) => p.pick === i).map((p) => p.avatar) })) }
+        ? {
+            options: question.options.map((o, i) => {
+              const pickers = room.players.filter((p) => p.pick === i).map((p) => p.avatar);
+              // Bars: anonymous for everyone, the remote included.
+              return { text: o.text, points: o.points, count: pickers.length, pickers: question.reveal === "bars" ? null : pickers };
+            }),
+          }
         : null,
     standings: standingsShown(room) ? ranked : null,
     podium: room.phase === "podium" ? ranked : null,
