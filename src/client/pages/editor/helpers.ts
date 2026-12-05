@@ -1,4 +1,4 @@
-import type { Question } from "./types.ts";
+import type { Question } from "../../../shared/protocol.ts";
 
 export const blankQuestion = (): Question => ({ text: "", options: [{ text: "", points: 1000 }, { text: "", points: 0 }] });
 

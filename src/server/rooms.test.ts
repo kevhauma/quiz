@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { WebSocket } from "ws";
-import { DEFAULT_SETTINGS, close, join, pick, start, type Quiz, type Result, type Room } from "./game/room.ts";
+import { DEFAULT_SETTINGS, type Quiz } from "../shared/protocol.ts";
+import { close, join, pick, start, type Result, type Room } from "./game/room.ts";
 import { createLive, viewFor, type Client } from "./rooms.ts";
 
 const quiz: Quiz = {

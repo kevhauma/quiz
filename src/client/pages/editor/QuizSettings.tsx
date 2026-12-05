@@ -1,5 +1,4 @@
-import { MAX_REACTION_LENGTH, MAX_REACTIONS } from "../../../shared/protocol.ts";
-import type { Settings } from "./types.ts";
+import { MAX_REACTION_LENGTH, MAX_REACTIONS, type Settings } from "../../../shared/protocol.ts";
 
 // Quiz-wide settings, above the questions.
 export const QuizSettings = ({ settings, onChange }: { settings: Settings; onChange: (settings: Settings) => void }) => {

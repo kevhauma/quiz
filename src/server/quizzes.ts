@@ -3,10 +3,9 @@ import { Router } from "express";
 import { z } from "zod";
 import { currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
-import { DEFAULT_SETTINGS, type Quiz } from "./game/room.ts";
 import { cleanupImages, LOCAL_IMAGE } from "./images.ts";
 import { liveFor } from "./rooms.ts";
-import { MAX_REACTION_LENGTH, MAX_REACTIONS } from "../shared/protocol.ts";
+import { DEFAULT_SETTINGS, MAX_REACTION_LENGTH, MAX_REACTIONS, type Quiz } from "../shared/protocol.ts";
 
 const MAX_QUIZZES = 100;
 

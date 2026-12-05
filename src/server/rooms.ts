@@ -4,11 +4,11 @@ import { randomBytes, randomInt } from "node:crypto";
 import { Router } from "express";
 import type { WebSocket } from "ws";
 import { z } from "zod";
-import type { Mode, ServerMessage, View } from "../shared/protocol.ts";
+import type { Mode, Quiz, ServerMessage, View } from "../shared/protocol.ts";
 import { clearSessionCookie, currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
 import { config } from "./env.ts";
-import { autoCloseAt, close, standings, standingsShown, timerSeconds, type Quiz, type Result, type Room, createRoom } from "./game/room.ts";
+import { autoCloseAt, close, standings, standingsShown, timerSeconds, type Result, type Room, createRoom } from "./game/room.ts";
 import { sweepImages } from "./images.ts";
 import { findQuiz } from "./quizzes.ts";
 

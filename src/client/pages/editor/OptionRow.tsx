@@ -1,5 +1,5 @@
 import { Button, Icon, optStyle, scoreKind } from "../../ui.tsx";
-import type { Option } from "./types.ts";
+import type { Option } from "../../../shared/protocol.ts";
 
 // One option: a drag grip, its coloured answer sign (text + points seal), and a remove button.
 export const OptionRow = ({ option, index, canRemove, dragging, onDragStart, onDragEnd, onDragAllowed, onDrop, onChange, onRemove }: {

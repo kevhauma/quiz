@@ -1,18 +1,6 @@
 // The game itself, with no I/O: every step takes a room and returns the next room or an error.
 // The room manager (rooms.ts) holds the live copies and sends the results to the sockets.
-import { DEFAULT_REACTIONS, type Reaction } from "../../shared/protocol.ts";
-
-export type Option = { text: string; points: number };
-// timer: undefined follows the quiz setting, null is "no timer", a number overrides the length in seconds.
-// standingsAfter: a checkpoint, full-screen standings between this question's reveal and the next question.
-// reveal: "bars" shows only counts per option at the reveal, never who picked what.
-// image: an uploaded picture (src, plus a copy of at most 1920px as small) or an http(s) link (src only).
-export type Image = { src: string; small?: string };
-export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean; reveal?: "avatars" | "bars"; image?: Image };
-export type Settings = { timer: number | null; closeOnTimeout: boolean; closeOnAllAnswered: boolean; hideStandings: boolean; reactions: Reaction[] };
-export type Quiz = { title: string; settings: Settings; questions: Question[] };
-// picture: a picture question's fullscreen picture step, before its answers open.
-export type Phase = "lobby" | "picture" | "question" | "reveal" | "standings" | "podium" | "ended";
+import { CLOSING_MS, type Phase, type Quiz, type Standing } from "../../shared/protocol.ts";
 
 export type Player = {
   id: string;
@@ -31,12 +19,7 @@ export type Player = {
 export type Room = { quiz: Quiz; phase: Phase; index: number; players: Player[]; deadline: number | null; closingAt: number | null };
 export type Result = { ok: true; room: Room } | { ok: false; error: string };
 
-// gain and prevRank: since the last standings shown.
-export type Standing = Pick<Player, "id" | "nickname" | "avatar" | "score"> & { gain: number; rank: number; prevRank: number };
-
 export const MAX_PLAYERS = 16;
-export const CLOSING_MS = 3000;
-export const DEFAULT_SETTINGS: Settings = { timer: null, closeOnTimeout: true, closeOnAllAnswered: false, hideStandings: false, reactions: DEFAULT_REACTIONS };
 
 const ok = (room: Room): Result => ({ ok: true, room });
 const fail = (error: string): Result => ({ ok: false, error });

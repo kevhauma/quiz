@@ -4,7 +4,7 @@ import { OptionRow } from "./OptionRow.tsx";
 import { PictureField } from "./PictureField.tsx";
 import { Seconds } from "./QuizSettings.tsx";
 import { move } from "./helpers.ts";
-import type { Option, Question } from "./types.ts";
+import type { Option, Question } from "../../../shared/protocol.ts";
 
 // One question's panel: its text, its draggable option rows, and the question-level controls. Drag state lives here
 // because an option can only be reordered within its own question.

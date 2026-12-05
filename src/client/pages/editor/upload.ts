@@ -1,4 +1,4 @@
-import type { Image } from "./types.ts";
+import type { Image } from "../../../shared/protocol.ts";
 
 const MAX_UPLOAD = 80 * 1024 * 1024;
 const SMALL_SIDE = 1920;

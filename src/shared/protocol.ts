@@ -1,8 +1,13 @@
-// The WebSocket protocol between the server and the three kinds of screen (display, remote, player).
+// The WebSocket protocol between the server and the three kinds of screen (display, remote, player), and the quiz
+// shape the server and the editor share.
 // No zod here: the client bundles this file. The server validates ClientMessage in socket.ts.
 
+// picture: a picture question's fullscreen picture step, before its answers open.
 export type Phase = "lobby" | "picture" | "question" | "reveal" | "standings" | "podium" | "ended";
 export type Mode = "pc" | "phone";
+
+// The fixed countdown after the last player answers (PLAN § Timer).
+export const CLOSING_MS = 3000;
 
 // The reactions players can send: up to MAX_REACTIONS emojis per quiz, picked by the quizmaster.
 // The server only relays emojis the quiz offers, so the emoji is the whole payload.
@@ -11,6 +16,18 @@ export const MAX_REACTIONS = 5;
 // UTF-16 units; the longest emoji (a ZWJ sequence with skin tones) is 15.
 export const MAX_REACTION_LENGTH = 16;
 export const DEFAULT_REACTIONS: Reaction[] = ["👏", "😂", "🔥", "❤️", "👎"];
+
+export type Option = { text: string; points: number };
+// timer: undefined follows the quiz setting, null is "no timer", a number overrides the length in seconds.
+// standingsAfter: a checkpoint, full-screen standings between this question's reveal and the next question.
+// reveal: "bars" shows only counts per option at the reveal, never who picked what.
+// image: an uploaded picture (src, plus a copy of at most 1920px as small) or an http(s) link (src only).
+export type Image = { src: string; small?: string };
+export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean; reveal?: "avatars" | "bars"; image?: Image };
+export type Settings = { timer: number | null; closeOnTimeout: boolean; closeOnAllAnswered: boolean; hideStandings: boolean; reactions: Reaction[] };
+export type Quiz = { title: string; settings: Settings; questions: Question[] };
+
+export const DEFAULT_SETTINGS: Settings = { timer: null, closeOnTimeout: true, closeOnAllAnswered: false, hideStandings: false, reactions: DEFAULT_REACTIONS };
 
 // gain and prevRank count from the last standings shown.
 export type Standing = { id: string; nickname: string; avatar: string; score: number; gain: number; rank: number; prevRank: number };

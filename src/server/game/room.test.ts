@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  autoCloseAt, close, createRoom, DEFAULT_SETTINGS, end, join, MAX_PLAYERS, next, pick, standings, start, type Quiz, type Result, type Room, type Settings,
-} from "./room.ts";
+import { DEFAULT_SETTINGS, type Quiz, type Settings } from "../../shared/protocol.ts";
+import { autoCloseAt, close, createRoom, end, join, MAX_PLAYERS, next, pick, standings, start, type Result, type Room } from "./room.ts";
 
 const quiz: Quiz = {
   title: "Test",

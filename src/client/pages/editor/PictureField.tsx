@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Button, Icon } from "../../ui.tsx";
-import type { Image } from "./types.ts";
+import type { Image } from "../../../shared/protocol.ts";
 import { uploadPicture } from "./upload.ts";
 
 const isLink = (value: string) => /^https?:\/\/\S+$/i.test(value) && URL.canParse(value);

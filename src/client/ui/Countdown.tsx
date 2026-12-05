@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { View } from "../../shared/protocol.ts";
-
-const CLOSING_MS = 3000; // the fixed countdown after the last player answers (PLAN § Timer)
+import { CLOSING_MS, type View } from "../../shared/protocol.ts";
 
 // Ms left until `endsIn` ms after it arrived (the server sends time left, not a timestamp: clocks differ).
 const useMsLeft = (endsIn: number | null) => {
