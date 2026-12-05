@@ -21,6 +21,8 @@ db(); // opens the database and applies migrations before the first request
 mkdirSync(imageDir, { recursive: true });
 
 const app = express();
+// Express's default error page shows the stack trace unless env is production.
+if (prod) app.set("env", "production");
 const server = createServer(app);
 
 app.use((req, res, next) => {
