@@ -1,17 +1,19 @@
 import { useState } from "react";
-import { api } from "../../lib.ts";
+import { api, type ApiError } from "../../lib.ts";
 import { Button, Link } from "../../ui.tsx";
 import { QuizHistory, type PastGame } from "./QuizHistory.tsx";
 import type { Summary } from "./Quizzes.tsx";
 
 // One quiz as a lit sign: its title and question count, with edit, delete, history and the two Start buttons.
-export const QuizRow = ({ quiz, onDelete, onStart }: { quiz: Summary; onDelete: () => void; onStart: (mode: "pc" | "phone") => void }) => {
+export const QuizRow = ({
+  quiz, onDelete, onStart, onError,
+}: { quiz: Summary; onDelete: () => void; onStart: (mode: "pc" | "phone") => void; onError: (message: string) => void }) => {
   const [games, setGames] = useState<PastGame[] | null>(null);
   const [open, setOpen] = useState(false);
 
-  const toggleHistory = async () => {
+  const toggleHistory = () => {
     setOpen((shown) => !shown);
-    if (!games) setGames(await api<PastGame[]>(`/api/quizzes/${quiz.id}/results`));
+    if (!games) api<PastGame[]>(`/api/quizzes/${quiz.id}/results`).then(setGames, (e: ApiError) => onError(e.message));
   };
 
   return (

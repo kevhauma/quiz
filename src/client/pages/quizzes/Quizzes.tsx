@@ -33,20 +33,18 @@ export default function Quizzes() {
     } catch (e) {
       const err = e as ApiError;
       if (err.status !== 409) return setError(err.message);
-      if (confirm("End your running room?")) navigate((await create(true)).displayUrl);
+      if (confirm("End your running room?")) create(true).then((links) => navigate(links.displayUrl), (e: ApiError) => setError(e.message));
     }
   };
 
-  const remove = async (quiz: Summary) => {
-    if (!confirm(`Delete "${quiz.title}"? This can't be undone.`)) return;
-    await api(`/api/quizzes/${quiz.id}`, { method: "DELETE" });
-    load();
+  const fail = (e: ApiError) => setError(e.message);
+
+  const remove = (quiz: Summary) => {
+    if (confirm(`Delete "${quiz.title}"? This can't be undone.`)) api(`/api/quizzes/${quiz.id}`, { method: "DELETE" }).then(load, fail);
   };
 
-  const endLive = async () => {
-    if (!confirm("End your running room for everyone?")) return;
-    await api("/api/rooms/live", { method: "DELETE" });
-    load();
+  const endLive = () => {
+    if (confirm("End your running room for everyone?")) api("/api/rooms/live", { method: "DELETE" }).then(load, fail);
   };
 
   if (loggedOut) return <LoggedOut />;
@@ -70,7 +68,7 @@ export default function Quizzes() {
             {/* Every quiz its own sign; its bulbs light up when you point at it. */}
             <ul className="wk-shows">
               {quizzes.map((quiz) => (
-                <QuizRow key={quiz.id} quiz={quiz} onDelete={() => remove(quiz)} onStart={(mode) => startRoom(quiz.id, mode)} />
+                <QuizRow key={quiz.id} quiz={quiz} onDelete={() => remove(quiz)} onStart={(mode) => startRoom(quiz.id, mode)} onError={setError} />
               ))}
             </ul>
           </>
