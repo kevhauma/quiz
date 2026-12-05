@@ -5,6 +5,7 @@ import { currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
 import { DEFAULT_SETTINGS, type Quiz } from "./game/room.ts";
 import { cleanupImages, LOCAL_IMAGE } from "./images.ts";
+import { MAX_REACTION_LENGTH, MAX_REACTIONS } from "../shared/protocol.ts";
 
 const MAX_QUIZZES = 100;
 
@@ -13,6 +14,13 @@ const imageUrl = z
   .string()
   .max(2000, "Keep picture links to 2000 characters.")
   .refine((v) => LOCAL_IMAGE.test(v) || (/^https?:\/\/\S+$/i.test(v) && URL.canParse(v)), "Use an uploaded picture or an http(s) link.");
+
+// One emoji is one character (grapheme), however many code points it is made of.
+const graphemes = new Intl.Segmenter();
+const reaction = z
+  .string()
+  .max(MAX_REACTION_LENGTH, "Use one emoji per reaction.")
+  .refine((r) => [...graphemes.segment(r)].length === 1, "Use one emoji per reaction.");
 
 const seconds = z.number().int("Use whole seconds.").min(10, "A timer runs at least 10 seconds.").max(600, "A timer runs at most 600 seconds.");
 
@@ -24,6 +32,13 @@ export const QuizInput = z.object({
       closeOnTimeout: z.boolean().default(DEFAULT_SETTINGS.closeOnTimeout),
       closeOnAllAnswered: z.boolean().default(DEFAULT_SETTINGS.closeOnAllAnswered),
       hideStandings: z.boolean().default(DEFAULT_SETTINGS.hideStandings),
+      // The editor sends empty slots; they are dropped.
+      reactions: z
+        .array(z.string().trim())
+        .max(MAX_REACTIONS, `Pick at most ${MAX_REACTIONS} reactions.`)
+        .transform((r) => r.filter(Boolean))
+        .pipe(z.array(reaction).refine((r) => new Set(r).size === r.length, "Pick each reaction once."))
+        .default(DEFAULT_SETTINGS.reactions),
     })
     .prefault({}),
   questions: z

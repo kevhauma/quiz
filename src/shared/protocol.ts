@@ -5,9 +5,13 @@ import { z } from "zod";
 export type Phase = "lobby" | "picture" | "question" | "reveal" | "standings" | "podium" | "ended";
 export type Mode = "pc" | "phone";
 
-// The reactions players can send while they wait. The emoji is the whole payload, so the set is closed.
-export const REACTIONS = ["👏", "😂", "😮", "🔥", "❤️", "👎"] as const;
-export type Reaction = (typeof REACTIONS)[number];
+// The reactions players can send: up to MAX_REACTIONS emojis per quiz, picked by the quizmaster.
+// The server only relays emojis the quiz offers, so the emoji is the whole payload.
+export type Reaction = string;
+export const MAX_REACTIONS = 5;
+// UTF-16 units; the longest emoji (a ZWJ sequence with skin tones) is 15.
+export const MAX_REACTION_LENGTH = 16;
+export const DEFAULT_REACTIONS: Reaction[] = ["👏", "😂", "🔥", "❤️", "👎"];
 
 // gain and prevRank count from the last standings shown.
 export type Standing = { id: string; nickname: string; avatar: string; score: number; gain: number; rank: number; prevRank: number };
@@ -44,6 +48,8 @@ export type View = {
   control: { canStart: boolean } | null;
   // Display in phone control, until a remote connects: the link for the quizmaster's phone.
   remoteUrl: string | null;
+  // The reactions this quiz lets players send.
+  reactions: Reaction[];
 };
 
 export type ServerMessage =
@@ -64,7 +70,7 @@ export const ClientMessage = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("join"), nickname: z.string().max(60), avatar: z.string().max(100) }),
   z.object({ type: z.literal("pick"), option: z.number().int() }),
-  z.object({ type: z.literal("react"), emoji: z.enum(REACTIONS) }),
+  z.object({ type: z.literal("react"), emoji: z.string().max(MAX_REACTION_LENGTH) }),
   z.object({ type: z.literal("host"), action: z.enum(["start", "close", "next", "end", "playAgain", "picture"]) }),
   z.object({ type: z.literal("mode"), mode: z.enum(["pc", "phone"]) }),
 ]);

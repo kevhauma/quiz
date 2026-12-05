@@ -9,6 +9,7 @@ export const describe = (path: string) =>
     .replace(/\.options\.(\d+)/, (_, o) => `, option ${Number(o) + 1}`)
     .replace(/\.(text|points|options)$/, "")
     .replace(/^settings\.timer$/, "Timer")
+    .replace(/^settings\.reactions(\.\d+)?$/, "Reactions")
     .replace(/\.timer$/, ", timer")
     .replace(/\.image\.\w+$/, ", picture")
     .replace(/^title$/, "Title") || "Quiz";

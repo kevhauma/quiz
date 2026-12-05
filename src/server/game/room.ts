@@ -1,5 +1,6 @@
 // The game itself, with no I/O: every step takes a room and returns the next room or an error.
 // The room manager (rooms.ts) holds the live copies and sends the results to the sockets.
+import { DEFAULT_REACTIONS, type Reaction } from "../../shared/protocol.ts";
 
 export type Option = { text: string; points: number };
 // timer: undefined follows the quiz setting, null is "no timer", a number overrides the length in seconds.
@@ -8,7 +9,7 @@ export type Option = { text: string; points: number };
 // image: an uploaded picture (src, plus a copy of at most 1920px as small) or an http(s) link (src only).
 export type Image = { src: string; small?: string };
 export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean; reveal?: "avatars" | "bars"; image?: Image };
-export type Settings = { timer: number | null; closeOnTimeout: boolean; closeOnAllAnswered: boolean; hideStandings: boolean };
+export type Settings = { timer: number | null; closeOnTimeout: boolean; closeOnAllAnswered: boolean; hideStandings: boolean; reactions: Reaction[] };
 export type Quiz = { title: string; settings: Settings; questions: Question[] };
 // picture: a picture question's fullscreen picture step, before its answers open.
 export type Phase = "lobby" | "picture" | "question" | "reveal" | "standings" | "podium" | "ended";
@@ -35,7 +36,7 @@ export type Standing = Pick<Player, "id" | "nickname" | "avatar" | "score"> & { 
 
 export const MAX_PLAYERS = 16;
 export const CLOSING_MS = 3000;
-export const DEFAULT_SETTINGS: Settings = { timer: null, closeOnTimeout: true, closeOnAllAnswered: false, hideStandings: false };
+export const DEFAULT_SETTINGS: Settings = { timer: null, closeOnTimeout: true, closeOnAllAnswered: false, hideStandings: false, reactions: DEFAULT_REACTIONS };
 
 const ok = (room: Room): Result => ({ ok: true, room });
 const fail = (error: string): Result => ({ ok: false, error });

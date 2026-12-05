@@ -51,7 +51,7 @@ export default function Player({ code }: { code: string }) {
 
       {view.phase === "podium" && view.podium && <PodiumResult view={view} standing={standing} me={me} />}
 
-      {view.phase !== "lobby" && <ReactionBar send={send} />}
+      {view.phase !== "lobby" && view.reactions.length > 0 && <ReactionBar reactions={view.reactions} send={send} />}
     </PhonePage>
   );
 }

@@ -1,6 +1,7 @@
 // Quiz editor: title, and per question its text and 2–16 options (text + points), ↑/↓, duplicate, delete. One Save.
 import { Fragment, useEffect, useState } from "react";
 import { api, navigate, type ApiError } from "../../lib.ts";
+import { DEFAULT_REACTIONS } from "../../../shared/protocol.ts";
 import { Button, Icon, Page } from "../../ui.tsx";
 import { QuestionCard } from "./QuestionCard.tsx";
 import { Checkpoint } from "./Checkpoint.tsx";
@@ -11,7 +12,7 @@ import type { Question, Quiz } from "./types.ts";
 
 export default function Editor({ id }: { id: string }) {
   const isNew = id === "new";
-  const [quiz, setQuiz] = useState<Quiz | null>(isNew ? { title: "", settings: { timer: null, closeOnTimeout: true, closeOnAllAnswered: false, hideStandings: false }, questions: [blankQuestion()] } : null);
+  const [quiz, setQuiz] = useState<Quiz | null>(isNew ? { title: "", settings: { timer: null, closeOnTimeout: true, closeOnAllAnswered: false, hideStandings: false, reactions: DEFAULT_REACTIONS }, questions: [blankQuestion()] } : null);
   const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; saved?: boolean }>({});
 
   useEffect(() => {

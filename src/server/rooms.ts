@@ -128,6 +128,7 @@ const viewFor = (live: Live, client: Client): View => {
         : null,
     control: canControl(live, client) ? { canStart: room.players.length > 0 } : null,
     remoteUrl: client.role === "display" && live.mode === "phone" && !remoteConnected ? `${config.publicUrl}/remote/${live.remoteToken}` : null,
+    reactions: room.quiz.settings.reactions,
   };
 };
 

@@ -74,7 +74,7 @@ const handle = (live: Live, client: Client, message: ClientMessage) => {
   if (message.type === "pick") return client.playerId && apply(live, client, pick(live.room, client.playerId, message.option));
   if (message.type === "react") {
     const now = Date.now();
-    if (!client.playerId || live.room.phase === "lobby" || now - (client.lastReactAt ?? 0) < REACT_INTERVAL_MS) return;
+    if (!client.playerId || live.room.phase === "lobby" || !live.room.quiz.settings.reactions.includes(message.emoji) || now - (client.lastReactAt ?? 0) < REACT_INTERVAL_MS) return;
     client.lastReactAt = now;
     return broadcastMessage(live, { type: "reaction", emoji: message.emoji });
   }
