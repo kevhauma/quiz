@@ -3,7 +3,7 @@
 // No zod here: the client bundles this file. The server validates ClientMessage in socket.ts.
 
 // picture: a picture question's fullscreen picture step, before its answers open.
-export type Phase = "lobby" | "picture" | "question" | "reveal" | "standings" | "podium" | "ended";
+export type Phase = "lobby" | "picture" | "question" | "reveal" | "standings" | "podium";
 export type Mode = "pc" | "phone";
 
 // The fixed countdown after the last player answers (PLAN § Timer).

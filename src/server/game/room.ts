@@ -110,8 +110,6 @@ export const next = (room: Room, now = Date.now()): Result => {
   return ok(show({ ...room, players }, room.index + 1, now));
 };
 
-export const end = (room: Room): Result => ok({ ...room, phase: "ended" });
-
 // Highest score first; ties share a rank and are listed by nickname.
 export const standings = (players: Player[]): Standing[] =>
   players

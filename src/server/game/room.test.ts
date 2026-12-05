@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS, type Quiz, type Settings } from "../../shared/protocol.ts";
-import { autoCloseAt, close, createRoom, end, join, MAX_PLAYERS, next, pick, standings, start, type Result, type Room } from "./room.ts";
+import { autoCloseAt, close, createRoom, join, MAX_PLAYERS, next, pick, standings, start, type Result, type Room } from "./room.ts";
 
 const quiz: Quiz = {
   title: "Test",
@@ -55,11 +55,6 @@ describe("flow", () => {
     expect(room.phase).toBe("podium");
     expect(room.players[0]?.score).toBe(1500);
     expect(errorOf(next(room))).toMatch(/Close the question/);
-  });
-
-  it("can end from any phase", () => {
-    expect(unwrap(end(createRoom(quiz))).phase).toBe("ended");
-    expect(unwrap(end(unwrap(start(withPlayers("Ann"))))).phase).toBe("ended");
   });
 
   it("rejects options that don't exist", () => {
