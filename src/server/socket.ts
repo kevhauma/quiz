@@ -3,7 +3,8 @@
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, Server } from "node:http";
 import { WebSocketServer, type WebSocket } from "ws";
-import { ClientMessage } from "../shared/protocol.ts";
+import { z } from "zod";
+import { MAX_REACTION_LENGTH, type ClientMessage } from "../shared/protocol.ts";
 import { config } from "./env.ts";
 import { close, join, next, pick, start } from "./game/room.ts";
 import { createLimiter } from "./rate-limit.ts";
@@ -11,6 +12,22 @@ import {
   apply, broadcast, broadcastMessage, byCode, byDisplayToken, byRemoteToken, canControl, endLive, ended, isAvatar, isLive, playAgain, saveResult, send,
   type Client, type Live,
 } from "./rooms.ts";
+
+// ClientMessage (src/shared/protocol.ts) as the server checks it; `satisfies` keeps the two in step.
+const ClientMessageSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("hello"),
+    role: z.enum(["display", "remote", "player"]),
+    token: z.string().max(64).optional(),
+    code: z.string().max(6).optional(),
+    deviceToken: z.string().max(64).optional(),
+  }),
+  z.object({ type: z.literal("join"), nickname: z.string().max(60), avatar: z.string().max(100) }),
+  z.object({ type: z.literal("pick"), option: z.number().int() }),
+  z.object({ type: z.literal("react"), emoji: z.string().max(MAX_REACTION_LENGTH) }),
+  z.object({ type: z.literal("host"), action: z.enum(["start", "close", "next", "end", "playAgain", "picture"]) }),
+  z.object({ type: z.literal("mode"), mode: z.enum(["pc", "phone"]) }),
+]) satisfies z.ZodType<ClientMessage>;
 
 // At most one reaction every 500 ms per player, so nobody can flood the screens.
 const REACT_INTERVAL_MS = 500;
@@ -116,7 +133,7 @@ const onConnection = (ws: WebSocket, req: IncomingMessage) => {
     } catch {
       return;
     }
-    const parsed = ClientMessage.safeParse(raw);
+    const parsed = ClientMessageSchema.safeParse(raw);
     if (!parsed.success) return send(client, { type: "error", message: "That message wasn't understood." });
     if (parsed.data.type === "hello") {
       if (!live) live = hello(client, parsed.data);

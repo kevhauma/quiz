@@ -1,6 +1,5 @@
 // The WebSocket protocol between the server and the three kinds of screen (display, remote, player).
-// The client imports types only, so zod stays out of the browser bundle.
-import { z } from "zod";
+// No zod here: the client bundles this file. The server validates ClientMessage in socket.ts.
 
 export type Phase = "lobby" | "picture" | "question" | "reveal" | "standings" | "podium" | "ended";
 export type Mode = "pc" | "phone";
@@ -60,18 +59,10 @@ export type ServerMessage =
   // The room is gone. nextCode: the host started a new game with the same quiz; redirect: where this screen continues.
   | { type: "gone"; reason: string; nextCode?: string; redirect?: string };
 
-export const ClientMessage = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("hello"),
-    role: z.enum(["display", "remote", "player"]),
-    token: z.string().max(64).optional(),
-    code: z.string().max(6).optional(),
-    deviceToken: z.string().max(64).optional(),
-  }),
-  z.object({ type: z.literal("join"), nickname: z.string().max(60), avatar: z.string().max(100) }),
-  z.object({ type: z.literal("pick"), option: z.number().int() }),
-  z.object({ type: z.literal("react"), emoji: z.string().max(MAX_REACTION_LENGTH) }),
-  z.object({ type: z.literal("host"), action: z.enum(["start", "close", "next", "end", "playAgain", "picture"]) }),
-  z.object({ type: z.literal("mode"), mode: z.enum(["pc", "phone"]) }),
-]);
-export type ClientMessage = z.infer<typeof ClientMessage>;
+export type ClientMessage =
+  | { type: "hello"; role: "display" | "remote" | "player"; token?: string; code?: string; deviceToken?: string }
+  | { type: "join"; nickname: string; avatar: string }
+  | { type: "pick"; option: number }
+  | { type: "react"; emoji: Reaction }
+  | { type: "host"; action: "start" | "close" | "next" | "end" | "playAgain" | "picture" }
+  | { type: "mode"; mode: Mode };
