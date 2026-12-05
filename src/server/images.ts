@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import express, { Router } from "express";
+import express, { Router, type RequestHandler } from "express";
 import { currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
 import { config } from "./env.ts";
@@ -46,9 +46,19 @@ export const cleanupImages = (ownerId: number, live = "") => {
   sweepImages();
 };
 
+// One upload at a time per user: express.raw holds each one in memory, so parallel uploads could use up the RAM.
+const uploading = new Set<number>();
+const oneAtATime: RequestHandler = (_req, res, next) => {
+  const id = currentUser(res).id;
+  if (uploading.has(id)) return void res.status(429).json({ error: "Wait for your other upload to finish." });
+  uploading.add(id);
+  res.on("close", () => uploading.delete(id));
+  next();
+};
+
 export const imageRouter = Router();
 
-imageRouter.post("/api/images", requireUser, express.raw({ type: () => true, limit: MAX_BYTES }), (req, res) => {
+imageRouter.post("/api/images", requireUser, oneAtATime, express.raw({ type: () => true, limit: MAX_BYTES }), (req, res) => {
   const body: unknown = req.body;
   const ext = Buffer.isBuffer(body) ? sniff(body) : null;
   if (!Buffer.isBuffer(body) || !ext) return void res.status(400).json({ error: "Upload a PNG, JPEG, GIF, WebP or AVIF picture." });
