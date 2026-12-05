@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ClientMessage, View } from "../../../shared/protocol.ts";
 import { playCue, unlockSound } from "../../sound.ts";
-import { Countdown, ReactionFloats, useReveal } from "../../ui.tsx";
+import { Countdown, ReactionFloats, TimerBar, useReveal } from "../../ui.tsx";
 import { HostBar } from "./HostBar.tsx";
 import { HostHandoff } from "./HostHandoff.tsx";
 import { Lobby } from "./Lobby.tsx";
@@ -81,6 +81,7 @@ export const Stage = ({ view, send, error, connected, floats }: { view: View; se
           </div>
           <Picture view={view} />
           {view.phase === "question" && <Countdown view={view} />}
+          {view.phase === "question" && <TimerBar view={view} />}
           {view.control && <HostBar view={view} send={send} error={error} />}
           {view.remoteUrl && view.phase !== "lobby" && <HostHandoff remoteUrl={view.remoteUrl} />}
           {!connected && <ReconnectingFlag />}

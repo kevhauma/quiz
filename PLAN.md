@@ -129,12 +129,12 @@ Agreed in a design session. All four shipped (2026-12-05). When each one ships, 
 - **Per question:** overrides the length only: "quiz default", "N seconds" or "no timer".
 - **Two separate quiz toggles:**
   - **Close when time runs out.**
-  - **Close when everyone has answered.** Everyone means every player, connected or not, so a player who dropped off blocks it and the host closes by hand. When the last player answers, a fixed 3s countdown runs ("Everyone's in, closing…"). Players can still change their pick during it, but changes don't restart it.
+  - **Close when everyone has answered.** Everyone means every player, connected or not, so a player who dropped off blocks it and the host closes by hand. When the last player answers, a fixed 3s countdown runs, shown as a loader that fills. Players can still change their pick during it, but changes don't restart it.
 - If both toggles are on, whichever fires first closes the question.
 - With "close when time runs out" off, the timer is decoration: at 0 it shows "Time's up" and answers stay open.
 - The host can always close by hand. No pausing, no adding time, no speed bonus.
 - The server holds the deadline. Screens count down from it, so a reload or reconnect shows the right time left.
-- The timer shows on the TV, the phones, the remote and the PC host bar.
+- The timer shows on the TV (seconds, plus a bar across the top of the screen that fills left to right), the phones, the remote and the PC host bar.
 
 ### Standings
 

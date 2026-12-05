@@ -16,3 +16,8 @@
 .ic { display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; flex: none; }
 .caps { text-transform: uppercase; letter-spacing: .08em; }
 
+
+/* The closing loader: a ring that fills once over the 3 s countdown (Countdown.tsx) */
+@property --sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.loader { display: block; width: 1em; height: 1em; border-radius: 50%; background: conic-gradient(currentColor var(--sweep), color-mix(in srgb, currentColor 22%, transparent) 0); mask: radial-gradient(circle, transparent 50%, #000 52%); animation: bw-sweep 3s linear forwards; }
+@keyframes bw-sweep { to { --sweep: 360deg; } }

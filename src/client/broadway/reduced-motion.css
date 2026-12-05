@@ -2,4 +2,5 @@
 @media (prefers-reduced-motion: reduce) {
   .bw *, .bw *::before, .bw *::after { animation: none !important; transition-duration: 0s !important; }
   .mq-frame::after { mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .loader { --sweep: 360deg; }
 }

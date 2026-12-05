@@ -22,4 +22,4 @@ export { ReactionBar } from "./ui/ReactionBar.tsx";
 export { ReactionFloats } from "./ui/ReactionFloats.tsx";
 export { GoneScreen } from "./ui/GoneScreen.tsx";
 export { Centered } from "./ui/Centered.tsx";
-export { Countdown } from "./ui/Countdown.tsx";
+export { Countdown, TimerBar } from "./ui/Countdown.tsx";
