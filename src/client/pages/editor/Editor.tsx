@@ -14,6 +14,8 @@ export default function Editor({ id }: { id: string }) {
   const isNew = id === "new";
   const [quiz, setQuiz] = useState<Quiz | null>(isNew ? { title: "", settings: { timer: null, closeOnTimeout: true, closeOnAllAnswered: false, hideStandings: false, reactions: DEFAULT_REACTIONS }, questions: [blankQuestion()] } : null);
   const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; saved?: boolean }>({});
+  // Save is off while a request runs, so a double click can't create the new quiz twice.
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!isNew) api<Quiz>(`/api/quizzes/${id}`).then(setQuiz, (e: ApiError) => setStatus({ error: e.message }));
@@ -31,6 +33,7 @@ export default function Editor({ id }: { id: string }) {
 
   const save = async () => {
     setStatus({});
+    setSaving(true);
     try {
       if (isNew) {
         const { id: created } = await api<{ id: number }>("/api/quizzes", { method: "POST", body: quiz });
@@ -40,6 +43,8 @@ export default function Editor({ id }: { id: string }) {
     } catch (e) {
       const err = e as ApiError;
       setStatus({ error: err.message, issues: err.issues });
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -92,7 +97,7 @@ export default function Editor({ id }: { id: string }) {
         <Button disabled={quiz.questions.length >= 100} onClick={() => setQuestions([...quiz.questions, blankQuestion()])}>
           {Icon.plus} Add question
         </Button>
-        <Button primary onClick={save}>
+        <Button primary disabled={saving} onClick={save}>
           Save
         </Button>
       </div>
