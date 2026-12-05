@@ -12,7 +12,7 @@ export const StickyControls = ({ view, send, primary }: { view: View; send: (m: 
       )}
       {canTogglePicture(view) && (
         <button className="mq-go ghost" type="button" aria-pressed={view.fullPicture} onClick={() => togglePicture(send)}>
-          {view.fullPicture ? "Small picture on the TV" : "Fullscreen picture on the TV"}
+          Fullscreen picture
         </button>
       )}
       <div className="grid grid-cols-2 gap-[3cqw]">

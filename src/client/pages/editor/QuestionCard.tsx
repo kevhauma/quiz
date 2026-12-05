@@ -60,6 +60,7 @@ export const QuestionCard = ({ question, index, total, defaultTimer, onChange, o
           Timer
           <select
             className="wk-in"
+            aria-label={`Question ${index + 1} timer`}
             value={question.timer === undefined ? "default" : question.timer === null ? "none" : "custom"}
             onChange={(e) => onChange({ ...question, timer: e.target.value === "default" ? undefined : e.target.value === "none" ? null : (defaultTimer ?? 30) })}
           >
@@ -71,7 +72,7 @@ export const QuestionCard = ({ question, index, total, defaultTimer, onChange, o
         {typeof question.timer === "number" && <Seconds value={question.timer} label={`Question ${index + 1} timer`} onChange={(timer) => onChange({ ...question, timer })} />}
         <label className="wk-field">
           Reveal
-          <select className="wk-in" value={question.reveal ?? "avatars"} onChange={(e) => onChange({ ...question, reveal: e.target.value === "bars" ? "bars" : undefined })}>
+          <select className="wk-in" aria-label={`Question ${index + 1} reveal`} value={question.reveal ?? "avatars"} onChange={(e) => onChange({ ...question, reveal: e.target.value === "bars" ? "bars" : undefined })}>
             <option value="avatars">Avatars</option>
             <option value="bars">Bars (anonymous)</option>
           </select>
