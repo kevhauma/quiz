@@ -82,7 +82,7 @@ export const send = (client: Client, message: ServerMessage) => {
 
 export const canControl = (live: Live, client: Client) => client.role === "remote" || (client.role === "display" && live.mode === "pc");
 
-const viewFor = (live: Live, client: Client): View => {
+export const viewFor = (live: Live, client: Client): View => {
   const { room } = live;
   const question = room.quiz.questions[room.index];
   const connected = new Set([...live.clients].map((c) => c.playerId));
