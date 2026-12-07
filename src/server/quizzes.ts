@@ -74,7 +74,7 @@ export const findQuiz = (ownerId: number, id: number): (Quiz & { id: number }) |
 // The running room plays its own copy of the quiz, which may still use pictures the saved quiz dropped.
 const cleanup = (ownerId: number) => cleanupImages(ownerId, JSON.stringify(liveFor(ownerId)?.quiz ?? ""));
 
-const parseId = (value: string) => (/^\d+$/.test(value) ? Number(value) : NaN);
+export const parseId = (value: string) => (/^\d+$/.test(value) ? Number(value) : NaN);
 
 const invalid = (error: z.ZodError) => ({
   error: "Some fields need fixing.",

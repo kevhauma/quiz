@@ -35,6 +35,11 @@ export const Account = () => {
           </p>
         )}
         <p className="mt-6">
+          {me?.admin && (
+            <>
+              <Link to="/admin">Users</Link> ·{" "}
+            </>
+          )}
           <Link to="/privacy">What we store</Link>
         </p>
       </div>

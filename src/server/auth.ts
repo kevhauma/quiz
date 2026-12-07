@@ -38,6 +38,11 @@ export const requireUser: RequestHandler = (req, res, next) => {
 
 export const currentUser = (res: { locals: Record<string, unknown> }) => res.locals.user as User;
 
+export const isAdmin = (user: User) => config.adminDiscordId !== "" && user.discord_id === config.adminDiscordId;
+
+export const requireAdmin: RequestHandler = (req, res, next) =>
+  requireUser(req, res, () => (isAdmin(currentUser(res)) ? next() : void res.status(403).json({ error: "Admins only." })));
+
 export const clearSessionCookie = (res: Parameters<RequestHandler>[1]) => res.clearCookie(SESSION_COOKIE, cookie);
 
 const fail = (res: Parameters<RequestHandler>[1], message: string) =>
@@ -105,6 +110,6 @@ authRouter.post("/auth/logout", (req, res) => {
 });
 
 authRouter.get("/api/me", requireUser, (_req, res) => {
-  const { id, display_name } = currentUser(res);
-  res.json({ id, name: display_name });
+  const user = currentUser(res);
+  res.json({ id: user.id, name: user.display_name, admin: isAdmin(user) });
 });

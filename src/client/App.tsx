@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { usePath } from "./lib.ts";
+import UserQuizzes from "./pages/admin/UserQuizzes.tsx";
+import Users from "./pages/admin/Users.tsx";
 import Display from "./pages/display/Display.tsx";
 import Editor from "./pages/editor/Editor.tsx";
 import Player from "./pages/player/Player.tsx";
@@ -16,6 +18,8 @@ const routes: [RegExp, (match: RegExpMatchArray) => ReactNode][] = [
   [/^\/quizzes\/(new|\d+)$/, (m) => <Editor id={m[1]!} />],
   [/^\/account$/, () => <Account />],
   [/^\/privacy$/, () => <Privacy />],
+  [/^\/admin$/, () => <Users />],
+  [/^\/admin\/users\/(\d+)$/, (m) => <UserQuizzes id={m[1]!} />],
   [/^\/display\/([\w-]+)$/, (m) => <Display token={m[1]!} />],
   [/^\/remote\/([\w-]+)$/, (m) => <Remote token={m[1]!} />],
   [/^\/join\/(\w{1,6})$/, (m) => <Player code={m[1]!.toUpperCase()} />],
