@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api, type ApiError } from "../../lib.ts";
-import { Button, Link } from "../../ui.tsx";
+import { Bulbs, Button, Link } from "../../ui.tsx";
 import { QuizHistory, type PastGame } from "./QuizHistory.tsx";
 import type { Summary } from "./Quizzes.tsx";
 
@@ -18,6 +18,7 @@ export const QuizRow = ({
 
   return (
     <li className="mq-frame wk-show">
+      <Bulbs />
       <div className="in">
         <div>
           <h2>{quiz.title}</h2>

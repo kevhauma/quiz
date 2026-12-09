@@ -10,7 +10,6 @@
 .mq-p .me b { flex: 1; min-width: 0; font-size: 1.1em; letter-spacing: .1em; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mq-p .me .pts { font-family: var(--font-slab); font-weight: 400; }
 .mq-p .mq-frame { --ring: 4.4cqw; border-radius: 4cqw; }
-.mq-p .mq-frame::before, .mq-p .mq-frame::after { background-size: 5.4cqw 5.4cqw; background-position: calc(var(--ring) / 2 - 2.7cqw) calc(var(--ring) / 2 - 2.7cqw); background-image: radial-gradient(circle, var(--color-bulb) 0 .8cqw, rgba(255,214,120,.55) 1.2cqw, transparent 1.8cqw); }
 .mq-p .mq-frame > .in { border-radius: 1.5cqw; padding: 5cqw 4.5cqw 4.5cqw; }
 .mq-p .sign h2 { margin: 0; text-align: center; font-family: var(--font-slab); font-size: 1.35em; line-height: 1.18; text-wrap: balance; overflow-wrap: anywhere; }
 .mq-p .opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 4.4cqw; }

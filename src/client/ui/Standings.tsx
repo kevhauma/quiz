@@ -3,6 +3,7 @@ import type { Standing } from "../../shared/protocol.ts";
 import { scoreKind, signed } from "./format.ts";
 import { Avatar } from "./Avatar.tsx";
 import { Movement } from "./Movement.tsx";
+import { Bulbs } from "./Bulbs.tsx";
 
 const byNickname = (a: Standing, b: Standing) => a.nickname.localeCompare(b.nickname, undefined, { sensitivity: "base" });
 
@@ -38,6 +39,7 @@ export const Standings = ({ rows, highlight, title, final }: { rows: Standing[];
   );
   return title ? (
     <section className="mq-board mq-frame" aria-label="Scoreboard">
+      <Bulbs />
       <div className="in">
         <h3>{title}</h3>
         {list}
@@ -45,6 +47,7 @@ export const Standings = ({ rows, highlight, title, final }: { rows: Standing[];
     </section>
   ) : (
     <section className="stand mq-frame" aria-label="Scoreboard">
+      <Bulbs />
       <div className="in">{list}</div>
     </section>
   );

@@ -33,16 +33,20 @@
 .mq-chain.cl { left: 12.6cqw; } .mq-chain.cr { right: 12.6cqw; }
 .mq-frame { --ring: 2cqw; position: relative; padding: var(--ring); border-radius: 1.4cqw; background: linear-gradient(160deg, var(--color-gold-lt), var(--color-gold) 35%, var(--color-gold-dk) 70%, var(--color-gold)); box-shadow: 0 1.2cqw 3cqw rgba(0,0,0,.6), 0 0 6cqw rgba(255,200,100,.3); }
 .mq-frame > .in { position: relative; height: 100%; border-radius: .5cqw; background: radial-gradient(100% 120% at 50% 0%, var(--color-face), var(--color-ground)); box-shadow: inset 0 0 0 .2cqw var(--color-gold-dk), inset 0 0 0 .45cqw var(--color-ground), inset 0 0 0 .55cqw rgba(234,181,78,.5); }
-.mq-frame::before, .mq-frame::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: var(--ring); pointer-events: none; z-index: 1;
-  background: var(--bulb-dot) calc(var(--ring) / 2 - 1.25cqw) calc(var(--ring) / 2 - 1.25cqw) / 2.5cqw 2.5cqw;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-}
-.mq-frame::before { opacity: .35; filter: saturate(.4); }
-.mq-frame::after { filter: drop-shadow(0 0 .6cqw #ffd36b); mask: repeating-conic-gradient(from var(--chase), #000 0 10deg, transparent 15deg 24deg) intersect, linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); animation: bw-chase 3.2s linear infinite; }
-@keyframes bw-chase { to { --chase: 360deg; } }
+/* Its bulbs (Bulbs.tsx): dots on a stroke along the middle of the ring, pitch 1.25 × ring. Unlit: amber glass in a dark
+   socket. Lit: a halo under a bright core. Three circuits light one beat (180 ms) apart; each bulb snaps on and cools. */
+.bulbs { --core: calc(var(--ring) * .38); position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; pointer-events: none; }
+.bulbs rect { x: calc(var(--ring) / 2); y: calc(var(--ring) / 2); width: calc(100% - var(--ring)); height: calc(100% - var(--ring)); rx: calc(var(--ring) * .4); fill: none; stroke: var(--color-bulb); stroke-width: var(--core); stroke-linecap: round; }
+.bulbs .socket, .bulbs .glass { stroke-dasharray: 0 1; }
+.bulbs .socket { stroke: #4a2208; stroke-width: calc(var(--core) * 1.2); }
+.bulbs .glass { stroke: #c9883a; opacity: .32; }
+.bulbs .halo { stroke: rgba(255,214,120,.62); stroke-width: calc(var(--core) * 1.9); }
+.bulbs .lit { filter: drop-shadow(0 0 calc(var(--core) * .9) #ffd36b); }
+.bulbs .lit > g { animation: bw-chase .54s linear calc(var(--k) * .18s - .54s) infinite; }
+@keyframes bw-chase { 0% { opacity: .06; } 7%, 33% { opacity: 1; } 62%, 100% { opacity: .06; } }
 @keyframes bw-flash { 50% { opacity: .1; } }
-.is-revealed .mq-sign::after { animation: bw-flash .45s steps(2, jump-none) 4, bw-chase 3.2s linear infinite 1.8s; }
+/* At the reveal every bulb on the big sign flashes 4 times, then the chase picks up again */
+.is-revealed .mq-sign .bulbs .lit > g { animation: bw-flash .45s steps(2, jump-none) 4, bw-chase .54s linear calc(1.8s + var(--k) * .18s) infinite; }
 
 .mq-sign { height: 13.4cqw; }
 .mq-sign .in { display: grid; place-items: center; padding: 0 4cqw; }
@@ -146,7 +150,6 @@
 /* The standings, behind a house curtain that parts */
 .mq-inner { position: relative; min-height: 0; }
 .mq-board { --ring: 1.5cqw; position: absolute; inset: 0; border-radius: 1.2cqw; }
-.mq-board::before, .mq-board::after { background-size: 2cqw 2cqw; background-position: calc(var(--ring) / 2 - 1cqw) calc(var(--ring) / 2 - 1cqw); background-image: radial-gradient(circle, var(--color-bulb) 0 .3cqw, rgba(255,214,120,.55) .45cqw, transparent .7cqw); }
 .mq-board > .in { display: flex; flex-direction: column; padding: 1.2cqw 1.5cqw; }
 .mq-board h3 { flex: none; margin: 0 0 .7cqw; font-family: var(--font-slab); font-size: 1.7cqw; color: var(--color-gold-lt); }
 .mq-curtain { position: absolute; top: -.6cqw; bottom: -.6cqw; width: 51%; z-index: 2; transition: transform 1s cubic-bezier(.65,0,.25,1); background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 30% 70%, rgba(0,0,0,.35)), repeating-linear-gradient(90deg, #4a0812 0, #8a1726 1.4cqw, #a01d2e 1.7cqw, #5a0b16 2.8cqw); box-shadow: 0 0 2cqw rgba(0,0,0,.7); }

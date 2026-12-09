@@ -135,7 +135,7 @@ The layout shifts: the sign shrinks, the answers stack in one column on the left
 | Seal | gold `#fff1b8 → #eab54e → #8f5f17`; penalty `#ff9a8e → #c71f30 → #7a0a16` | Points stamps |
 
 - **Type:** Alfa Slab One for the question, answers, numbers, totals and seals. Josefin Sans 600/700 in tracked caps (0.06–0.14em) for names, labels, the plaque, the bar and the phone's small text. TV sizes are those in Part 1, one step larger for the question (3.2% of width) and answers (2.3%).
-- **Bulbs:** the sign has a 2% ring with bulbs on a 2.5% pitch, chasing once every 3.2 s over a 35% "unlit" layer. Answer rails use a 1.5% pitch and are steady during the question. The phone scales the same bulbs up (5.4% of phone width on the sign).
+- **Bulbs:** the sign has a 2% ring with bulbs spaced evenly along it at 1.25× the ring width (`Bulbs.tsx`, an SVG stroke, so the spacing holds round the corners). They run as a three-circuit chaser, like a real marquee: every third bulb lit, hopping one bulb every 180 ms, each snapping on and cooling over a beat like a filament. Unlit bulbs show as amber glass in a dark socket. The mockup still shows the older conic sweep. Answer rails use a 1.5% pitch and are steady during the question. The phone scales the same bulbs up (5.4% of phone width on the sign).
 - **Selection, scrollbars, caret:** gold `#ffe39a` on `#3a0a10`, gold thumb.
 
 ### Work screens (home and quizmaster)

@@ -1,9 +1,10 @@
-import { Button, Link } from "../../ui.tsx";
+import { Bulbs, Button, Link } from "../../ui.tsx";
 import type { Links } from "./Quizzes.tsx";
 
 // The running room is the one sign that's always lit: its bulbs chase.
 export const LiveSection = ({ live, onEnd }: { live: Links; onEnd: () => void }) => (
   <section className="mq-frame wk-live" aria-label="Running room">
+    <Bulbs />
     <div className="in">
       <p>
         Running room <b>{live.code}</b>

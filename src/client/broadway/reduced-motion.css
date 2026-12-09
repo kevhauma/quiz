@@ -1,7 +1,6 @@
 /* ---------- Reduced motion: no chase, no flashing, bulbs steady; the reveal jumps to its end state ---------- */
 @media (prefers-reduced-motion: reduce) {
   .bw *, .bw *::before, .bw *::after { animation: none !important; transition-duration: 0s !important; }
-  .mq-frame::after { mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
   .loader { --sweep: 360deg; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
