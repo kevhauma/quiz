@@ -93,8 +93,10 @@
 .mq-cast.crowd { --m: 3.3cqw; gap: 1.2cqw; }
 .mq-cast li { position: relative; display: grid; justify-items: center; gap: .25cqw; font-size: 1.05em; letter-spacing: .08em; text-transform: uppercase; color: var(--color-ink-dim); }
 .mq-cast .nm { max-width: calc(var(--m) + 2cqw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mirror { position: relative; display: block; width: var(--m); height: var(--m); flex: none; border-radius: 50%; padding: calc(var(--m) * .107); border: calc(var(--m) * .1) dotted rgba(255,214,120,.22); }
+.mirror { position: relative; display: block; width: var(--m); height: var(--m); flex: none; border-radius: 50%; padding: calc(var(--m) * .107); border: calc(var(--m) * .1) solid rgba(255,214,120,.22); }
 .lit > .mirror, .mirror.lit { border-color: var(--color-bulb); filter: drop-shadow(0 0 .5cqw rgba(255,211,107,.85)); }
+/* the avatar PNG's circle is 76% of the image wide and centred 58% down (scripts/generate_avatars.py cutout_png): scale it to fill the ring's inside */
+.mirror > .av { position: absolute; left: 50%; top: 50%; width: calc(100% / .76); height: calc(100% / .76); max-width: none; transform: translate(-50%, -58%); }
 .mq-cast .lit { color: var(--color-ink); }
 .mq-cast li:not(.lit) { opacity: .5; }
 .away > .mirror { opacity: .45; }

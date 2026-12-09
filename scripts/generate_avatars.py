@@ -86,7 +86,7 @@ AVATARS = [
 
 def cutout_png(size):
     """RGB PNG: red is the circle cutout, green where the subject may break out of it (above its centre)."""
-    cx, cy, r = size / 2, size * 0.58, size * 0.38  # circle sits low, leaving room above it for hats
+    cx, cy, r = size / 2, size * 0.58, size * 0.38  # circle sits low, leaving room above it for hats; .mirror > .av in tv.css relies on these
     rows = bytearray()
     for y in range(size):
         rows.append(0)  # PNG filter byte: none
