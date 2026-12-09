@@ -1,6 +1,6 @@
 // A player's phone: join (nickname + avatar) → waiting → answer → reveal + scoreboard → podium.
 import { storage, useRoom } from "../../lib.ts";
-import { Centered, GoneScreen, PhonePage, ReactionBar, ReactionFloats, useReactionFloats, useReveal } from "../../ui.tsx";
+import { Centered, GoneScreen, PhonePage, ReactionBar, ReactionFloats, useCurtain, useReactionFloats, useReveal } from "../../ui.tsx";
 import { AlreadyStarted } from "./AlreadyStarted.tsx";
 import { AnswerChoices } from "./AnswerChoices.tsx";
 import { JoinForm } from "./JoinForm.tsx";
@@ -10,16 +10,22 @@ import { PlayerHeader } from "./PlayerHeader.tsx";
 import { PodiumResult } from "./PodiumResult.tsx";
 import { RevealResult } from "./RevealResult.tsx";
 import { StandingsResult } from "./StandingsResult.tsx";
+import type { View } from "../../../shared/protocol.ts";
+
+// The curtain shuts whenever the quizmaster opens or closes a question.
+const curtainKey = (view: View | null) => (view?.phase === "question" || view?.phase === "reveal" ? `${view.phase}:${view.index}` : null);
 
 export default function Player({ code }: { code: string }) {
   const key = `quiz:device:${code}`;
   const [floats, pushFloat] = useReactionFloats();
-  const { view, error, gone, send } = useRoom(
+  const { view: live, error, gone, send } = useRoom(
     () => ({ type: "hello", role: "player", code, deviceToken: storage.get(key) }),
     (deviceToken) => storage.set(key, deviceToken),
     pushFloat,
+    (next) => curtainKey(next) !== null,
   );
-  const reveal = useReveal(view?.phase === "reveal" || view?.phase === "standings" ? `${view.phase}:${view.index}` : null);
+  const [view, shut] = useCurtain(live, curtainKey(live));
+  const reveal = useReveal(!shut && (view?.phase === "reveal" || view?.phase === "standings") ? `${view.phase}:${view.index}` : null);
 
   if (gone) return <GoneScreen gone={gone} />;
   if (!view) return <Centered>{error ?? "Connecting…"}</Centered>;
@@ -35,7 +41,7 @@ export default function Player({ code }: { code: string }) {
   const pick = view.you?.pick ?? null;
   const standing = view.you?.standing;
   return (
-    <PhonePage className={view.phase === "podium" ? "is-settled" : reveal}>
+    <PhonePage className={view.phase === "podium" ? "is-settled" : reveal} shut={shut}>
       <ReactionFloats floats={floats} />
       <PlayerHeader me={me} score={view.you?.score ?? 0} />
 

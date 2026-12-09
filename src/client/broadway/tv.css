@@ -154,10 +154,11 @@
 .mq-board { --ring: 1.5cqw; position: absolute; inset: 0; border-radius: 1.2cqw; }
 .mq-board > .in { display: flex; flex-direction: column; padding: 1.2cqw 1.5cqw; }
 .mq-board h3 { flex: none; margin: 0 0 .7cqw; font-family: var(--font-slab); font-size: 1.7cqw; color: var(--color-gold-lt); }
-.mq-curtain { position: absolute; top: -.6cqw; bottom: -.6cqw; width: 51%; z-index: 2; transition: transform 1s cubic-bezier(.65,0,.25,1); background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 30% 70%, rgba(0,0,0,.35)), repeating-linear-gradient(90deg, #4a0812 0, #8a1726 1.4cqw, #a01d2e 1.7cqw, #5a0b16 2.8cqw); box-shadow: 0 0 2cqw rgba(0,0,0,.7); }
+/* --u scales the pleats and hem: 1cqw on the TV, larger on the phone */
+.mq-curtain { --u: 1cqw; position: absolute; top: calc(-.6 * var(--u)); bottom: calc(-.6 * var(--u)); width: 51%; z-index: 2; transition: transform 1s cubic-bezier(.65,0,.25,1); background: linear-gradient(90deg, rgba(0,0,0,.35), transparent 30% 70%, rgba(0,0,0,.35)), repeating-linear-gradient(90deg, #4a0812 0, #8a1726 calc(1.4 * var(--u)), #a01d2e calc(1.7 * var(--u)), #5a0b16 calc(2.8 * var(--u))); box-shadow: 0 0 calc(2 * var(--u)) rgba(0,0,0,.7); }
 .mq-curtain.l { left: 0; transform-origin: 0 50%; }
 .mq-curtain.r { right: 0; transform-origin: 100% 50%; }
-.mq-curtain::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.6cqw; background: linear-gradient(var(--color-gold), var(--color-gold-dk)); mask: radial-gradient(circle at 50% 0, #000 0 .75cqw, transparent .8cqw) 0 0 / 1.6cqw 1.6cqw repeat-x, linear-gradient(#000 0 0) 0 0 / 100% .5cqw no-repeat; }
+.mq-curtain::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(1.6 * var(--u)); background: linear-gradient(var(--color-gold), var(--color-gold-dk)); mask: radial-gradient(circle at 50% 0, #000 0 calc(.75 * var(--u)), transparent calc(.8 * var(--u))) 0 0 / calc(1.6 * var(--u)) calc(1.6 * var(--u)) repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(.5 * var(--u)) no-repeat; }
 .is-board .mq-curtain { transform: scaleX(.1); }
 
 /* Scoreboard rows: absolutely placed, so the re-sort is one class change (is-settled) */

@@ -47,14 +47,21 @@ export const storage = {
 // --- The room socket. Reconnects with backoff and re-sends hello (so a refresh or a dropped Wi-Fi keeps the seat).
 export type Gone = Extract<ServerMessage, { type: "gone" }>;
 
-export const useRoom = (hello: () => ClientMessage, onJoined?: (deviceToken: string) => void, onReaction?: (emoji: string) => void) => {
+// curtained: scenes the screen covers with its own curtain (useCurtain); they swap in without a view transition, whose
+// snapshots would draw above the curtain.
+export const useRoom = (
+  hello: () => ClientMessage,
+  onJoined?: (deviceToken: string) => void,
+  onReaction?: (emoji: string) => void,
+  curtained?: (view: View) => boolean,
+) => {
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [gone, setGone] = useState<Gone | null>(null);
   const [connected, setConnected] = useState(false);
   const socket = useRef<WebSocket | null>(null);
-  const latest = useRef({ hello, onJoined, onReaction });
-  latest.current = { hello, onJoined, onReaction };
+  const latest = useRef({ hello, onJoined, onReaction, curtained });
+  latest.current = { hello, onJoined, onReaction, curtained };
 
   useEffect(() => {
     let stopped = false;
@@ -67,7 +74,7 @@ export const useRoom = (hello: () => ClientMessage, onJoined?: (deviceToken: str
     let pending: View | null = null;
     const show = (next: View) => {
       if (pending) return void (pending = next);
-      if (sceneOf(next) === shown || !document.startViewTransition) {
+      if (sceneOf(next) === shown || latest.current.curtained?.(next) || !document.startViewTransition) {
         shown = sceneOf(next);
         return setView(next);
       }

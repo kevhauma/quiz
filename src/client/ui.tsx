@@ -3,6 +3,7 @@
 export { optStyle, signed, pointsLabel, scoreKind } from "./ui/format.ts";
 export { Icon } from "./ui/icons.tsx";
 export { useReveal } from "./ui/useReveal.ts";
+export { useCurtain } from "./ui/useCurtain.ts";
 export { useReactionFloats } from "./ui/useReactionFloats.ts";
 export { primaryAction, takeAction, endRoom, switchMode, canTogglePicture, togglePicture } from "./ui/actions.ts";
 export { Link } from "./ui/Link.tsx";

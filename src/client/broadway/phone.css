@@ -4,6 +4,9 @@
 .ph { container-type: inline-size; position: relative; max-width: 30rem; min-height: 100dvh; margin: 0 auto; }
 .ph-val { position: absolute; inset: 0 0 auto; height: 6cqw; background: linear-gradient(#2a0509, #4a0a12); border-bottom: .8cqw solid var(--color-gold); }
 .ph-val::after { height: 2.6cqw; background: radial-gradient(circle at 50% 0, var(--color-gold) 0 2cqw, var(--color-gold-dk) 2.1cqw 2.4cqw, transparent 2.5cqw) 0 0 / 5cqw 2.6cqw repeat-x; }
+/* The house curtain, gathered to the sides; it shuts over the phone between scenes (useCurtain) */
+.ph > .mq-curtain { --u: 3cqw; top: 6cqw; bottom: 0; z-index: 7; transform: scaleX(0); pointer-events: none; }
+.ph.is-shut > .mq-curtain { transform: none; pointer-events: auto; }
 .mq-p { position: relative; display: flex; flex-direction: column; gap: 4.4cqw; padding: 11cqw 5cqw 6cqw; font-size: clamp(15px, 4cqw, 19px); }
 .mq-p .me { position: relative; display: flex; align-items: center; gap: 3cqw; padding: 1.8cqw 4cqw 1.4cqw 1.8cqw; border-radius: 99px; background: linear-gradient(var(--color-gold-lt), var(--color-gold)); color: var(--color-tink); box-shadow: 0 1.5cqw 3cqw rgba(0,0,0,.4); }
 .mq-p .me .pa { width: 11cqw; height: 11cqw; flex: none; }
