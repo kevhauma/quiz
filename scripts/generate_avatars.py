@@ -56,13 +56,14 @@ GRADIENTS = [
 ]
 
 # (slug, subject) — slug matches public/avatars filenames. Hats are optional; ears and horns count as headroom too.
+# List order sets each avatar's seed and backdrop, so it stays put; the slug's number sets the order in the app.
 AVATARS = [
     ("01-woman", "an elegant woman with dark hair in a neat bun, in an emerald evening gown and pearls, wearing a small feathered pillbox hat"),
     ("02-bearded", "a bearded man in a burgundy velvet suit and red tie, wearing a wide-brimmed burgundy top hat with a gold band"),
     ("03-afro", "a smiling person with a short, neat afro, in a mustard tuxedo with a black bow tie"),
     ("04-glasses", "a person with large round glasses, in a tweed jacket and a polka-dot cravat, wearing a navy beret"),
-    ("05-robot", "a boxy retro tin robot with glowing blue eyes, in a black tuxedo and bow tie"),
-    ("06-bot-round", "a round-headed little robot in a red bellhop jacket with gold buttons, wearing a bellhop cap"),
+    ("22-robot", "a boxy retro tin robot with glowing blue eyes, in a black tuxedo and bow tie"),
+    ("05-bald", "a cheerful bald man with a shiny smooth head and a neat moustache, in a red bellhop jacket with gold buttons, no hat"),
     ("07-cat", "a ginger tabby cat with tall pointed ears, in a navy suit and red cravat, wearing a small black top hat between its ears"),
     ("08-dog", "a happy beagle with floppy ears, in a tweed suit and bow tie, wearing a bowler hat"),
     ("09-fox", "a sly orange fox with tall pointed ears, in a green velvet smoking jacket and silk ascot"),
@@ -73,14 +74,14 @@ AVATARS = [
     ("14-rabbit", "a white rabbit with tall upright ears, in a sequined magician's tailcoat and red bow tie"),
     ("15-penguin", "a penguin in a navy tailcoat and cream bow tie, wearing a burgundy top hat"),
     ("16-lion", "a lion with a short, compact golden mane, in a ringmaster's red coat with gold braid"),
-    ("17-sunflower", "a single real sunflower bloom on its green stem with two leaves, a plant with no face and no clothes"),
-    ("18-tulip", "a single real red tulip bloom on its green stem with two leaves, a plant with no face and no clothes"),
-    ("19-daisy", "a single real white daisy with a yellow centre on its green stem, a plant with no face and no clothes"),
-    ("20-cactus", "a single round cactus in a terracotta pot, with a black bow tie, wearing a tiny bowler hat"),
-    ("21-alien", "a friendly green alien with big dark almond eyes and bare green shoulders, no clothes, no hat"),
-    ("22-ghost", "a cute white ghost, a plain floating sheet with two dark eyes, no clothes, no hat"),
-    ("23-astronaut", "an astronaut in a plain white spacesuit with the mirrored gold visor closed, nothing on the helmet"),
-    ("24-unicorn", "a unicorn with a short pastel mane and a spiralled golden horn, in a lilac evening jacket with a jewelled collar"),
+    ("18-sunflower", "a single real sunflower bloom on its green stem with two leaves, a plant with no face and no clothes"),
+    ("19-tulip", "a single real red tulip bloom on its green stem with two leaves, a plant with no face and no clothes"),
+    ("20-daisy", "a single real white daisy with a yellow centre on its green stem, a plant with no face and no clothes"),
+    ("21-cactus", "a single round cactus in a terracotta pot, with a black bow tie, wearing a tiny bowler hat"),
+    ("23-alien", "a friendly green alien with big dark almond eyes and bare green shoulders, no clothes, no hat"),
+    ("24-ghost", "a cute white ghost, a plain floating sheet with two dark eyes, no clothes, no hat"),
+    ("06-anime", "an anime girl with long bright pink hair and big expressive eyes, drawn in anime style, in a sparkling silver stage dress, no hat"),
+    ("17-unicorn", "a unicorn with a short pastel mane and a spiralled golden horn, in a lilac evening jacket with a jewelled collar"),
 ]
 
 
