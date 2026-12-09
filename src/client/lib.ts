@@ -67,9 +67,9 @@ export const useRoom = (
     let stopped = false;
     let retry = 0;
     let timer: number | undefined;
-    // A new scene (phase, question or picture size) swaps in through a view transition (broadway/transitions.css).
-    // Views that arrive before the swap runs replace the pending one, so the newest always lands.
-    const sceneOf = (v: View) => `${v.phase}:${v.index}:${v.fullPicture}`;
+    // A new scene (phase, question, picture size, or a player joining) swaps in through a view transition
+    // (broadway/transitions.css). Views that arrive before the swap runs replace the pending one, so the newest always lands.
+    const sceneOf = (v: View) => `${v.phase}:${v.index}:${v.fullPicture}:${v.you?.id ?? ""}`;
     let shown = "";
     let pending: View | null = null;
     const show = (next: View) => {

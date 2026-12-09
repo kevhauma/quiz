@@ -8,6 +8,8 @@
 .mq-p > .me { view-transition-name: vt-me; }
 .react-bar { view-transition-name: vt-react; }
 .mq-sticky { view-transition-name: vt-sticky; }
+/* Joining: the picked avatar glides from the grid to the big mirror on "You're in". */
+.mq-avatars [aria-pressed=true] .mirror, .mirror.you-in { view-transition-name: vt-avatar; }
 /* The view transition moves and resizes the picture; a CSS transition on top would fight it. */
 @supports (view-transition-name: none) { .mq-pic { transition: none; } }
 
