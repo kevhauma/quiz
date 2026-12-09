@@ -126,7 +126,7 @@
 .mq-split.many .chip { width: 2.4cqw; height: 2.4cqw; font-size: 1.1cqw; box-shadow: 0 0 0 .2cqw var(--color-gold-dk); }
 
 .tix .picks { flex: none; display: flex; align-items: center; gap: .4cqw; margin-right: 6.8cqw; font-family: var(--font-sans); font-weight: 700; font-size: .6em; letter-spacing: .04em; opacity: 0; transition: opacity .4s; }
-.tix .picks .av { width: 2.1cqw; height: 2.1cqw; margin-right: -.8cqw; border: .15cqw solid #fff6df; }
+.tix .picks .av { width: 2.1cqw; height: 2.1cqw; margin-right: -.8cqw; }
 .tix .picks b { margin-left: 1.1cqw; }
 .mq-split.many .picks { margin-right: 4.2cqw; font-size: .8em; }
 .mq-split.many .picks .av { display: none; }
