@@ -93,7 +93,7 @@ Everything here is drawn in `design/broadway.html`; its `<style>` block is the r
 
 ### The set
 
-- **Proscenium** on every game screen: a dark valance with a row of gold scallops, fluted gold pilasters down both sides (each carrying a column of bulbs in a dark slot, lit like an LED strip running the Fire 2012 effect: heat sparks at the bottom, rises and cools, so the flame swells and shrinks and hot pockets fly up as cinders; `FireStrip.tsx`, one canvas per pilaster), tied-back velvet drapes, and a plank stage floor with footlights.
+- **Proscenium** on every game screen: a dark valance with a row of gold scallops, fluted gold pilasters down both sides (each carrying a column of bulbs in a dark slot; `SideLights.tsx`, one canvas per pilaster. During a question the columns are an answer meter: they fill from the floor with the share of players who have answered, the top bulb shimmering, and flash 4 times when the question closes. The rest of the time, and on the work screens, a soft band of light swells up them every 3 s), tied-back velvet drapes, and a plank stage floor with footlights.
 - **Ground:** pleated velvet (`#3e0610 → #741020 → #8a1726 → #4a0812`, a 5% width repeat), darkened at the sides, with a warm wash behind the sign.
 - **The sign** hangs on two gold chains: a gold frame ringed with bulbs that chase, a deep red face, and the question in Alfa Slab One. A gold plaque under it reads "Question 4 of 10".
 
@@ -140,7 +140,7 @@ The layout shifts: the sign shrinks, the answers stack in one column on the left
 
 ### Work screens (home and quizmaster)
 
-Home, My quizzes, Editor, Account and Privacy stand on the full stage at page scale (`.wk` in `broadway.css`, sized in rem rather than cqw so the page can scroll and reflow): pleated velvet, a valance with gold scallops that holds the nav, and a plank floor with footlights as the footer. At 72rem and wider, gold pilasters with their fire bulbs and tied-back drapes are fixed to the viewport, so the page scrolls between them. Each page title hangs in a sign on two chains with chasing bulbs.
+Home, My quizzes, Editor, Account and Privacy stand on the full stage at page scale (`.wk` in `broadway.css`, sized in rem rather than cqw so the page can scroll and reflow): pleated velvet, a valance with gold scallops that holds the nav, and a plank floor with footlights as the footer. At 72rem and wider, gold pilasters with their swelling bulbs and tied-back drapes are fixed to the viewport, so the page scrolls between them. Each page title hangs in a sign on two chains with chasing bulbs.
 
 - **Home:** a marquee sign reading "Quiz", then the box office: a notched cream admit-one ticket where you type the room code on a dark sign face and press a dark Join button. Below it, the host's way in.
 - **My quizzes:** the running room is a sign whose bulbs always chase. Each quiz is its own sign. Its bulbs sit unlit and light up when you hover it or focus inside it.
@@ -150,13 +150,13 @@ Home, My quizzes, Editor, Account and Privacy stand on the full stage at page sc
 
 ### Motion and reduced motion
 
-- Always running: the sign's chase and the pilaster fire. With `prefers-reduced-motion` the pilaster bulbs hold a steady glow, hottest at the bottom. Everything else moves only at Close.
+- Always running: the sign's chase and the pilaster swell (the answer meter during a question). With `prefers-reduced-motion` the pilaster bulbs hold a steady glow, and the meter fills without shimmer or flash. Everything else moves only at Close.
 - With `prefers-reduced-motion`: no chase and no flashing, all bulbs steady, and the reveal jumps to its end state.
 
 ### Open questions and risks
 
 - **13–16 options** aren't drawn yet. The plan: two columns of compact signs (row height down to the 3.4% floor), a 0.6% frame, and a bulb rail on the top edge only. At the reveal the answers can't fit in one column, so they stay in two compact columns and the standings move beneath them. This needs a mockup.
-- **Busy over a long quiz.** Six coloured signs plus chasing bulbs is a lot. If it tires people over 10+ questions, the first thing to cut is the pilaster fire (lower `SPARKING`, or a steady glow), then the answer rails during the question.
+- **Busy over a long quiz.** Six coloured signs plus chasing bulbs is a lot. If it tires people over 10+ questions, the first thing to cut is the pilaster swell (a steady glow; keep the meter), then the answer rails during the question.
 - **TV browser performance.** Bulb glow uses `drop-shadow` filters and masks. Test it on a cheap smart TV or stick browser. The fallback is bulbs without the glow filter.
 - **Long text.** A 100-character answer in Alfa Slab caps needs two lines and a smaller step. Check it at 16 options.
 

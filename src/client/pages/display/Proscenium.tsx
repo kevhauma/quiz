@@ -1,6 +1,7 @@
-import { FireStrip } from "../../ui.tsx";
+import { SideLights } from "../../ui.tsx";
 
-export const Proscenium = () => (
+// meter: the share of players who have answered, during a question; it fills the pilaster bulbs.
+export const Proscenium = ({ meter }: { meter?: number }) => (
   <>
     <div className="mq-set" aria-hidden="true">
       <i className="mq-floor" />
@@ -10,8 +11,8 @@ export const Proscenium = () => (
       <i className="drape dr" />
       <i className="tie tl" />
       <i className="tie tr" />
-      <i className="pil pl"><FireStrip /></i>
-      <i className="pil pr"><FireStrip /></i>
+      <i className="pil pl"><SideLights meter={meter} /></i>
+      <i className="pil pr"><SideLights meter={meter} /></i>
       <i className="val" />
     </div>
   </>

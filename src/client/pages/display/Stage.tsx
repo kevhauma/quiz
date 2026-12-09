@@ -71,7 +71,7 @@ export const Stage = ({ view, send, error, connected, floats }: { view: View; se
     <div className="tv-fit">
       <div className="tv">
         <div className={`scr bw ${view.control ? "has-bar" : ""} ${view.phase === "podium" ? "is-settled" : reveal}`}>
-          <Proscenium />
+          <Proscenium meter={view.phase === "question" && view.players.length ? answered / view.players.length : undefined} />
           <div className={`stage ${view.phase} ${size} ${withPicture ? "with-pic" : ""}`}>
             {view.phase === "lobby" && <Lobby view={view} />}
             {view.phase === "question" && <QuestionStage view={view} />}

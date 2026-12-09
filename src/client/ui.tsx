@@ -19,7 +19,7 @@ export { Standings } from "./ui/Standings.tsx";
 export { PhonePage } from "./ui/PhonePage.tsx";
 export { Sign } from "./ui/Sign.tsx";
 export { Bulbs } from "./ui/Bulbs.tsx";
-export { FireStrip } from "./ui/FireStrip.tsx";
+export { SideLights } from "./ui/SideLights.tsx";
 export { ReactionBar } from "./ui/ReactionBar.tsx";
 export { ReactionFloats } from "./ui/ReactionFloats.tsx";
 export { GoneScreen } from "./ui/GoneScreen.tsx";
