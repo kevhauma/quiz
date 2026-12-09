@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { usePath } from "../lib.ts";
 import { Link } from "./Link.tsx";
+import { FireStrip } from "./FireStrip.tsx";
 
 // Home and the quizmaster screens on the full stage: velvet, a valance with the nav, gold pilasters and tied-back
 // drapes on wide screens, and a plank floor with footlights.
@@ -14,7 +15,7 @@ export const Stage = ({ nav = true, className = "", children }: { nav?: boolean;
   return (
     <div className={`bw wk ${className}`}>
       <div className="wk-set" aria-hidden="true">
-        <i className="pil pl" /> <i className="pil pr" /> <i className="drape dl" /> <i className="drape dr" /> <i className="tie tl" /> <i className="tie tr" />
+        <i className="pil pl"><FireStrip /></i> <i className="pil pr"><FireStrip /></i> <i className="drape dl" /> <i className="drape dr" /> <i className="tie tl" /> <i className="tie tr" />
       </div>
       <header className="wk-val">
         {nav && (

@@ -1,3 +1,5 @@
+import { FireStrip } from "../../ui.tsx";
+
 export const Proscenium = () => (
   <>
     <div className="mq-set" aria-hidden="true">
@@ -8,8 +10,8 @@ export const Proscenium = () => (
       <i className="drape dr" />
       <i className="tie tl" />
       <i className="tie tr" />
-      <i className="pil pl" />
-      <i className="pil pr" />
+      <i className="pil pl"><FireStrip /></i>
+      <i className="pil pr"><FireStrip /></i>
       <i className="val" />
     </div>
   </>
