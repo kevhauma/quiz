@@ -1,0 +1,20 @@
+-- The anime girl moved from the people to the others, after the robot; past standings follow their files.
+update results set standings =
+  replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(replace(standings,
+    '"06-anime.', '"22-anime.'),
+    '"07-cat.', '"06-cat.'),
+    '"08-dog.', '"07-dog.'),
+    '"09-fox.', '"08-fox.'),
+    '"10-panda.', '"09-panda.'),
+    '"11-frog.', '"10-frog.'),
+    '"12-owl.', '"11-owl.'),
+    '"13-bear.', '"12-bear.'),
+    '"14-rabbit.', '"13-rabbit.'),
+    '"15-penguin.', '"14-penguin.'),
+    '"16-lion.', '"15-lion.'),
+    '"17-unicorn.', '"16-unicorn.'),
+    '"18-sunflower.', '"17-sunflower.'),
+    '"19-tulip.', '"18-tulip.'),
+    '"20-daisy.', '"19-daisy.'),
+    '"21-cactus.', '"20-cactus.'),
+    '"22-robot.', '"21-robot.');
