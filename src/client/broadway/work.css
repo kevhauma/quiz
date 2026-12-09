@@ -105,6 +105,17 @@
 .wk-show .in { display: grid; gap: 1rem; padding: 1.15rem 1.3rem 1.25rem; }
 .wk-show h2 { margin: 0; font-family: var(--font-slab); font-size: clamp(1.35rem, 3.6vw, 1.75rem); line-height: 1.15; overflow-wrap: anywhere; }
 .wk-meta { margin: .35rem 0 0; color: var(--color-ink-dim); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+/* Start picker: phone or PC control */
+.wk-pick { width: min(28rem, 100% - 2rem); margin: auto; padding: 1.1rem 1.2rem 1.3rem; color: var(--color-ink); }
+.wk-pick[open] { display: grid; gap: .8rem; }
+.wk-pick::backdrop { background: rgba(10,1,3,.7); }
+.wk-pick-hd { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.wk-pick h2 { margin: 0; font-family: var(--font-slab); font-weight: 400; font-size: 1.5rem; }
+.wk-pick-opt { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.1rem; border: 2px solid rgba(234,181,78,.6); border-radius: .6rem; background: rgba(26,3,6,.6); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.wk-pick-opt:hover { border-color: var(--color-gold-lt); background-color: rgba(26,3,6,.85); }
+.wk-pick-opt .ic { flex: none; font-size: 2rem; color: var(--color-gold-lt); }
+.wk-pick-opt span { display: grid; gap: .25rem; color: var(--color-ink-dim); font-size: .9rem; line-height: 1.4; }
+.wk-pick-opt b { color: var(--color-ink); font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; }
 .wk-none .in { justify-items: center; padding: 2rem 1.3rem; text-align: center; }
 .wk-none p { margin: 0; font-family: var(--font-slab); font-size: 1.3rem; }
 
