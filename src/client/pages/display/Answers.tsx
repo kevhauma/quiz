@@ -5,11 +5,12 @@ import { Graph } from "./Graph.tsx";
 
 export const Answers = ({ view }: { view: View }) => {
   const options = view.question?.options ?? [];
-  const oneColumn = view.reveal && view.standings && options.length <= 6;
+  // Beside the standings or the picture, up to six answers stack in one column.
+  const oneColumn = options.length <= 6 && (!!view.question?.image || (!!view.reveal && !!view.standings));
   // A bars reveal is anonymous (no pickers for any option): the signs stay plain and one bar below shows the split.
   const bars = view.reveal?.options[0]?.pickers === null;
   const list = (
-    <ol className="mq-tix" style={{ "--rows": oneColumn ? options.length : Math.ceil(options.length / 2) } as CSSProperties}>
+    <ol className={`mq-tix ${oneColumn ? "one" : ""}`} style={{ "--rows": oneColumn ? options.length : Math.ceil(options.length / 2) } as CSSProperties}>
       {options.map((text, i) => {
         const result = bars ? undefined : view.reveal?.options[i];
         return (
