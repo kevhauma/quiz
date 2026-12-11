@@ -77,6 +77,10 @@ export const QuestionCard = ({ question, index, total, defaultTimer, onChange, o
             <option value="bars">Bars (anonymous)</option>
           </select>
         </label>
+        <label className="wk-check">
+          <input type="checkbox" checked={!!question.shuffle} onChange={(e) => onChange({ ...question, shuffle: e.target.checked || undefined })} />
+          Shuffle options
+        </label>
       </div>
     </li>
   );

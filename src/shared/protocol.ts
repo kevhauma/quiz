@@ -21,9 +21,10 @@ export type Option = { text: string; points: number };
 // timer: undefined follows the quiz setting, null is "no timer", a number overrides the length in seconds.
 // standingsAfter: a checkpoint, full-screen standings between this question's reveal and the next question.
 // reveal: "bars" shows only counts per option at the reveal, never who picked what.
+// shuffle: the options are shown in a new random order each game.
 // image: an uploaded picture (src, plus a copy of at most 1920px as small) or an http(s) link (src only).
 export type Image = { src: string; small?: string };
-export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean; reveal?: "avatars" | "bars"; image?: Image };
+export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean; reveal?: "avatars" | "bars"; shuffle?: boolean; image?: Image };
 export type Settings = { timer: number | null; closeOnTimeout: boolean; closeOnAllAnswered: boolean; hideStandings: boolean; reactions: Reaction[] };
 export type Quiz = { title: string; settings: Settings; questions: Question[] };
 

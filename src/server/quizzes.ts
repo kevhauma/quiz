@@ -57,6 +57,7 @@ export const QuizInput = z.object({
         timer: seconds.nullable().optional(),
         standingsAfter: z.boolean().optional(),
         reveal: z.enum(["avatars", "bars"]).optional(),
+        shuffle: z.boolean().optional(),
         image: z.object({ src: imageUrl, small: imageUrl.optional() }).optional(),
       }),
     )

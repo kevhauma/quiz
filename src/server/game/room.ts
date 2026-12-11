@@ -25,7 +25,21 @@ const ok = (room: Room): Result => ({ ok: true, room });
 const fail = (error: string): Result => ({ ok: false, error });
 const sameName = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "base" }) === 0;
 
-export const createRoom = (quiz: Quiz): Room => ({ quiz, phase: "lobby", index: 0, players: [], deadline: null, closingAt: null });
+// Fisher–Yates.
+const shuffled = <T,>(list: T[]): T[] => {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j]!, copy[i]!];
+  }
+  return copy;
+};
+
+// Questions marked shuffle get their option order fixed here, once per game.
+export const createRoom = (quiz: Quiz): Room => {
+  const questions = quiz.questions.map((q) => (q.shuffle ? { ...q, options: shuffled(q.options) } : q));
+  return { quiz: { ...quiz, questions }, phase: "lobby", index: 0, players: [], deadline: null, closingAt: null };
+};
 
 export const timerSeconds = (quiz: Quiz, index: number): number | null => {
   const timer = quiz.questions[index]?.timer;

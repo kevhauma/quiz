@@ -204,3 +204,20 @@ describe("pictures", () => {
     expect([room.phase, room.index, room.deadline]).toEqual(["question", 1, 25000]);
   });
 });
+
+describe("shuffle", () => {
+  const options = ["A", "B", "C", "D"].map((text, i) => ({ text, points: i }));
+  const order = (room: Room) => room.quiz.questions[0]!.options.map((o) => o.text).join("");
+
+  it("keeps the order unless the question shuffles", () => {
+    expect(order(createRoom({ ...quiz, questions: [{ text: "Q", options }] }))).toBe("ABCD");
+  });
+
+  it("reorders the options, keeping each option's points", () => {
+    const shuffling: Quiz = { ...quiz, questions: [{ text: "Q", options, shuffle: true }] };
+    const rooms = Array.from({ length: 50 }, () => createRoom(shuffling));
+    expect(rooms.some((room) => order(room) !== "ABCD")).toBe(true);
+    for (const room of rooms) expect(room.quiz.questions[0]!.options.toSorted((a, b) => a.points - b.points)).toEqual(options);
+    expect(shuffling.questions[0]!.options).toBe(options);
+  });
+});
