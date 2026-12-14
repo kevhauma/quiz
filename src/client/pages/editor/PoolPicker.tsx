@@ -50,7 +50,7 @@ export const PoolPicker = ({ full, onAdd }: { full: boolean; onAdd: (question: Q
           <PoolBrowser
             action={(entry) =>
               added.includes(entry.id) ? (
-                <p className="wk-meta">Added to the quiz.</p>
+                <p className="wk-pool-status" data-status="added">{Icon.check} Added to the quiz</p>
               ) : (
                 <Button disabled={full} onClick={() => add(entry.id)}>
                   {Icon.plus} Add

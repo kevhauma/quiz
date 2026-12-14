@@ -77,12 +77,12 @@ export default function Pool() {
           <ul className="wk-pool">
             {mine.map((entry) => (
               <PoolItem key={entry.id} entry={entry}>
-                <p className="wk-meta">{STATUS[entry.status]}</p>
+                <p className="wk-pool-status" data-status={entry.status}>{STATUS[entry.status]}</p>
                 {entry.status === "rejected" && (
-                  <div className="wk-actions">
-                    <span>{entry.reason}</span>
+                  <>
+                    <p className="wk-pool-reason">{entry.reason}</p>
                     <Button onClick={() => dismiss(entry)}>Dismiss</Button>
-                  </div>
+                  </>
                 )}
               </PoolItem>
             ))}

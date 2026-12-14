@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { api, type ApiError } from "../../lib.ts";
 import type { PoolQuestion } from "../../../shared/protocol.ts";
+import { Icon } from "../../ui.tsx";
 import { answerLabel } from "./AnswerSeal.tsx";
 
 export type PoolEntry = {
@@ -16,22 +17,30 @@ export type PoolEntry = {
 
 export const credit = (entry: PoolEntry) => `by ${entry.submitter ?? "deleted user"}`;
 
-// One pool question, read-only: its text, picture, options with points, tags, and whatever `children` adds.
+// One pool question, read-only: its picture, text, options marked right / partly right / wrong, credit and tags, and
+// `children` (a status or an action) on the side.
 export const PoolItem = ({ entry, children }: { entry: PoolEntry; children?: ReactNode }) => (
   <li className="wk-pool-item">
-    <p>{entry.question.text}</p>
-    {entry.question.image && <img className="my-2 max-h-32" src={entry.question.image.small ?? entry.question.image.src} alt="" />}
-    <ul className="wk-meta">
-      {entry.question.options.map((option, i) => (
-        <li key={i}>
-          {option.text} ({answerLabel(option)})
-        </li>
-      ))}
-    </ul>
-    <p className="wk-meta">
-      {[credit(entry), ...entry.tags].join(" · ")}
-    </p>
-    {children}
+    {entry.question.image && <img className="wk-pool-pic" src={entry.question.image.small ?? entry.question.image.src} alt="" />}
+    <div className="wk-pool-body">
+      <p className="wk-pool-q">{entry.question.text}</p>
+      <ul className="wk-pool-opts">
+        {entry.question.options.map((option, i) => (
+          <li key={i} data-answer={option.answer ?? "wrong"} title={answerLabel(option)}>
+            <span className="mark">{option.answer === "right" ? Icon.check : option.answer === "partial" ? "½" : null}</span>
+            {option.text}
+            <span className="sr-only"> ({answerLabel(option)})</span>
+          </li>
+        ))}
+      </ul>
+      <p className="wk-pool-by">
+        {credit(entry)}
+        {entry.tags.map((tag) => (
+          <span key={tag} className="wk-pool-tag">{tag}</span>
+        ))}
+      </p>
+    </div>
+    {children && <div className="wk-pool-side">{children}</div>}
   </li>
 );
 

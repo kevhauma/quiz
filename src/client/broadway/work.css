@@ -106,7 +106,7 @@
 .wk-show h2 { margin: 0; font-family: var(--font-slab); font-size: clamp(1.35rem, 3.6vw, 1.75rem); line-height: 1.15; overflow-wrap: anywhere; }
 .wk-meta { margin: .35rem 0 0; color: var(--color-ink-dim); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
 /* Start picker: phone or PC control */
-.wk-pick { width: min(28rem, 100% - 2rem); margin: auto; padding: 1.1rem 1.2rem 1.3rem; color: var(--color-ink); }
+.wk-pick { width: min(28rem, 100% - 2rem); margin: auto; padding: 1.1rem 1.2rem 1.3rem; background: rgb(30,3,8); color: var(--color-ink); }
 .wk-pick[open] { display: grid; gap: .8rem; }
 .wk-pick::backdrop { background: rgba(10,1,3,.7); }
 .wk-pick-hd { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -220,8 +220,36 @@
 .wk-tags .wk-in { width: 10rem; }
 .wk-tag { display: inline-flex; align-items: center; gap: .3rem; padding-left: .8rem; border: 1px solid rgba(234,181,78,.6); border-radius: 999px; }
 .wk-tag .wk-btn.icon { width: 2rem; min-height: 2rem; font-size: .8rem; }
-.wk-pool { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
-.wk-pool-item { display: grid; gap: .4rem; justify-items: start; padding-top: 1rem; border-top: 1px solid rgba(234,181,78,.35); }
+/* Sized by its panel, never by its content, so the cards wrap to fit the page and the picker alike */
+.wk-pool { container-type: inline-size; list-style: none; margin: 0; padding: 0; display: grid; }
+.wk-pool-item { display: flex; align-items: flex-start; gap: 1.1rem; padding: 1.15rem 0; border-top: 1px solid rgba(234,181,78,.3); }
 .wk-pool-item p { margin: 0; }
+.wk-pool-pic { flex: none; width: 6.5rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .45rem; box-shadow: 0 0 0 2px var(--color-gold-dk), 0 .3rem .6rem rgba(0,0,0,.45); }
+.wk-pool-body { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+.wk-pool-q { color: var(--color-ink); font-family: var(--font-slab); font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
+/* Each option carries the seal it gets in a quiz: gold for right, silver for partly right, an empty ring for wrong */
+.wk-pool-opts { list-style: none; max-width: 36rem; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .4rem 1.1rem; font-size: .95rem; line-height: 1.3; }
+.wk-pool-opts li { display: flex; align-items: flex-start; gap: .5rem; min-width: 0; overflow-wrap: anywhere; }
+.wk-pool-opts .mark { flex: none; display: grid; place-items: center; width: 1.2rem; height: 1.2rem; margin-top: -.05rem; border-radius: 50%; color: var(--color-tink); font-family: var(--font-slab); font-size: .7rem; }
+.wk-pool-opts .mark .ic { width: .8rem; height: .8rem; }
+.wk-pool-opts [data-answer=right] .mark { background: radial-gradient(circle at 38% 30%, #fff1b8, var(--color-gold) 55%, var(--color-gold-dk)); }
+.wk-pool-opts [data-answer=partial] .mark { padding-top: .1rem; background: radial-gradient(circle at 38% 30%, #fff, #c9ccd2 55%, #7d828c); }
+.wk-pool-opts [data-answer=wrong] { color: var(--color-ink-dim); }
+.wk-pool-opts [data-answer=wrong] .mark { box-shadow: inset 0 0 0 1.5px rgba(227,185,160,.45); }
+.wk-pool-by { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; color: var(--color-ink-dim); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; }
+.wk-pool-tag { padding: .2rem .55rem .05rem; border: 1px solid rgba(234,181,78,.45); border-radius: 999px; color: var(--color-gold-lt); letter-spacing: .08em; }
+.wk-pool-side { flex: none; display: grid; justify-items: end; gap: .55rem; max-width: 15rem; text-align: right; }
+.wk-pool-status { display: inline-flex; align-items: center; gap: .35rem; padding: .35rem .75rem .2rem; border: 1px solid rgba(234,181,78,.5); border-radius: 999px; color: var(--color-ink-dim); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.wk-pool-status[data-status=approved] { border-color: transparent; background: linear-gradient(var(--color-gold-lt), var(--color-gold)); color: var(--color-tink); }
+.wk-pool-status[data-status=rejected] { border-color: var(--color-bad); color: var(--color-bad); }
+.wk-pool-status[data-status=added] { border-color: transparent; color: var(--color-good); }
+.wk-pool-status .ic { margin-top: -.15rem; }
+.wk-pool-reason { color: var(--color-ink); font-size: .9rem; line-height: 1.4; }
+@container (max-width: 38rem) {
+  .wk-pool-item { flex-wrap: wrap; gap: .85rem; }
+  .wk-pool-pic { width: 5rem; }
+  .wk-pool-body { flex-basis: 12rem; }
+  .wk-pool-side { flex-basis: 100%; max-width: none; justify-items: start; text-align: left; }
+}
 /* It opens from the editor's dock, whose uppercase lettering it must not inherit. */
 .wk-pool-pick { width: min(44rem, 100% - 2rem); text-transform: none; letter-spacing: normal; }
