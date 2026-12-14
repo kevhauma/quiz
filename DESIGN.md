@@ -120,24 +120,6 @@ The layout shifts: the sign shrinks, the answers stack in one column on the left
 - **Answering:** the gold player pill (avatar, name, score) at the top, the question in a small bulb-ringed sign, then one scrolling column of answer signs. **Only the sign you picked has its bulbs lit.** The others' bulbs sit at 18%. The pick also gets a cream outer ring and a check. A tap moves the light.
 - **Reveal:** your sign with its seal, then Total and Rank with ▲/▼, then the standings in a bulb frame with your row filled in gold.
 
-### Tokens
-
-| Token | Value | Use |
-|---|---|---|
-| `c1–c8` | `#2d6fe0 #f07d14 #2aa84a #f2c40c #e2283c #8a4ce0 #e8509e #12a99c` | Option faces |
-| `i1–i8` | `#fff #2a1000 #03240e #2e2200 #fff #fff #3a0420 #00302b` | Text on each face (white on blue, red, purple; dark tints on the rest) |
-| `ink` / `ink-dim` | `#fff3d9` / `#e3b9a0` | Text on velvet |
-| `gold` / `gold-lt` / `gold-dk` | `#eab54e` / `#ffe39a` / `#8f5f17` | Frames, plaque, buttons, rank discs |
-| `bulb` | `#fff6d0`, halo `rgba(255,214,120,.55)`, glow `#ffd36b` | Every bulb |
-| `tink` | `#3a0a10` | Text on gold and on cream discs |
-| `face` | `#6a0f1d → #2c050b` | Sign and board faces |
-| `good` / `bad` | `#9cf28a` / `#ff8a7a` | ▲ and gains / ▼ and losses on velvet |
-| Seal | gold `#fff1b8 → #eab54e → #8f5f17`; penalty `#ff9a8e → #c71f30 → #7a0a16` | Points stamps |
-
-- **Type:** Alfa Slab One for the question, answers, numbers, totals and seals. Josefin Sans 600/700 in tracked caps (0.06–0.14em) for names, labels, the plaque, the bar and the phone's small text. TV sizes are those in Part 1, one step larger for the question (3.2% of width) and answers (2.3%).
-- **Bulbs:** the sign has a 2% ring with bulbs spaced evenly along it at 1.25× the ring width (`Bulbs.tsx`, an SVG stroke, so the spacing holds round the corners). They run as a three-circuit chaser, like a real marquee: every third bulb lit, hopping one bulb every 180 ms, each snapping on and cooling over a beat like a filament. Unlit bulbs show as amber glass in a dark socket. The mockup still shows the older conic sweep. Answer rails use a 1.5% pitch and are steady during the question. The phone scales the same bulbs up (5.4% of phone width on the sign).
-- **Selection, scrollbars, caret:** gold `#ffe39a` on `#3a0a10`, gold thumb.
-
 ### Work screens (home and quizmaster)
 
 Home, My quizzes, Editor, Account and Privacy stand on the full stage at page scale (`.wk` in `broadway.css`, sized in rem rather than cqw so the page can scroll and reflow): pleated velvet, a valance with gold scallops that holds the nav, and a plank floor with footlights as the footer. At 72rem and wider, gold pilasters with their swelling bulbs and tied-back drapes are fixed to the viewport, so the page scrolls between them. Each page title hangs in a sign on two chains with chasing bulbs.
@@ -153,7 +135,35 @@ Home, My quizzes, Editor, Account and Privacy stand on the full stage at page sc
 - Always running: the sign's chase and the pilaster swell (the answer meter during a question). With `prefers-reduced-motion` the pilaster bulbs hold a steady glow, and the meter fills without shimmer or flash. Everything else moves only at Close.
 - With `prefers-reduced-motion`: no chase and no flashing, all bulbs steady, and the reveal jumps to its end state.
 
-### Open questions and risks
+## Colors
+
+| Token | Value | Use |
+|---|---|---|
+| `c1–c8` | `#2d6fe0 #f07d14 #2aa84a #f2c40c #e2283c #8a4ce0 #e8509e #12a99c` | Option faces |
+| `i1–i8` | `#fff #2a1000 #03240e #2e2200 #fff #fff #3a0420 #00302b` | Text on each face (white on blue, red, purple; dark tints on the rest) |
+| `ink` / `ink-dim` | `#fff3d9` / `#e3b9a0` | Text on velvet |
+| `gold` / `gold-lt` / `gold-dk` | `#eab54e` / `#ffe39a` / `#8f5f17` | Frames, plaque, buttons, rank discs |
+| `bulb` | `#fff6d0`, halo `rgba(255,214,120,.55)`, glow `#ffd36b` | Every bulb |
+| `tink` | `#3a0a10` | Text on gold and on cream discs |
+| `face` | `#6a0f1d → #2c050b` | Sign and board faces |
+| `good` / `bad` | `#9cf28a` / `#ff8a7a` | ▲ and gains / ▼ and losses on velvet |
+| Seal | gold `#fff1b8 → #eab54e → #8f5f17`; penalty `#ff9a8e → #c71f30 → #7a0a16` | Points stamps |
+
+- **Selection, scrollbars, caret:** gold `#ffe39a` on `#3a0a10`, gold thumb.
+
+## Typography
+
+Alfa Slab One for the question, answers, numbers, totals and seals. Josefin Sans 600/700 in tracked caps (0.06–0.14em) for names, labels, the plaque, the bar and the phone's small text. TV sizes are those in Part 1, one step larger for the question (3.2% of width) and answers (2.3%).
+
+## Components
+
+The sign, answer signs, seal, cast, standings and host bar are described screen by screen above (The set, Question, Reveal, Phone, Work screens). The bulbs are shared by all of them:
+
+### Bulbs
+
+The sign has a 2% ring with bulbs spaced evenly along it at 1.25× the ring width (`Bulbs.tsx`, an SVG stroke, so the spacing holds round the corners). They run as a three-circuit chaser, like a real marquee: every third bulb lit, hopping one bulb every 180 ms, each snapping on and cooling over a beat like a filament. Unlit bulbs show as amber glass in a dark socket. The mockup still shows the older conic sweep. Answer rails use a 1.5% pitch and are steady during the question. The phone scales the same bulbs up (5.4% of phone width on the sign).
+
+## Open questions and risks
 
 - **13–16 options** aren't drawn yet. The plan: two columns of compact signs (row height down to the 3.4% floor), a 0.6% frame, and a bulb rail on the top edge only. At the reveal the answers can't fit in one column, so they stay in two compact columns and the standings move beneath them. This needs a mockup.
 - **Busy over a long quiz.** Six coloured signs plus chasing bulbs is a lot. If it tires people over 10+ questions, the first thing to cut is the pilaster swell (a steady glow; keep the meter), then the answer rails during the question.
