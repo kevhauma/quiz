@@ -1,13 +1,14 @@
 # Public pool — plan
 
-Designed 2026-12-13 in a grilling session. Not started.
+Designed 2026-12-13 in a grilling session. Built 2026-12-14: `src/server/pool.ts`, `/pool`, the editor's "Add from pool" and `/admin/pool`.
 
 Logged-in users submit questions to a shared pool. After the admin approves them, any quizmaster can copy them into their own quiz.
 
 ## Decisions
 
 - **Pick into your own quiz.** The editor gets an "Add from pool" picker that copies questions into the quiz. A copy is independent: later edits or deletes in the pool never touch it. The pool is not a quick-quiz source.
-- **Content only.** A pool question has the editor's content: text, 2–16 options with points per option, and an optional picture (uploaded or an http(s) link). It has no per-question play settings (timer, reveal, shuffle, standings after), so a picked question uses its quiz's defaults.
+- **Content only.** A pool question has text, 2–16 options and an optional picture (uploaded or an http(s) link). It has no per-question play settings (timer, reveal, shuffle, standings after), so a picked question uses its quiz's defaults.
+- **Right, partly right, wrong; no points.** Each option is marked right, partly right or wrong (`answer: "right" | "partial"`, absent for wrong), and at least one must be right. A picked copy scores them 1000, 500 and 0, which the quizmaster can then change.
 - **Tags, not categories.** 0–5 optional tags, lowercased. The form suggests tags already in the pool to avoid splits like "geo"/"geography".
 - **Every submission is reviewed.** A submission is pending until the admin approves or rejects it.
 - **Donated.** Once submitted, the submitter can't edit or withdraw it.
@@ -19,7 +20,7 @@ Logged-in users submit questions to a shared pool. After the admin approves them
 
 Linked from the Quizzes page. Logged-in users only.
 
-- **Submit a question:** a standalone form with the question text, options with points, a picture and tags. It reuses the editor's option and picture components. On success it says "Sent for review".
+- **Submit a question:** a standalone form with the question text, options marked right, partly right or wrong, a picture and tags. It reuses the editor's option and picture components. On success it says "Sent for review".
 - **My submissions:** a read-only list of the user's submissions with their status: pending, approved or rejected. A rejected one shows the admin's reason and can be dismissed (deleted). To try again, the user fills the form again.
 
 ## Editor picker
@@ -31,7 +32,7 @@ Linked from the Quizzes page. Logged-in users only.
 
 A review queue in the existing admin area (`requireAdmin`):
 
-- **Pending:** edit (text, options, points, picture, tags), approve, or reject with a reason.
+- **Pending:** edit (text, options and their marks, picture, tags), approve, or reject with a reason.
 - **Any pool question:** delete, approved ones included. Copies already in quizzes stay.
 
 ## Server

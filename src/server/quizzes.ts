@@ -24,6 +24,24 @@ const reaction = z
 
 const seconds = z.number().int("Use whole seconds.").min(10, "A timer runs at least 10 seconds.").max(600, "A timer runs at most 600 seconds.");
 
+export const QuestionInput = z.object({
+  text: z.string().trim().min(1, "Write the question.").max(300, "Keep the question to 300 characters."),
+  options: z
+    .array(
+      z.object({
+        text: z.string().trim().min(1, "Write the option.").max(100, "Keep options to 100 characters."),
+        points: z.number().int("Points must be a whole number.").min(-1000, "Points go down to −1000.").max(1000, "Points go up to 1000."),
+      }),
+    )
+    .min(2, "A question needs at least 2 options.")
+    .max(16, "A question can have at most 16 options."),
+  timer: seconds.nullable().optional(),
+  standingsAfter: z.boolean().optional(),
+  reveal: z.enum(["avatars", "bars"]).optional(),
+  shuffle: z.boolean().optional(),
+  image: z.object({ src: imageUrl, small: imageUrl.optional() }).optional(),
+});
+
 export const QuizInput = z.object({
   title: z.string().trim().min(1, "Give the quiz a title.").max(100, "Keep the title to 100 characters."),
   settings: z
@@ -41,28 +59,7 @@ export const QuizInput = z.object({
         .default(DEFAULT_SETTINGS.reactions),
     })
     .prefault({}),
-  questions: z
-    .array(
-      z.object({
-        text: z.string().trim().min(1, "Write the question.").max(300, "Keep the question to 300 characters."),
-        options: z
-          .array(
-            z.object({
-              text: z.string().trim().min(1, "Write the option.").max(100, "Keep options to 100 characters."),
-              points: z.number().int("Points must be a whole number.").min(-1000, "Points go down to −1000.").max(1000, "Points go up to 1000."),
-            }),
-          )
-          .min(2, "A question needs at least 2 options.")
-          .max(16, "A question can have at most 16 options."),
-        timer: seconds.nullable().optional(),
-        standingsAfter: z.boolean().optional(),
-        reveal: z.enum(["avatars", "bars"]).optional(),
-        shuffle: z.boolean().optional(),
-        image: z.object({ src: imageUrl, small: imageUrl.optional() }).optional(),
-      }),
-    )
-    .min(1, "Add at least one question.")
-    .max(100, "A quiz can have at most 100 questions."),
+  questions: z.array(QuestionInput).min(1, "Add at least one question.").max(100, "A quiz can have at most 100 questions."),
 });
 
 type Row = { id: number; title: string; settings: string; questions: string };
@@ -73,7 +70,7 @@ export const findQuiz = (ownerId: number, id: number): (Quiz & { id: number }) |
 };
 
 // The running room plays its own copy of the quiz, which may still use pictures the saved quiz dropped.
-const cleanup = (ownerId: number) => cleanupImages(ownerId, JSON.stringify(liveFor(ownerId)?.quiz ?? ""));
+export const cleanup = (ownerId: number) => cleanupImages(ownerId, JSON.stringify(liveFor(ownerId)?.quiz ?? ""));
 
 // filter: a fixed SQL condition on results; values go in as parameters.
 export const pastGames = (filter: string, ...params: number[]) => {
@@ -84,7 +81,7 @@ export const pastGames = (filter: string, ...params: number[]) => {
 
 export const parseId = (value: string) => (/^\d+$/.test(value) ? Number(value) : NaN);
 
-const invalid = (error: z.ZodError) => ({
+export const invalid = (error: z.ZodError) => ({
   error: "Some fields need fixing.",
   issues: error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message })),
 });

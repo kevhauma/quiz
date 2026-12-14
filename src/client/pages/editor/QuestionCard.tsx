@@ -1,13 +1,10 @@
-import { useState } from "react";
 import { Button, Icon } from "../../ui.tsx";
-import { OptionRow } from "./OptionRow.tsx";
-import { PictureField } from "./PictureField.tsx";
+import { pointsScore, pointsSeal } from "./PointsSeal.tsx";
+import { QuestionFields } from "./QuestionFields.tsx";
 import { Seconds } from "./QuizSettings.tsx";
-import { move } from "./helpers.ts";
-import type { Option, Question } from "../../../shared/protocol.ts";
+import type { Question } from "../../../shared/protocol.ts";
 
-// One question's panel: its text, its draggable option rows, and the question-level controls. Drag state lives here
-// because an option can only be reordered within its own question.
+// One question's panel: its content (QuestionFields) and the question-level play settings.
 export const QuestionCard = ({ question, index, total, defaultTimer, onChange, onMoveUp, onMoveDown, onDuplicate, onDelete }: {
   question: Question;
   index: number;
@@ -19,8 +16,6 @@ export const QuestionCard = ({ question, index, total, defaultTimer, onChange, o
   onDuplicate: () => void;
   onDelete: () => void;
 }) => {
-  const [dragging, setDragging] = useState<number | null>(null);
-  const setOptions = (options: Option[]) => onChange({ ...question, options });
   return (
     <li className="wk-q">
       <div className="wk-q-hd">
@@ -30,31 +25,7 @@ export const QuestionCard = ({ question, index, total, defaultTimer, onChange, o
         <Button icon aria-label="Duplicate" disabled={total >= 100} onClick={onDuplicate}>{Icon.copy}</Button>
         <Button icon aria-label="Delete" disabled={total <= 1} onClick={onDelete}>{Icon.trash}</Button>
       </div>
-      <textarea className="wk-qtext" aria-label={`Question ${index + 1}`} rows={2} maxLength={300} placeholder="Question" value={question.text} onChange={(e) => onChange({ ...question, text: e.target.value })} />
-      <PictureField image={question.image} index={index} onChange={(image) => onChange({ ...question, image })} />
-      <ol className="wk-opts">
-        {question.options.map((option, oi) => (
-          <OptionRow
-            key={oi}
-            option={option}
-            index={oi}
-            canRemove={question.options.length > 2}
-            dragging={dragging === oi}
-            onDragStart={() => setDragging(oi)}
-            onDragEnd={() => setDragging(null)}
-            onDragAllowed={dragging !== null}
-            onDrop={() => {
-              if (dragging !== null) setOptions(move(question.options, dragging, oi));
-              setDragging(null);
-            }}
-            onChange={(next) => setOptions(question.options.map((o, i) => (i === oi ? next : o)))}
-            onRemove={() => setOptions(question.options.toSpliced(oi, 1))}
-          />
-        ))}
-      </ol>
-      <Button className="wk-add" disabled={question.options.length >= 16} onClick={() => setOptions([...question.options, { text: "", points: 0 }])}>
-        {Icon.plus} Add option
-      </Button>
+      <QuestionFields question={question} index={index} newOption={{ text: "", points: 0 }} seal={pointsSeal} score={pointsScore} onChange={onChange} />
       <div className="wk-fields">
         <label className="wk-field">
           Timer

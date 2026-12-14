@@ -1,0 +1,55 @@
+import { useState, type ReactNode } from "react";
+import { Button, Icon } from "../../ui.tsx";
+import type { Image } from "../../../shared/protocol.ts";
+import { OptionRow } from "./OptionRow.tsx";
+import { PictureField } from "./PictureField.tsx";
+import { move } from "./helpers.ts";
+
+type Content<O> = { text: string; options: O[]; image?: Image };
+
+// A question's content: its text, picture, and draggable option rows. Drag state lives here because an option can
+// only be reordered within its own question. Shared by the quiz editor (options with points) and the question pool
+// (options marked right or partly right): `seal` renders an option's seal and `score` its seal colour.
+export const QuestionFields = <O extends { text: string }, Q extends Content<O>>({ question, index, newOption, seal, score, onChange }: {
+  question: Q;
+  index: number;
+  newOption: O;
+  seal: (option: O, index: number, onChange: (option: O) => void) => ReactNode;
+  score: (option: O) => string;
+  onChange: (question: Q) => void;
+}) => {
+  const [dragging, setDragging] = useState<number | null>(null);
+  const setOptions = (options: O[]) => onChange({ ...question, options });
+  const setOption = (oi: number, next: O) => setOptions(question.options.map((o, i) => (i === oi ? next : o)));
+  return (
+    <>
+      <textarea className="wk-qtext" aria-label={`Question ${index + 1}`} rows={2} maxLength={300} placeholder="Question" value={question.text} onChange={(e) => onChange({ ...question, text: e.target.value })} />
+      <PictureField image={question.image} index={index} onChange={(image) => onChange({ ...question, image })} />
+      <ol className="wk-opts">
+        {question.options.map((option, oi) => (
+          <OptionRow
+            key={oi}
+            text={option.text}
+            seal={seal(option, oi, (next) => setOption(oi, next))}
+            score={score(option)}
+            index={oi}
+            canRemove={question.options.length > 2}
+            dragging={dragging === oi}
+            onDragStart={() => setDragging(oi)}
+            onDragEnd={() => setDragging(null)}
+            onDragAllowed={dragging !== null}
+            onDrop={() => {
+              if (dragging !== null) setOptions(move(question.options, dragging, oi));
+              setDragging(null);
+            }}
+            onText={(text) => setOption(oi, { ...option, text })}
+            onRemove={() => setOptions(question.options.toSpliced(oi, 1))}
+          />
+        ))}
+      </ol>
+      <Button className="wk-add" disabled={question.options.length >= 16} onClick={() => setOptions([...question.options, newOption])}>
+        {Icon.plus} Add option
+      </Button>
+    </>
+  );
+};

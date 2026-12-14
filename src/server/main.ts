@@ -10,6 +10,7 @@ import { loadAvatars } from "./avatars.ts";
 import { db } from "./db.ts";
 import { config } from "./env.ts";
 import { imageDir, imageRouter } from "./images.ts";
+import { poolRouter } from "./pool.ts";
 import { quizRouter } from "./quizzes.ts";
 import { roomRouter, setAvatars } from "./rooms.ts";
 import { attachSockets } from "./socket.ts";
@@ -37,7 +38,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.json({ limit: "512kb" }));
-app.use(authRouter, quizRouter, roomRouter, triviaRouter, imageRouter, adminRouter);
+app.use(authRouter, quizRouter, roomRouter, triviaRouter, imageRouter, poolRouter, adminRouter);
 app.use("/api", (_req, res) => void res.status(404).json({ error: "Not found." }));
 // Content-addressed, so cached for good; nosniff keeps browsers to the type checked at upload.
 app.use(

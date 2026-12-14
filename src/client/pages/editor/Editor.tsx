@@ -5,6 +5,7 @@ import { DEFAULT_SETTINGS, type Question, type Quiz } from "../../../shared/prot
 import { Button, Icon, Page } from "../../ui.tsx";
 import { QuestionCard } from "./QuestionCard.tsx";
 import { Checkpoint } from "./Checkpoint.tsx";
+import { PoolPicker } from "./PoolPicker.tsx";
 import { QuizSettings } from "./QuizSettings.tsx";
 import { SaveErrors } from "./SaveErrors.tsx";
 import { blankQuestion, move } from "./helpers.ts";
@@ -29,6 +30,8 @@ export default function Editor({ id }: { id: string }) {
 
   const setQuestions = (questions: Question[]) => setQuiz({ ...quiz, questions });
   const setQuestion = (qi: number, question: Question) => setQuestions(quiz.questions.map((q, i) => (i === qi ? question : q)));
+  // From the latest quiz: picks resolve after the render that started them.
+  const appendQuestion = (question: Question) => setQuiz((current) => current && current.questions.length < 100 ? { ...current, questions: [...current.questions, question] } : current);
 
   const save = async () => {
     setStatus({});
@@ -96,6 +99,7 @@ export default function Editor({ id }: { id: string }) {
         <Button disabled={quiz.questions.length >= 100} onClick={() => setQuestions([...quiz.questions, blankQuestion()])}>
           {Icon.plus} Add question
         </Button>
+        <PoolPicker full={quiz.questions.length >= 100} onAdd={appendQuestion} />
         <Button primary disabled={saving} onClick={save}>
           Save
         </Button>

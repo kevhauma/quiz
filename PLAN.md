@@ -59,10 +59,12 @@ quizzes   id, owner_id, title, settings (JSON), questions (JSON), updated_at
           settings  = { timer, closeOnTimeout, closeOnAllAnswered, hideStandings }
           questions = [{ text, options: [{ text, points }], timer?, standingsAfter?, reveal?, image?: { src, small? } }]
 images    owner_id, file, created_at      (file = <sha256>.<ext> in DATA_DIR/images)
+pool_questions  id, submitter_id (null once deleted), question (JSON), tags (JSON), status, reason, created_at
+          question = { text, options: [{ text, answer?: right | partial }], image? }; status = pending | approved | rejected
 ```
 
 - Live rooms are never written to the database.
-- Deleting the account deletes the user's sessions, quizzes, results and uploaded pictures.
+- Deleting the account deletes the user's sessions, quizzes, results, uploaded pictures, and pending and rejected pool submissions. Approved pool questions stay, without a submitter (documentation/public-pool/plan.md).
 
 ## Validation (on Save, server-side with zod)
 
@@ -162,7 +164,7 @@ Agreed in a design session. All four shipped (2026-12-05). When each one ships, 
   - The TV preloads the next question's picture during the current reveal.
 - **Host:** a "Fullscreen picture" button during the question and the reveal, on the remote and the PC host bar. It only changes the TV view, never answers or the timer. The remote also shows the timer and a thumbnail of the picture.
 - **Phone:** shows the 1920px copy above the answers. Tapping it goes fullscreen and loads the original.
-- **Cleanup:** on every quiz save or delete, the user's images that no quiz and no saved result points to are removed.
+- **Cleanup:** on every quiz save or delete, the user's images that no quiz, saved result or pool submission of theirs points to are removed. A file stays on disk while any pool question points to it.
 
 ### Graph reveal
 

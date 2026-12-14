@@ -23,9 +23,13 @@ export const sniff = (b: Buffer): string | null =>
   : b.toString("latin1", 4, 8) === "ftyp" && /^avi[fs]$/.test(b.toString("latin1", 8, 12)) ? "avif"
   : null;
 
-// Removes the files no account owns any more (after a cleanup, or after an account is deleted).
+const filesIn = (texts: string[]) => texts.flatMap((text) => [...text.matchAll(IMAGE_FILES)].map((m) => m[1]!));
+
+// Removes the files no account owns and no pool question points to (after a cleanup, or after an account is deleted).
+// The pool keeps an approved question's picture after its submitter's account is gone.
 export const sweepImages = () => {
-  const owned = new Set(db().prepare("select distinct file from images").pluck().all() as string[]);
+  const pool = db().prepare("select question from pool_questions").pluck().all() as string[];
+  const owned = new Set([...(db().prepare("select distinct file from images").pluck().all() as string[]), ...filesIn(pool)]);
   readdirSync(imageDir)
     .filter((file) => !owned.has(file))
     .forEach((file) => unlinkSync(join(imageDir, file)));
@@ -34,17 +38,27 @@ export const sweepImages = () => {
 // Uploads younger than this are kept: they may sit in an editor tab that hasn't saved yet.
 const UNSAVED_GRACE_MS = 24 * 60 * 60 * 1000;
 
-// On every quiz save or delete: drops the owner's pictures that none of their quizzes, saved results or running
-// room (`live`, its quiz as JSON) point to.
+// On every quiz save or delete: drops the owner's pictures that none of their quizzes, saved results, pool submissions
+// or running room (`live`, its quiz as JSON) point to.
 export const cleanupImages = (ownerId: number, live = "") => {
-  const texts = db().prepare("select questions from quizzes where owner_id = ? union all select quiz from results where owner_id = ?").pluck().all(ownerId, ownerId) as string[];
-  const used = new Set([...texts, live].flatMap((text) => [...text.matchAll(IMAGE_FILES)].map((m) => m[1])));
+  const texts = db()
+    .prepare("select questions from quizzes where owner_id = ? union all select quiz from results where owner_id = ? union all select question from pool_questions where submitter_id = ?")
+    .pluck()
+    .all(ownerId, ownerId, ownerId) as string[];
+  const used = new Set(filesIn([...texts, live]));
   const remove = db().prepare("delete from images where owner_id = ? and file = ?");
   (db().prepare("select file from images where owner_id = ? and created_at < ?").pluck().all(ownerId, Date.now() - UNSAVED_GRACE_MS) as string[])
     .filter((file) => !used.has(file))
     .forEach((file) => remove.run(ownerId, file));
   sweepImages();
 };
+
+const own = (ownerId: number, file: string) =>
+  db().prepare("insert into images (owner_id, file, created_at) values (?, ?, ?) on conflict do update set created_at = excluded.created_at").run(ownerId, file, Date.now());
+
+// Makes the owner own every uploaded picture in `text` (a question as JSON), as if they had uploaded it, so their copy
+// keeps it after the original is gone.
+export const ownImages = (ownerId: number, text: string) => filesIn([text]).forEach((file) => own(ownerId, file));
 
 // One upload at a time per user: express.raw holds each one in memory, so parallel uploads could use up the RAM.
 const uploading = new Set<number>();
@@ -68,6 +82,6 @@ imageRouter.post("/api/images", requireUser, oneAtATime, express.raw({ type: () 
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
   }
-  db().prepare("insert into images (owner_id, file, created_at) values (?, ?, ?) on conflict do update set created_at = excluded.created_at").run(currentUser(res).id, file, Date.now());
+  own(currentUser(res).id, file);
   res.status(201).json({ src: `/images/${file}` });
 });

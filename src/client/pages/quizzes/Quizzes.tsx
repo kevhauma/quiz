@@ -69,6 +69,7 @@ export default function Quizzes() {
       {live && <LiveSection live={live} onEnd={endLive} />}
       {quizzes && (
         <div className="wk-lead">
+          <Link to="/pool" className="wk-btn">Question pool</Link>
           <QuickQuiz onStart={startQuick} />
           {quizzes.length > 0 && <Link to="/quizzes/new" className="wk-btn go">{Icon.plus} New quiz</Link>}
         </div>

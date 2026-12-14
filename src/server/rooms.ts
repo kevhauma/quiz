@@ -227,12 +227,16 @@ roomRouter.delete("/api/rooms/live", requireUser, (_req, res) => {
   res.sendStatus(204);
 });
 
-// Deleting the account deletes its sessions and quizzes (cascade) and ends its live room.
+// Deleting the account deletes its sessions and quizzes (cascade), its pending and rejected pool submissions, and ends
+// its live room. Its approved pool questions stay, without a submitter.
 roomRouter.delete("/api/account", requireUser, (_req, res) => {
   const user = currentUser(res);
   const live = liveFor(user.id);
   if (live) endLive(live, ended);
-  db().prepare("delete from users where id = ?").run(user.id);
+  db().transaction(() => {
+    db().prepare("delete from pool_questions where submitter_id = ? and status != 'approved'").run(user.id);
+    db().prepare("delete from users where id = ?").run(user.id);
+  })();
   sweepImages();
   clearSessionCookie(res).sendStatus(204);
 });

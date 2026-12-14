@@ -25,6 +25,12 @@ export type Option = { text: string; points: number };
 // image: an uploaded picture (src, plus a copy of at most 1920px as small) or an http(s) link (src only).
 export type Image = { src: string; small?: string };
 export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean; reveal?: "avatars" | "bars"; shuffle?: boolean; image?: Image };
+// A public pool question: a quiz question's content without play settings, and options marked right or partly right
+// (no answer is wrong) instead of points. A copy picked into a quiz scores them POOL_POINTS, and 0.
+export type PoolAnswer = "right" | "partial";
+export type PoolOption = { text: string; answer?: PoolAnswer };
+export type PoolQuestion = { text: string; options: PoolOption[]; image?: Image };
+export const POOL_POINTS: Record<PoolAnswer, number> = { right: 1000, partial: 500 };
 export type Settings = { timer: number | null; closeOnTimeout: boolean; closeOnAllAnswered: boolean; hideStandings: boolean; reactions: Reaction[] };
 export type Quiz = { title: string; settings: Settings; questions: Question[] };
 

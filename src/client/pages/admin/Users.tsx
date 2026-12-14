@@ -26,6 +26,7 @@ export default function Users() {
   return (
     <Page title="Users">
       <div className="wk-panel space-y-4">
+        <Link to="/admin/pool">Pool review</Link>
         <input className="wk-in w-full" type="search" placeholder="Search by name or Discord ID" aria-label="Search users" value={q} onChange={(e) => setQ(e.target.value)} />
         {error && (
           <p className="wk-err" role="alert">

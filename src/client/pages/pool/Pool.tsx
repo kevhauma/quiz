@@ -1,0 +1,94 @@
+// The question pool: submit a question for review, and follow your submissions (plan: documentation/public-pool).
+import { useEffect, useState } from "react";
+import { api, type ApiError } from "../../lib.ts";
+import { Button, Link, Page } from "../../ui.tsx";
+import type { PoolQuestion } from "../../../shared/protocol.ts";
+import { QuestionFields } from "../editor/QuestionFields.tsx";
+import { answerScore, answerSeal, blankPoolQuestion } from "./AnswerSeal.tsx";
+import { SaveErrors } from "../editor/SaveErrors.tsx";
+import { LoggedOut } from "../quizzes/LoggedOut.tsx";
+import { PoolItem, type PoolEntry } from "./PoolBrowser.tsx";
+import { TagsField } from "./TagsField.tsx";
+
+const STATUS = { pending: "Waiting for review", approved: "In the pool", rejected: "Rejected" };
+
+// The server's paths ("options.0.text") read as the editor's first question ("questions.0.options.0.text").
+const asFirstQuestion = (issues: ApiError["issues"]) => issues.map((issue) => ({ ...issue, path: `questions.0.${issue.path}` }));
+
+export default function Pool() {
+  const [question, setQuestion] = useState<PoolQuestion>(blankPoolQuestion);
+  const [tags, setTags] = useState<string[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [mine, setMine] = useState<PoolEntry[] | null>(null);
+  const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; sent?: boolean }>({});
+  const [sending, setSending] = useState(false);
+  const [loggedOut, setLoggedOut] = useState(false);
+
+  const load = () => api<PoolEntry[]>("/api/pool/mine").then(setMine, (e: ApiError) => (e.status === 401 ? setLoggedOut(true) : setStatus({ error: e.message })));
+  useEffect(() => {
+    void load();
+    void api<string[]>("/api/pool/tags").then(setSuggestions, () => {});
+  }, []);
+
+  const submit = async () => {
+    setStatus({});
+    setSending(true);
+    try {
+      await api("/api/pool", { method: "POST", body: { ...question, tags } });
+      setQuestion(blankPoolQuestion());
+      setTags([]);
+      setStatus({ sent: true });
+      void load();
+    } catch (e) {
+      const err = e as ApiError;
+      const issues = asFirstQuestion(err.issues);
+      setStatus({ error: err.message, issues });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const dismiss = (entry: PoolEntry) => api(`/api/pool/mine/${entry.id}`, { method: "DELETE" }).then(load, (e: ApiError) => setStatus({ error: e.message }));
+
+  if (loggedOut) return <LoggedOut />;
+
+  return (
+    <Page title="Question pool">
+      <p className="wk-note">
+        Share a question with every quizmaster. Once it's approved, anyone can copy it into their quiz, credited to your name. You can't change or withdraw it after sending.{" "}
+        <Link to="/quizzes">My quizzes</Link>
+      </p>
+      <div className="wk-q">
+        <div className="wk-q-hd">
+          <h2 className="wk-plq">Submit a question</h2>
+        </div>
+        <QuestionFields question={question} index={0} newOption={{ text: "" }} seal={answerSeal} score={answerScore} onChange={setQuestion} />
+        <p className="wk-meta">Mark each option right (✓), partly right (½) or wrong (✗). A quiz that adds the question scores them 1000, 500 and 0.</p>
+        <TagsField tags={tags} suggestions={suggestions} onChange={setTags} />
+        <div className="wk-actions">
+          <Button primary disabled={sending} onClick={submit}>Send for review</Button>
+          {status.sent && <span>Sent for review.</span>}
+        </div>
+        {status.error && <SaveErrors error={status.error} issues={status.issues} />}
+      </div>
+      {mine && mine.length > 0 && (
+        <div className="wk-panel space-y-3">
+          <h2 className="font-slab text-xl">My submissions</h2>
+          <ul className="wk-pool">
+            {mine.map((entry) => (
+              <PoolItem key={entry.id} entry={entry}>
+                <p className="wk-meta">{STATUS[entry.status]}</p>
+                {entry.status === "rejected" && (
+                  <div className="wk-actions">
+                    <span>{entry.reason}</span>
+                    <Button onClick={() => dismiss(entry)}>Dismiss</Button>
+                  </div>
+                )}
+              </PoolItem>
+            ))}
+          </ul>
+        </div>
+      )}
+    </Page>
+  );
+}

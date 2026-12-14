@@ -23,7 +23,7 @@ export const Account = () => {
           <Button onClick={() => api("/auth/logout", { method: "POST" }).then(() => navigate("/"), fail)}>Log out</Button>
           <Button
             onClick={() => {
-              if (confirm("Delete your account and all your quizzes? This can't be undone.")) api("/api/account", { method: "DELETE" }).then(() => navigate("/"), fail);
+              if (confirm("Delete your account and all your quizzes? Questions approved for the pool stay, without your name. This can't be undone.")) api("/api/account", { method: "DELETE" }).then(() => navigate("/"), fail);
             }}
           >
             Delete account
@@ -37,7 +37,7 @@ export const Account = () => {
         <p className="mt-6">
           {me?.admin && (
             <>
-              <Link to="/admin">Users</Link> ·{" "}
+              <Link to="/admin">Users</Link> · <Link to="/admin/pool">Pool review</Link> ·{" "}
             </>
           )}
           <Link to="/privacy">What we store</Link>

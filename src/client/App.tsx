@@ -1,10 +1,12 @@
 import { Fragment, type ReactNode } from "react";
 import { usePath } from "./lib.ts";
+import PoolReview from "./pages/admin/PoolReview.tsx";
 import UserQuizzes from "./pages/admin/UserQuizzes.tsx";
 import Users from "./pages/admin/Users.tsx";
 import Display from "./pages/display/Display.tsx";
 import Editor from "./pages/editor/Editor.tsx";
 import Player from "./pages/player/Player.tsx";
+import Pool from "./pages/pool/Pool.tsx";
 import Quizzes from "./pages/quizzes/Quizzes.tsx";
 import Remote from "./pages/remote/Remote.tsx";
 import { Account } from "./pages/static/Account.tsx";
@@ -16,9 +18,11 @@ const routes: [RegExp, (match: RegExpMatchArray) => ReactNode][] = [
   [/^\/$/, () => <Landing />],
   [/^\/quizzes$/, () => <Quizzes />],
   [/^\/quizzes\/(new|\d+)$/, (m) => <Editor id={m[1]!} />],
+  [/^\/pool$/, () => <Pool />],
   [/^\/account$/, () => <Account />],
   [/^\/privacy$/, () => <Privacy />],
   [/^\/admin$/, () => <Users />],
+  [/^\/admin\/pool$/, () => <PoolReview />],
   [/^\/admin\/users\/(\d+)$/, (m) => <UserQuizzes id={m[1]!} />],
   [/^\/display\/([\w-]+)$/, (m) => <Display token={m[1]!} />],
   [/^\/remote\/([\w-]+)$/, (m) => <Remote token={m[1]!} />],

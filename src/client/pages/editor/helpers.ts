@@ -12,6 +12,7 @@ export const describe = (path: string) =>
     .replace(/^settings\.reactions(\.\d+)?$/, "Reactions")
     .replace(/\.timer$/, ", timer")
     .replace(/\.image\.\w+$/, ", picture")
+    .replace(/\.tags(\.\d+)?$/, ", tags")
     .replace(/^title$/, "Title") || "Quiz";
 
 export const move = <T,>(list: T[], from: number, to: number) => {
