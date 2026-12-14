@@ -6,7 +6,7 @@ export const primaryAction = (view: View): { action: "start" | "close" | "next" 
   : view.phase === "picture" ? { action: "next", label: "Open answers" }
   : view.phase === "question" ? { action: "close", label: "Close question" }
   : view.phase === "reveal" || view.phase === "standings" ? { action: "next", label: view.index + 1 >= view.total ? "Podium" : "Next" }
-  : view.phase === "podium" ? { action: "playAgain", label: "Play again" }
+  : view.phase === "podium" && view.control?.canPlayAgain ? { action: "playAgain", label: "Play again" }
   : null;
 
 // Take the phase's primary step, but confirm before closing a question while players still haven't answered.

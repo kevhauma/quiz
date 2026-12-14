@@ -17,7 +17,8 @@ export type Client = { ws: WebSocket; role: "display" | "remote" | "player"; ip:
 export type Live = {
   code: string;
   ownerId: number;
-  quizId: number;
+  // undefined for a quick quiz (fetched questions, no saved quiz), which can't be played again.
+  quizId: number | undefined;
   quiz: Quiz;
   mode: Mode;
   displayToken: string;
@@ -54,10 +55,10 @@ export const byDisplayToken = (token: string) => find((l) => l.displayToken === 
 export const byRemoteToken = (token: string) => find((l) => l.remoteToken === token);
 export const isLive = (live: Live) => rooms.get(live.code) === live;
 
-const links = (live: Live) => ({ code: live.code, displayUrl: `/display/${live.displayToken}`, remoteUrl: `/remote/${live.remoteToken}` });
+export const links = (live: Live) => ({ code: live.code, displayUrl: `/display/${live.displayToken}`, remoteUrl: `/remote/${live.remoteToken}` });
 
 // Takes its own copy of the quiz, so editing the quiz during a game changes nothing.
-export const createLive = (ownerId: number, quizId: number, quiz: Quiz, mode: Mode): Live => {
+export const createLive = (ownerId: number, quizId: number | undefined, quiz: Quiz, mode: Mode): Live => {
   const live: Live = {
     code: newCode(),
     ownerId,
@@ -126,7 +127,7 @@ export const viewFor = (live: Live, client: Client): View => {
       client.role === "player"
         ? { id: me?.id ?? null, pick: me?.pick ?? null, gain: me?.gain ?? 0, score: me?.score ?? 0, standing: ranked?.find((s) => s.id === me?.id) ?? null }
         : null,
-    control: canControl(live, client) ? { canStart: room.players.length > 0 } : null,
+    control: canControl(live, client) ? { canStart: room.players.length > 0, canPlayAgain: live.quizId !== undefined } : null,
     remoteUrl: client.role === "display" && live.mode === "phone" && !remoteConnected ? `${config.publicUrl}/remote/${live.remoteToken}` : null,
     reactions: room.quiz.settings.reactions,
   };
@@ -140,8 +141,9 @@ export const broadcastMessage = (live: Live, message: ServerMessage) => live.cli
 // The quiz may have been deleted during the game: its id then becomes null, as `on delete set null` would.
 export const saveResult = (live: Live, room: Room) => {
   const finalStandings = standings(room.players).map(({ rank, nickname, avatar, score }) => ({ rank, nickname, avatar, score }));
-  db().prepare("insert into results (quiz_id, owner_id, quiz, standings, played_at) values ((select id from quizzes where id = ?), ?, ?, ?, ?)")
-    .run(live.quizId, live.ownerId, JSON.stringify(live.quiz), JSON.stringify(finalStandings), Date.now());
+  const quick = live.quizId === undefined ? 1 : 0;
+  db().prepare("insert into results (quiz_id, owner_id, quiz, standings, played_at, quick) values ((select id from quizzes where id = ?), ?, ?, ?, ?, ?)")
+    .run(live.quizId ?? null, live.ownerId, JSON.stringify(live.quiz), JSON.stringify(finalStandings), Date.now(), quick);
 };
 
 // Every room change goes through here, so the auto-close timer always matches the room.

@@ -62,7 +62,8 @@ export type View = {
   // Players only: who you are, what you picked and what it scored.
   you: { id: string | null; pick: number | null; gain: number; score: number; standing: Standing | null } | null;
   // Screens allowed to run the game (the remote, or the display in PC control).
-  control: { canStart: boolean } | null;
+  // canPlayAgain: false for a quick quiz, which ends at the podium.
+  control: { canStart: boolean; canPlayAgain: boolean } | null;
   // Display in phone control, until a remote connects: the link for the quizmaster's phone.
   remoteUrl: string | null;
   // The reactions this quiz lets players send.

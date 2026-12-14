@@ -4,7 +4,7 @@ import { Bulbs, Button, Icon, Link } from "../../ui.tsx";
 import { QuizHistory, type PastGame } from "./QuizHistory.tsx";
 import type { Summary } from "./Quizzes.tsx";
 
-const modes = [
+export const modes = [
   { mode: "phone", icon: Icon.phone, label: "Phone control", text: "Scan a QR code and your phone becomes the remote. The screen shows no controls." },
   { mode: "pc", icon: Icon.pc, label: "PC control", text: "The controls sit along the bottom of the display. One device does everything." },
 ] as const;

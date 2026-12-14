@@ -75,6 +75,13 @@ export const findQuiz = (ownerId: number, id: number): (Quiz & { id: number }) |
 // The running room plays its own copy of the quiz, which may still use pictures the saved quiz dropped.
 const cleanup = (ownerId: number) => cleanupImages(ownerId, JSON.stringify(liveFor(ownerId)?.quiz ?? ""));
 
+// filter: a fixed SQL condition on results; values go in as parameters.
+export const pastGames = (filter: string, ...params: number[]) => {
+  type ResultRow = { id: number; quiz: string; standings: string; playedAt: number };
+  const rows = db().prepare(`select id, quiz, standings, played_at as playedAt from results where ${filter} order by played_at desc`).all(...params) as ResultRow[];
+  return rows.map((row) => ({ id: row.id, playedAt: row.playedAt, title: JSON.parse(row.quiz).title as string, standings: JSON.parse(row.standings) }));
+};
+
 export const parseId = (value: string) => (/^\d+$/.test(value) ? Number(value) : NaN);
 
 const invalid = (error: z.ZodError) => ({
@@ -124,11 +131,9 @@ quizRouter.put("/api/quizzes/:id", (req, res) => {
 });
 
 quizRouter.get("/api/quizzes/:id/results", (req, res) => {
-  type ResultRow = { id: number; quiz: string; standings: string; playedAt: number };
-  const rows = db()
-    .prepare("select id, quiz, standings, played_at as playedAt from results where quiz_id = ? and owner_id = ? order by played_at desc")
-    .all(parseId(req.params.id), currentUser(res).id) as ResultRow[];
-  res.json(rows.map((row) => ({ id: row.id, playedAt: row.playedAt, title: JSON.parse(row.quiz).title as string, standings: JSON.parse(row.standings) })));
+  const quizId = parseId(req.params.id);
+  const games = pastGames("quiz_id = ? and owner_id = ?", quizId, currentUser(res).id);
+  res.json(games);
 });
 
 quizRouter.delete("/api/quizzes/:id", (req, res) => {

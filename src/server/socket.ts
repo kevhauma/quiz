@@ -117,6 +117,7 @@ const handle = (live: Live, client: Client, message: ClientMessage) => {
     }
     case "end": return endLive(live, ended);
     case "playAgain":
+      if (live.quizId === undefined) return send(client, { type: "error", message: "Start a new quick quiz to play again." });
       return live.room.phase === "podium" ? playAgain(live) : send(client, { type: "error", message: "Finish the quiz first." });
   }
 };
