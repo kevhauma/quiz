@@ -8,9 +8,35 @@ const subscribe = (onChange: () => void) => {
   return () => removeEventListener("popstate", onChange);
 };
 export const usePath = () => useSyncExternalStore(subscribe, () => location.pathname);
+
+// The path of a page with unsaved changes (useUnsavedChanges): leaving it asks first. A replace is a redirect within
+// the page's own flow (a new quiz getting its id), so it never asks.
+let unsavedAt: string | null = null;
+const mayLeave = () => unsavedAt === null || confirm("Leave without saving? Your changes will be lost.");
+
+// The back button has already changed the URL; staying puts it back. Added at load, so it runs before usePath's listeners.
+addEventListener("popstate", () => {
+  if (unsavedAt !== null && location.pathname !== unsavedAt && !mayLeave()) history.pushState(null, "", unsavedAt);
+});
+
 export const navigate = (path: string, replace = false) => {
+  if (!replace && !mayLeave()) return;
+  unsavedAt = null;
   history[replace ? "replaceState" : "pushState"](null, "", path);
   dispatchEvent(new PopStateEvent("popstate"));
+};
+
+export const useUnsavedChanges = (dirty: boolean) => {
+  useEffect(() => {
+    if (!dirty) return;
+    unsavedAt = location.pathname;
+    const onUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    addEventListener("beforeunload", onUnload);
+    return () => {
+      unsavedAt = null;
+      removeEventListener("beforeunload", onUnload);
+    };
+  }, [dirty]);
 };
 
 // --- JSON API. Errors carry the HTTP status and any field issues from validation.

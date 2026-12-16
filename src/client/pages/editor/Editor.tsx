@@ -1,6 +1,6 @@
 // Quiz editor: title, and per question its text and 2–16 options (text + points), ↑/↓, duplicate, delete. One Save.
 import { Fragment, useEffect, useState } from "react";
-import { api, navigate, type ApiError } from "../../lib.ts";
+import { api, navigate, useUnsavedChanges, type ApiError } from "../../lib.ts";
 import { DEFAULT_SETTINGS, type Question, type Quiz } from "../../../shared/protocol.ts";
 import { Button, Icon, Page } from "../../ui.tsx";
 import { QuestionCard } from "./QuestionCard.tsx";
@@ -16,9 +16,19 @@ export default function Editor({ id }: { id: string }) {
   const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; saved?: boolean }>({});
   // Save is off while a request runs, so a double click can't create the new quiz twice.
   const [saving, setSaving] = useState(false);
+  // The quiz as last loaded or saved, as JSON; any difference is unsaved.
+  const [saved, setSaved] = useState(() => JSON.stringify(quiz));
+  const dirty = quiz !== null && JSON.stringify(quiz) !== saved;
+  useUnsavedChanges(dirty);
 
   useEffect(() => {
-    if (!isNew) api<Quiz>(`/api/quizzes/${id}`).then(setQuiz, (e: ApiError) => setStatus({ error: e.message }));
+    if (isNew) return;
+    const load = (loaded: Quiz) => {
+      const json = JSON.stringify(loaded);
+      setSaved(json);
+      setQuiz(loaded);
+    };
+    api<Quiz>(`/api/quizzes/${id}`).then(load, (e: ApiError) => setStatus({ error: e.message }));
   }, [id, isNew]);
 
   if (!quiz)
@@ -36,11 +46,13 @@ export default function Editor({ id }: { id: string }) {
   const save = async () => {
     setStatus({});
     setSaving(true);
+    const sent = JSON.stringify(quiz);
     try {
       if (isNew) {
         const { id: created } = await api<{ id: number }>("/api/quizzes", { method: "POST", body: quiz });
         navigate(`/quizzes/${created}`, true);
       } else await api(`/api/quizzes/${id}`, { method: "PUT", body: quiz });
+      setSaved(sent);
       setStatus({ saved: true });
     } catch (e) {
       const err = e as ApiError;
