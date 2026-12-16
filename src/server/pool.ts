@@ -55,6 +55,12 @@ export const searchPool = (q: string, tag: string) => {
   return rows.map(toEntry);
 };
 
+// Every status, newest first: the submitter's own list and the admin's view of a user.
+export const submissionsBy = (userId: number) => {
+  const rows = db().prepare(`${SELECT} where p.submitter_id = ? order by p.created_at desc, p.id desc`).all(userId) as Row[];
+  return rows.map(toEntry);
+};
+
 const queryText = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 const submits = createLimiter(30, 60 * 60 * 1000);
@@ -88,8 +94,8 @@ poolRouter.post("/api/pool", (req, res) => {
 });
 
 poolRouter.get("/api/pool/mine", (_req, res) => {
-  const rows = db().prepare(`${SELECT} where p.submitter_id = ? order by p.created_at desc, p.id desc`).all(currentUser(res).id) as Row[];
-  res.json(rows.map(toEntry));
+  const submissions = submissionsBy(currentUser(res).id);
+  res.json(submissions);
 });
 
 // Only a rejected submission can be dismissed: a pending or approved one is donated.

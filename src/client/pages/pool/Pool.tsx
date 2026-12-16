@@ -8,10 +8,8 @@ import { answerScore, answerSeal, blankPoolQuestion } from "./AnswerSeal.tsx";
 import { SaveErrors } from "../editor/SaveErrors.tsx";
 import { Issues, jumpToFirstIssue, openIssues } from "../editor/issues.tsx";
 import { LoggedOut } from "../quizzes/LoggedOut.tsx";
-import { PoolItem, type PoolEntry } from "./PoolBrowser.tsx";
+import { PoolItem, STATUS, type PoolEntry } from "./PoolBrowser.tsx";
 import { TagsField } from "./TagsField.tsx";
-
-const STATUS = { pending: "Waiting for review", approved: "In the pool", rejected: "Rejected" };
 
 // The server's paths ("options.0.text") read as the editor's first question ("questions.0.options.0.text").
 const asFirstQuestion = (issues: ApiError["issues"]) => issues.map((issue) => ({ ...issue, path: `questions.0.${issue.path}` }));

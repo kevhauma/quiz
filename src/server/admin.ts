@@ -1,7 +1,8 @@
-// The super admin's read-only view of every account and its quizzes (ADMIN_DISCORD_ID).
+// The super admin's read-only view of every account, its quizzes and its pool submissions (ADMIN_DISCORD_ID).
 import { Router } from "express";
 import { requireAdmin } from "./auth.ts";
 import { db } from "./db.ts";
+import { submissionsBy } from "./pool.ts";
 import { parseId } from "./quizzes.ts";
 
 export const adminRouter = Router();
@@ -29,5 +30,6 @@ adminRouter.get("/api/admin/users/:id", (req, res) => {
   const quizzes = db()
     .prepare("select id, title, questions, updated_at as updatedAt from quizzes where owner_id = ? order by updated_at desc")
     .all(id) as { questions: string }[];
-  res.json({ ...user, quizzes: quizzes.map((quiz) => ({ ...quiz, questions: JSON.parse(quiz.questions) })) });
+  const poolQuestions = submissionsBy(id);
+  res.json({ ...user, quizzes: quizzes.map((quiz) => ({ ...quiz, questions: JSON.parse(quiz.questions) })), poolQuestions });
 });

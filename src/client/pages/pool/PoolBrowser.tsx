@@ -15,6 +15,8 @@ export type PoolEntry = {
   createdAt: number;
 };
 
+export const STATUS = { pending: "Waiting for review", approved: "In the pool", rejected: "Rejected" };
+
 export const credit = (entry: PoolEntry) => `by ${entry.submitter ?? "deleted user"}`;
 
 // One pool question, read-only: its picture, text, options marked right / partly right / wrong, credit and tags, and
