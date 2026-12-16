@@ -13,7 +13,8 @@ import { blankQuestion, move } from "./helpers.ts";
 export default function Editor({ id }: { id: string }) {
   const isNew = id === "new";
   const [quiz, setQuiz] = useState<Quiz | null>(isNew ? { title: "", settings: DEFAULT_SETTINGS, questions: [blankQuestion()] } : null);
-  const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; saved?: boolean }>({});
+  // A new quiz's first save reopens the editor at its id; the history entry carries "saved" across.
+  const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; saved?: boolean }>(() => (history.state?.saved ? { saved: true } : {}));
   // Save is off while a request runs, so a double click can't create the new quiz twice.
   const [saving, setSaving] = useState(false);
   // The quiz as last loaded or saved, as JSON; any difference is unsaved.
@@ -50,7 +51,7 @@ export default function Editor({ id }: { id: string }) {
     try {
       if (isNew) {
         const { id: created } = await api<{ id: number }>("/api/quizzes", { method: "POST", body: quiz });
-        navigate(`/quizzes/${created}`, true);
+        navigate(`/quizzes/${created}`, true, { saved: true });
       } else await api(`/api/quizzes/${id}`, { method: "PUT", body: quiz });
       setSaved(sent);
       setStatus({ saved: true });

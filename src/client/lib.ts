@@ -19,10 +19,11 @@ addEventListener("popstate", () => {
   if (unsavedAt !== null && location.pathname !== unsavedAt && !mayLeave()) history.pushState(null, "", unsavedAt);
 });
 
-export const navigate = (path: string, replace = false) => {
+// state: kept on the history entry, for the page that opens there (history.state).
+export const navigate = (path: string, replace = false, state: unknown = null) => {
   if (!replace && !mayLeave()) return;
   unsavedAt = null;
-  history[replace ? "replaceState" : "pushState"](null, "", path);
+  history[replace ? "replaceState" : "pushState"](state, "", path);
   dispatchEvent(new PopStateEvent("popstate"));
 };
 
