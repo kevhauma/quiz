@@ -289,6 +289,15 @@
 .mq-vote.judging .tix { font-size: 1.8em; }
 .mq-vote.judging .txt { overflow-wrap: break-word; }
 .mq-vote .judge { flex: none; display: flex; align-items: center; gap: .6cqw; font-family: var(--font-sans); font-size: .55em; letter-spacing: .06em; }
-.mq-vote .judge .mq-btn { height: 2.6cqw; background: rgba(0,0,0,.35); }
-.mq-vote .judge .mq-btn[aria-pressed=true] { color: var(--color-tink); background: linear-gradient(var(--color-gold-lt), var(--color-gold)); }
-.mq-vote .minus { flex: none; padding: .4cqw 1.2cqw .2cqw; border-radius: 99px; background: radial-gradient(circle at 38% 30%, #ff9a8e, #c71f30 60%, #7a0a16); color: #fff; font-size: .8em; }
+/* The stamp: an empty seal to place, then gold, silver, bronze, grey for later places, red X for a penalty */
+.mq-vote .seal { position: relative; isolation: isolate; flex: none; display: grid; place-items: center; width: 4.4cqw; height: 4.4cqw; padding: .3cqw 0 0; border: 0; background: none; font-family: var(--font-slab); font-size: 1.15cqw; letter-spacing: 0; text-transform: none; color: #fff; }
+.mq-vote .seal::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--seal); transform: rotate(-14deg); background: radial-gradient(circle at 38% 30%, #e2e2e2, #8a8a8a 55%, #4a4a4a); }
+.mq-vote button.seal { cursor: pointer; }
+.mq-vote button.seal:not([data-stamp]) { color: var(--color-ink-dim); font-size: .85cqw; }
+.mq-vote button.seal:not([data-stamp])::before { background: rgba(0,0,0,.45); box-shadow: inset 0 0 0 .2cqw rgba(234,181,78,.5); }
+.mq-vote .seal:is([data-stamp="1"], [data-stamp="2"], [data-stamp="3"]) { color: var(--color-tink); }
+.mq-vote .seal[data-stamp="1"]::before { background: radial-gradient(circle at 38% 30%, #fff1b8, var(--color-gold) 55%, var(--color-gold-dk)); }
+.mq-vote .seal[data-stamp="2"]::before { background: radial-gradient(circle at 38% 30%, #ffffff, #c9ccd2 55%, #7d828c); }
+.mq-vote .seal[data-stamp="3"]::before { background: radial-gradient(circle at 38% 30%, #ffd9b0, #c27a3c 55%, #6e3a14); }
+.mq-vote .seal[data-stamp=x] { font-size: 1.7cqw; }
+.mq-vote .seal[data-stamp=x]::before { background: radial-gradient(circle at 38% 30%, #ff9a8e, #c71f30 60%, #7a0a16); }

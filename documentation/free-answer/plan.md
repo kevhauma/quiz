@@ -36,8 +36,8 @@ A question type where players type their own answer, everyone votes on the answe
   - The cap is `min(N, other answers)`, where N is 1 or the number of prizes.
   - Votes can change until the quizmaster confirms.
 - **Counts:** only the quizmaster sees the vote counts. That's the remote in phone control, and the TV in PC control (accepted).
-- **Picking:** the quizmaster taps an answer to give it the next free place, and taps again to remove it. Places are strict, never shared. "Confirm" moves to `reveal`, and confirming with fewer winners than prizes (even zero) is fine. Unused prizes aren't awarded.
-- **Penalty:** the quizmaster can penalise an answer. It stays on the TV and phones for everyone, showing its −penalty, and takes no new votes. Its votes stay as they are: no refunds, and voters don't get them back. A penalty and a place exclude each other. The quizmaster can undo a penalty until confirm.
+- **Picking:** each answer has one stamp button. Each tap steps it through the places no other answer holds, then X (the penalty, if there is one), then back to nothing. Places are never shared. The stamps show only 1st, 2nd, 3rd… (gold, silver, bronze, grey after that) or X, without points. "Confirm" moves to `reveal`, and confirming with fewer winners than prizes (even zero) is fine. Unused prizes aren't awarded.
+- **Penalty:** a penalised answer is stamped X on the TV and the remote. Players' phones don't show it, and it can still be voted for. A penalty and a place exclude each other. The quizmaster can undo a penalty until confirm.
 
 ### reveal
 
@@ -52,7 +52,7 @@ A question type where players type their own answer, everyone votes on the answe
   - The `vote` phase.
   - The free question shape, and its validation in the server's zod schema.
   - `View` fields for the answers, votes, places and penalties.
-  - Client messages: `answer`, `vote`, and host place / penalise / confirm.
+  - Client messages: `answer`, `vote`, and host judge (the stamp button) / confirm.
 - `src/server/game/room.ts`:
   - The answer, vote, place and penalty steps, with tests in `room.test.ts`.
   - `close` goes to `vote`, or to `reveal` when nothing was answered.

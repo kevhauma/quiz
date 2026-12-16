@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FREE, DEFAULT_SETTINGS, type ChoiceQuestion, type FreeQuestion, type Quiz, type Settings } from "../../shared/protocol.ts";
-import { answer, autoCloseAt, close, createRoom, join, MAX_PLAYERS, next, penalise, pick, place, standings, start, vote, voteCap, type Result, type Room } from "./room.ts";
+import { answer, autoCloseAt, close, createRoom, join, MAX_PLAYERS, judge, next, pick, standings, start, vote, voteCap, type Result, type Room } from "./room.ts";
 
 const quiz: Quiz = {
   title: "Test",
@@ -281,30 +281,48 @@ describe("free answer", () => {
     expect(voteCap(two, "Ann")).toBe(1);
   });
 
-  it("places strictly in the next free place, toggles, and confirm scores places and penalties", () => {
+  it("judge steps through the free places, the penalty and back, and confirm scores places and penalties", () => {
     let room = answered(playing({ prizes: [3, 2] }, "Ann", "Bob", "Cy", "Di"), { Ann: "a", Bob: "b", Cy: "c", Di: "d" });
-    room = unwrap(place(room, indexOf(room, "Ann")));
-    room = unwrap(place(room, indexOf(room, "Bob")));
-    expect(errorOf(place(room, indexOf(room, "Cy")))).toMatch(/Every prize/);
-    room = unwrap(place(room, indexOf(room, "Ann")));
-    room = unwrap(place(room, indexOf(room, "Cy")));
-    expect(errorOf(penalise(room, indexOf(room, "Cy")))).toMatch(/place back/);
-    room = unwrap(penalise(room, indexOf(room, "Di")));
-    expect(errorOf(place(room, indexOf(room, "Di")))).toMatch(/penalty back/);
+    const stateOf = (id: string) => {
+      const a = room.answers[indexOf(room, id)]!;
+      return a.penalised ? "x" : a.place;
+    };
+    room = unwrap(judge(room, indexOf(room, "Bob")));
+    room = unwrap(judge(room, indexOf(room, "Ann")));
+    expect([stateOf("Bob"), stateOf("Ann")]).toEqual([0, 1]);
+    room = unwrap(judge(room, indexOf(room, "Ann")));
+    expect(stateOf("Ann")).toBe("x");
+    room = unwrap(judge(room, indexOf(room, "Ann")));
+    expect(stateOf("Ann")).toBe(null);
+    room = unwrap(judge(room, indexOf(room, "Bob")));
+    room = unwrap(judge(room, indexOf(room, "Cy")));
+    expect([stateOf("Bob"), stateOf("Cy")]).toEqual([1, 0]);
+    room = unwrap(judge(room, indexOf(room, "Di")));
+    expect(stateOf("Di")).toBe("x");
     room = unwrap(next(room));
     expect(room.phase).toBe("reveal");
     expect(room.players.map((p) => [p.id, p.gain, p.score])).toEqual([["Ann", 0, 0], ["Bob", 2, 2], ["Cy", 3, 3], ["Di", -2, -2]]);
   });
 
-  it("a penalty closes the answer to votes but keeps its votes, and can be undone", () => {
+  it("without a penalty, judge goes from the last free place back to nothing", () => {
+    let room = answered(playing({ prizes: [3], penalty: 0 }, "Ann", "Bob"), { Ann: "a", Bob: "b" });
+    room = unwrap(judge(room, 0));
+    room = unwrap(judge(room, 0));
+    expect(room.answers[0]).toMatchObject({ place: null, penalised: false });
+  });
+
+  it("a penalised answer can still be voted for and keeps its votes", () => {
     let room = answered(playing({}, "Ann", "Bob", "Cy"), { Ann: "a", Bob: "b" });
+    room = unwrap(judge(room, indexOf(room, "Ann")));
+    room = unwrap(judge(room, indexOf(room, "Ann")));
+    room = unwrap(judge(room, indexOf(room, "Ann")));
+    room = unwrap(judge(room, indexOf(room, "Ann")));
+    expect(room.answers[indexOf(room, "Ann")]?.penalised).toBe(true);
     room = unwrap(vote(room, "Cy", indexOf(room, "Ann")));
-    room = unwrap(penalise(room, indexOf(room, "Ann")));
-    expect(errorOf(vote(room, "Cy", indexOf(room, "Ann")))).toMatch(/has a penalty/);
-    expect(errorOf(vote(room, "Cy", indexOf(room, "Bob")))).toMatch(/used all/);
-    room = unwrap(penalise(room, indexOf(room, "Ann")));
-    expect(room.answers[indexOf(room, "Ann")]).toMatchObject({ penalised: false, voters: ["Cy"] });
-    expect(errorOf(penalise(answered(playing({ penalty: 0 }, "Ann"), { Ann: "a" }), 0))).toMatch(/no penalty/);
+    room = unwrap(vote(room, "Cy", indexOf(room, "Bob")));
+    expect(room.answers[indexOf(room, "Bob")]?.voters).toEqual(["Cy"]);
+    room = unwrap(vote(room, "Cy", indexOf(room, "Ann")));
+    expect(room.answers[indexOf(room, "Ann")]).toMatchObject({ penalised: true, voters: ["Cy"] });
   });
 
   it("clears answers for the next question", () => {

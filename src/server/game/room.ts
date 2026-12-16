@@ -17,7 +17,7 @@ export type Player = {
   baseRank: number;
 };
 
-// A free question's answer after close. place: 0 for 1st; never shared, and never with a penalty.
+// A free question's answer after close. place: 0 for 1st; never shared, and never with a penalty. Players never see the penalty.
 export type Answer = { playerId: string; text: string; voters: string[]; place: number | null; penalised: boolean };
 
 // deadline: when the open question's timer runs out. closingAt: when "everyone has answered" closes it. Both in ms.
@@ -154,50 +154,38 @@ const setAnswerAt = (room: Room, index: number, change: Partial<Answer>): Room =
   answers: room.answers.map((a, i) => (i === index ? { ...a, ...change } : a)),
 });
 
-// Toggles a vote. A penalised answer keeps its votes, and its voters don't get them back. With a single vote, voting
-// for another answer moves it.
+// Toggles a vote. With a single vote, voting for another answer moves it. A penalty doesn't change voting.
 export const vote = (room: Room, playerId: string, index: number): Result => {
   const target = room.answers[index];
   if (!freeQuestion(room)) return fail("Voting is closed.");
   if (!room.players.some((p) => p.id === playerId)) return fail("You are not in this game.");
   if (!target) return fail("No such answer.");
   if (target.playerId === playerId) return fail("You can't vote for your own answer.");
-  if (target.penalised) return fail("That answer has a penalty.");
   if (target.voters.includes(playerId)) return ok(setAnswerAt(room, index, { voters: target.voters.filter((v) => v !== playerId) }));
   const cap = voteCap(room, playerId);
   const used = room.answers.flatMap((a, i) => (a.voters.includes(playerId) ? [i] : []));
   let next = room;
   if (used.length >= cap) {
     const only = used.length === 1 ? used[0]! : -1;
-    if (cap !== 1 || room.answers[only]?.penalised) return fail("You've used all your votes. Take one back first.");
+    if (cap !== 1) return fail("You've used all your votes. Take one back first.");
     next = setAnswerAt(room, only, { voters: room.answers[only]!.voters.filter((v) => v !== playerId) });
   }
   return ok(setAnswerAt(next, index, { voters: [...target.voters, playerId] }));
 };
 
-// The quizmaster's toggle: an answer takes the next free place, or gives its place back.
-export const place = (room: Room, index: number): Result => {
+// The quizmaster's one button: steps an answer through the places no other answer holds, then the penalty (if there is
+// one), then back to nothing.
+export const judge = (room: Room, index: number): Result => {
   const question = freeQuestion(room);
   const target = room.answers[index];
   if (!question) return fail("There is nothing to judge.");
   if (!target) return fail("No such answer.");
-  if (target.place !== null) return ok(setAnswerAt(room, index, { place: null }));
-  if (target.penalised) return fail("Take its penalty back first.");
+  if (target.penalised) return ok(setAnswerAt(room, index, { penalised: false }));
   const taken = new Set(room.answers.map((a) => a.place));
-  const free = question.prizes.findIndex((_, p) => !taken.has(p));
-  if (free === -1) return fail("Every prize is given. Take a place back first.");
-  return ok(setAnswerAt(room, index, { place: free }));
-};
-
-// The quizmaster's toggle: a penalised answer stays on every screen, marked, and takes no more votes.
-export const penalise = (room: Room, index: number): Result => {
-  const question = freeQuestion(room);
-  const target = room.answers[index];
-  if (!question) return fail("There is nothing to judge.");
-  if (!target) return fail("No such answer.");
-  if (question.penalty <= 0) return fail("This question has no penalty.");
-  if (target.place !== null) return fail("Take its place back first.");
-  return ok(setAnswerAt(room, index, { penalised: !target.penalised }));
+  const after = target.place ?? -1;
+  const free = question.prizes.findIndex((_, p) => p > after && !taken.has(p));
+  if (free !== -1) return ok(setAnswerAt(room, index, { place: free }));
+  return ok(setAnswerAt(room, index, { place: null, penalised: question.penalty > 0 }));
 };
 
 // Places and penalties score now; unused prizes aren't awarded.

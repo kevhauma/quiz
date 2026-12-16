@@ -6,7 +6,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { z } from "zod";
 import { MAX_REACTION_LENGTH, type ClientMessage } from "../shared/protocol.ts";
 import { config } from "./env.ts";
-import { answer, close, join, next, penalise, pick, place, start, vote } from "./game/room.ts";
+import { answer, close, join, judge, next, pick, start, vote } from "./game/room.ts";
 import { createLimiter } from "./rate-limit.ts";
 import {
   apply, broadcast, broadcastMessage, byCode, byDisplayToken, byRemoteToken, canControl, endLive, ended, isAvatar, isLive, playAgain, saveResult, send,
@@ -26,7 +26,7 @@ const ClientMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("pick"), option: z.number().int() }),
   z.object({ type: z.literal("answer"), text: z.string().max(500) }),
   z.object({ type: z.literal("vote"), answer: z.number().int() }),
-  z.object({ type: z.literal("judge"), verdict: z.enum(["place", "penalty"]), answer: z.number().int() }),
+  z.object({ type: z.literal("judge"), answer: z.number().int() }),
   z.object({ type: z.literal("react"), emoji: z.string().max(MAX_REACTION_LENGTH) }),
   z.object({ type: z.literal("host"), action: z.enum(["start", "close", "next", "end", "playAgain", "picture"]) }),
   z.object({ type: z.literal("mode"), mode: z.enum(["pc", "phone"]) }),
@@ -106,7 +106,6 @@ const handle = (live: Live, client: Client, message: ClientMessage) => {
   if (message.type !== "host" && message.type !== "mode" && message.type !== "judge") return;
   if (!canControl(live, client)) return send(client, { type: "error", message: "Only the quizmaster can do that." });
   if (message.type === "judge") {
-    const judge = message.verdict === "place" ? place : penalise;
     const result = judge(live.room, message.answer);
     return apply(live, client, result);
   }

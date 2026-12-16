@@ -72,7 +72,7 @@ export type View = {
   // Everyone has answered and "close when everyone has answered" is on: ms until the question closes.
   closingIn: number | null;
   // A free question at the vote: its answers, anonymous, in one shuffled order shared by every screen (the index is the
-  // answer's id). A penalised answer stays listed, marked. votes and place (0 = 1st): the quizmaster only. yours and
+  // answer's id). A penalised answer stays listed; only the TV and the remote see its penalty. votes and place (0 = 1st): the quizmaster only. yours and
   // voted: the player's own.
   answers: { text: string; penalised: boolean; votes: number | null; place: number | null; yours: boolean; voted: boolean }[] | null;
   // pickers: the avatars of the players who picked each option; null when the question reveals as bars (anonymous).
@@ -107,8 +107,8 @@ export type ClientMessage =
   | { type: "answer"; text: string }
   // Toggles your vote on the answer at this index.
   | { type: "vote"; answer: number }
-  // The quizmaster's toggles at the vote: give the answer the next free place, or penalise it. "next" confirms.
-  | { type: "judge"; verdict: "place" | "penalty"; answer: number }
+  // The quizmaster's button at the vote: steps the answer through the free places, the penalty and back. "next" confirms.
+  | { type: "judge"; answer: number }
   | { type: "react"; emoji: Reaction }
   | { type: "host"; action: "start" | "close" | "next" | "end" | "playAgain" | "picture" }
   | { type: "mode"; mode: Mode };

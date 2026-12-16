@@ -1,6 +1,6 @@
 // Shared building blocks. Game screens use the Broadway classes in broadway.css; home and the quizmaster screens
 // (Stage, Page, Button) use its .wk work-screen classes. Option numbers and colours are fixed by PRODUCT.md.
-export { optStyle, ordinal, signed, pointsLabel, scoreKind } from "./ui/format.ts";
+export { optStyle, ordinal, signed, pointsLabel, scoreKind, voteStamp } from "./ui/format.ts";
 export { Icon } from "./ui/icons.tsx";
 export { useReveal } from "./ui/useReveal.ts";
 export { useCurtain } from "./ui/useCurtain.ts";
