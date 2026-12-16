@@ -89,7 +89,7 @@ const joinPlayer = (live: Live, client: Client, nickname: string, avatar: string
   apply(live, client, result);
 };
 
-const handle = (live: Live, client: Client, message: ClientMessage) => {
+export const handle = (live: Live, client: Client, message: ClientMessage) => {
   if (message.type === "join") return joinPlayer(live, client, message.nickname, message.avatar);
   if (message.type === "pick") return client.playerId && apply(live, client, pick(live.room, client.playerId, message.option));
   if (message.type === "answer" || message.type === "vote") {
