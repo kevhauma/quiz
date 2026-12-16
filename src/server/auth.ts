@@ -9,6 +9,7 @@ export type User = { id: number; discord_id: string; display_name: string };
 const SESSION_COOKIE = "quiz_session";
 const STATE_COOKIE = "quiz_oauth_state";
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+const DISCORD_TIMEOUT_MS = 10_000;
 const cookie: CookieOptions = { httpOnly: true, secure: true, sameSite: "lax", path: "/" };
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -71,8 +72,11 @@ authRouter.get("/auth/discord/callback", async (req, res) => {
   res.clearCookie(STATE_COOKIE, cookie);
   if (typeof code !== "string" || typeof state !== "string" || !expected || state !== expected) return void fail(res, "Login failed.");
 
+  // One time budget for both calls; a timeout or network failure reads as a refused login.
+  const signal = AbortSignal.timeout(DISCORD_TIMEOUT_MS);
   const tokenResponse = await fetch("https://discord.com/api/oauth2/token", {
     method: "POST",
+    signal,
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       client_id: config.discordClientId,
@@ -81,12 +85,12 @@ authRouter.get("/auth/discord/callback", async (req, res) => {
       code,
       redirect_uri: discordRedirectUri(),
     }),
-  });
-  if (!tokenResponse.ok) return void fail(res, "Discord did not accept the login.");
+  }).catch(() => undefined);
+  if (!tokenResponse?.ok) return void fail(res, "Discord did not accept the login.");
   const { access_token } = (await tokenResponse.json()) as { access_token: string };
 
-  const meResponse = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: `Bearer ${access_token}` } });
-  if (!meResponse.ok) return void fail(res, "Could not read your Discord profile.");
+  const meResponse = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: `Bearer ${access_token}` }, signal }).catch(() => undefined);
+  if (!meResponse?.ok) return void fail(res, "Could not read your Discord profile.");
   const me = (await meResponse.json()) as { id: string; username: string; global_name?: string | null };
 
   const { id: userId } = db()
