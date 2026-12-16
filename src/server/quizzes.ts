@@ -57,7 +57,7 @@ const FreeQuestionInput = z.object({
   votes: z.union([z.literal(1), z.literal("prizes")]),
 });
 
-export const QuestionInput = z.discriminatedUnion("type", [ChoiceQuestionInput, FreeQuestionInput]);
+const QuestionInput = z.discriminatedUnion("type", [ChoiceQuestionInput, FreeQuestionInput]);
 
 export const QuizInput = z.object({
   title: z.string().trim().min(1, "Give the quiz a title.").max(100, "Keep the title to 100 characters."),

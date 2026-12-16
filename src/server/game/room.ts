@@ -2,7 +2,7 @@
 // The room manager (rooms.ts) holds the live copies and sends the results to the sockets.
 import { CLOSING_MS, MAX_ANSWER_LENGTH, type FreeQuestion, type Phase, type Quiz, type Standing } from "../../shared/protocol.ts";
 
-export type Player = {
+type Player = {
   id: string;
   nickname: string;
   avatar: string;

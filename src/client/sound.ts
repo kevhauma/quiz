@@ -32,7 +32,7 @@ const CUES = {
   allAnswered: [[659, 0, 0.12], [880, 0.1, 0.12], [1109, 0.2, 0.12], [1319, 0.3, 0.45, 0.22], [659, 0.3, 0.45, 0.12]],
 } satisfies Record<string, [number, number, number, number?][]>;
 
-export type Cue = keyof typeof CUES;
+type Cue = keyof typeof CUES;
 
 export const playCue = (name: Cue) => {
   const c = context();

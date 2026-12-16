@@ -16,7 +16,7 @@ export type Reaction = string;
 export const MAX_REACTIONS = 5;
 // UTF-16 units; the longest emoji (a ZWJ sequence with skin tones) is 15.
 export const MAX_REACTION_LENGTH = 16;
-export const DEFAULT_REACTIONS: Reaction[] = ["👏", "😂", "🔥", "❤️", "👎"];
+const DEFAULT_REACTIONS: Reaction[] = ["👏", "😂", "🔥", "❤️", "👎"];
 
 export type Option = { text: string; points: number };
 // timer: undefined follows the quiz setting, null is "no timer", a number overrides the length in seconds.

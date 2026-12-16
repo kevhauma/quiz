@@ -41,7 +41,7 @@ export const QuizSettings = ({ settings, onChange }: { settings: Settings; onCha
   );
 };
 
-export const Seconds = ({ value, label, onChange }: { value: number; label: string; onChange: (value: number) => void }) => (
+const Seconds = ({ value, label, onChange }: { value: number; label: string; onChange: (value: number) => void }) => (
   <span className="wk-secs">
     <input className="wk-in" type="number" step={1} min={10} max={600} aria-label={`${label} in seconds`} value={value} onChange={(e) => onChange(Number(e.target.value))} />
     seconds

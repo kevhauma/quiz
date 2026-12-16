@@ -4,7 +4,7 @@ import { Router, type CookieOptions, type RequestHandler } from "express";
 import { db } from "./db.ts";
 import { config, discordRedirectUri } from "./env.ts";
 
-export type User = { id: number; discord_id: string; display_name: string };
+type User = { id: number; discord_id: string; display_name: string };
 
 const SESSION_COOKIE = "quiz_session";
 const STATE_COOKIE = "quiz_oauth_state";
@@ -14,13 +14,13 @@ const cookie: CookieOptions = { httpOnly: true, secure: true, sameSite: "lax", p
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 
-export const readCookie = (header: string | undefined, name: string): string | undefined =>
+const readCookie = (header: string | undefined, name: string): string | undefined =>
   header
     ?.split(";")
     .map((part) => part.trim().split("="))
     .find(([key]) => key === name)?.[1];
 
-export const userFromCookie = (header: string | undefined): User | undefined => {
+const userFromCookie = (header: string | undefined): User | undefined => {
   const token = readCookie(header, SESSION_COOKIE);
   if (!token) return undefined;
   return db()
