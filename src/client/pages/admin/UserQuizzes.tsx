@@ -44,13 +44,19 @@ export default function UserQuizzes({ id }: { id: string }) {
                         <li key={i}>
                           <p>{question.text}</p>
                           {question.image && <img className="my-2 max-h-40" src={question.image.small ?? question.image.src} alt="" />}
-                          <ul className="wk-meta">
-                            {question.options.map((option, j) => (
-                              <li key={j}>
-                                {option.text} ({signed(option.points)})
-                              </li>
-                            ))}
-                          </ul>
+                          {question.type === "free" ? (
+                            <p className="wk-meta">
+                              Free answer: prizes {question.prizes.join(", ")}, penalty {question.penalty}
+                            </p>
+                          ) : (
+                            <ul className="wk-meta">
+                              {question.options.map((option, j) => (
+                                <li key={j}>
+                                  {option.text} ({signed(option.points)})
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                         </li>
                       ))}
                     </ol>

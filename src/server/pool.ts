@@ -4,9 +4,9 @@ import { Router } from "express";
 import { z } from "zod";
 import { currentUser, requireAdmin, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
-import { POOL_POINTS, type PoolQuestion, type Question } from "../shared/protocol.ts";
+import { POOL_POINTS, type ChoiceQuestion, type PoolQuestion } from "../shared/protocol.ts";
 import { ownImages, sweepImages } from "./images.ts";
-import { cleanup, invalid, parseId, QuestionInput } from "./quizzes.ts";
+import { cleanup, invalid, parseId, ChoiceQuestionInput } from "./quizzes.ts";
 import { createLimiter } from "./rate-limit.ts";
 
 const MAX_TAGS = 5;
@@ -14,13 +14,13 @@ const MAX_TAGS = 5;
 // A pool question is a quiz question's content only: no play settings, which a picked copy takes from its quiz, and
 // options marked right or partly right instead of points.
 export const PoolInput = z.object({
-  text: QuestionInput.shape.text,
+  text: ChoiceQuestionInput.shape.text,
   options: z
-    .array(z.object({ text: QuestionInput.shape.options.element.shape.text, answer: z.enum(["right", "partial"]).optional() }))
+    .array(z.object({ text: ChoiceQuestionInput.shape.options.element.shape.text, answer: z.enum(["right", "partial"]).optional() }))
     .min(2, "A question needs at least 2 options.")
     .max(16, "A question can have at most 16 options.")
     .refine((options) => options.some((option) => option.answer === "right"), "Mark at least one option right."),
-  image: QuestionInput.shape.image,
+  image: ChoiceQuestionInput.shape.image,
   tags: z
     .array(z.string().trim().toLowerCase().min(1, "Tags can't be empty.").max(30, "Keep tags to 30 characters."))
     .max(MAX_TAGS, `Use at most ${MAX_TAGS} tags.`)
@@ -28,7 +28,7 @@ export const PoolInput = z.object({
     .default([]),
 });
 
-export const toQuizQuestion = (question: PoolQuestion): Question => ({
+export const toQuizQuestion = (question: PoolQuestion): ChoiceQuestion => ({
   ...question,
   options: question.options.map(({ text, answer }) => ({ text, points: answer ? POOL_POINTS[answer] : 0 })),
 });

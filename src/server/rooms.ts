@@ -8,7 +8,9 @@ import type { Mode, Quiz, ServerMessage, View } from "../shared/protocol.ts";
 import { clearSessionCookie, currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
 import { config } from "./env.ts";
-import { autoCloseAt, close, standings, standingsShown, timerSeconds, type Result, type Room, createRoom } from "./game/room.ts";
+import {
+  answerPoints, autoCloseAt, close, hasAnswered, standings, standingsShown, timerSeconds, voteCap, type Answer, type Result, type Room, createRoom,
+} from "./game/room.ts";
 import { sweepImages } from "./images.ts";
 import { findQuiz } from "./quizzes.ts";
 
@@ -83,9 +85,36 @@ export const send = (client: Client, message: ServerMessage) => {
 
 export const canControl = (live: Live, client: Client) => client.role === "remote" || (client.role === "display" && live.mode === "pc");
 
+// A free question's reveal order: winners by place, then by votes, penalised answers last.
+const byResult = (a: Answer, b: Answer) =>
+  (a.place ?? Infinity) - (b.place ?? Infinity) || Number(a.penalised) - Number(b.penalised) || b.voters.length - a.voters.length;
+
+const freeReveal = (room: Room) => {
+  const question = room.quiz.questions[room.index];
+  if (room.phase !== "reveal" || question?.type !== "free") return [];
+  const sorted = room.answers.toSorted(byResult);
+  return sorted.map((a) => {
+    const author = room.players.find((p) => p.id === a.playerId);
+    return { text: a.text, points: answerPoints(question, a), count: a.voters.length, pickers: author ? [author.avatar] : [] };
+  });
+};
+
+const choiceReveal = (room: Room) => {
+  const question = room.quiz.questions[room.index];
+  if (room.phase !== "reveal" || !question || question.type === "free") return [];
+  return question.options.map((o, i) => {
+    const pickers = room.players.filter((p) => p.pick === i).map((p) => p.avatar);
+    // Bars: anonymous for everyone, the remote included.
+    return { text: o.text, points: o.points, count: pickers.length, pickers: question.reveal === "bars" ? null : pickers };
+  });
+};
+
 export const viewFor = (live: Live, client: Client): View => {
   const { room } = live;
   const question = room.quiz.questions[room.index];
+  const free = question?.type === "free" ? question : null;
+  const control = canControl(live, client);
+  const revealed = free ? freeReveal(room) : choiceReveal(room);
   const connected = new Set([...live.clients].map((c) => c.playerId));
   const ranked = standingsShown(room) || room.phase === "podium" ? standings(room.players) : null;
   const me = client.playerId ? room.players.find((p) => p.id === client.playerId) : undefined;
@@ -101,33 +130,40 @@ export const viewFor = (live: Live, client: Client): View => {
     total: room.quiz.questions.length,
     joinUrl: `${config.publicUrl}/join/${live.code}`,
     avatars,
-    players: room.players.map((p) => ({ id: p.id, nickname: p.nickname, avatar: p.avatar, answered: p.pick !== null, connected: connected.has(p.id) })),
+    players: room.players.map((p) => ({ id: p.id, nickname: p.nickname, avatar: p.avatar, answered: hasAnswered(p), connected: connected.has(p.id) })),
     question:
-      question && (room.phase === "picture" || room.phase === "question" || room.phase === "reveal")
-        ? { text: question.text, options: question.options.map((o) => o.text), image: question.image ?? null }
+      question && (room.phase === "picture" || room.phase === "question" || room.phase === "vote" || room.phase === "reveal")
+        ? {
+            text: question.text,
+            options: question.type === "free" ? revealed.map((o) => o.text) : question.options.map((o) => o.text),
+            image: question.image ?? null,
+            free: free && { prizes: free.prizes, penalty: free.penalty },
+          }
         : null,
     fullPicture: room.phase === "picture" || (live.fullPicture && (room.phase === "question" || room.phase === "reveal")),
     // The TV preloads the next question's picture during the reveal.
     nextImage: client.role === "display" && (room.phase === "reveal" || room.phase === "standings") ? (room.quiz.questions[room.index + 1]?.image?.src ?? null) : null,
     timer: room.phase === "question" && room.deadline !== null && seconds !== null ? { seconds, endsIn: room.deadline - now } : null,
     closingIn: room.phase === "question" && room.closingAt !== null ? room.closingAt - now : null,
-    reveal:
-      question && room.phase === "reveal"
-        ? {
-            options: question.options.map((o, i) => {
-              const pickers = room.players.filter((p) => p.pick === i).map((p) => p.avatar);
-              // Bars: anonymous for everyone, the remote included.
-              return { text: o.text, points: o.points, count: pickers.length, pickers: question.reveal === "bars" ? null : pickers };
-            }),
-          }
+    answers:
+      free && room.phase === "vote"
+        ? room.answers.map((a) => ({
+            text: a.text,
+            penalised: a.penalised,
+            votes: control ? a.voters.length : null,
+            place: control ? a.place : null,
+            yours: a.playerId === client.playerId,
+            voted: !!client.playerId && a.voters.includes(client.playerId),
+          }))
         : null,
+    reveal: question && room.phase === "reveal" ? { options: revealed } : null,
     standings: standingsShown(room) ? ranked : null,
     podium: room.phase === "podium" ? ranked : null,
     you:
       client.role === "player"
-        ? { id: me?.id ?? null, pick: me?.pick ?? null, gain: me?.gain ?? 0, score: me?.score ?? 0, standing: ranked?.find((s) => s.id === me?.id) ?? null }
+        ? { id: me?.id ?? null, pick: me?.pick ?? null, answer: me?.answer ?? null, voteCap: me ? voteCap(room, me.id) : 0, gain: me?.gain ?? 0, score: me?.score ?? 0, standing: ranked?.find((s) => s.id === me?.id) ?? null }
         : null,
-    control: canControl(live, client) ? { canStart: room.players.length > 0, canPlayAgain: live.quizId !== undefined } : null,
+    control: control ? { canStart: room.players.length > 0, canPlayAgain: live.quizId !== undefined } : null,
     remoteUrl: client.role === "display" && live.mode === "phone" && !remoteConnected ? `${config.publicUrl}/remote/${live.remoteToken}` : null,
     reactions: room.quiz.settings.reactions,
   };

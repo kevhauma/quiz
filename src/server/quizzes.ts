@@ -24,8 +24,16 @@ const reaction = z
 
 const seconds = z.number().int("Use whole seconds.").min(10, "A timer runs at least 10 seconds.").max(600, "A timer runs at most 600 seconds.");
 
-export const QuestionInput = z.object({
+const questionBase = {
   text: z.string().trim().min(1, "Write the question.").max(300, "Keep the question to 300 characters."),
+  timer: seconds.nullable().optional(),
+  standingsAfter: z.boolean().optional(),
+  image: z.object({ src: imageUrl, small: imageUrl.optional() }).optional(),
+};
+
+export const ChoiceQuestionInput = z.object({
+  ...questionBase,
+  type: z.literal("choice").optional(),
   options: z
     .array(
       z.object({
@@ -35,12 +43,21 @@ export const QuestionInput = z.object({
     )
     .min(2, "A question needs at least 2 options.")
     .max(16, "A question can have at most 16 options."),
-  timer: seconds.nullable().optional(),
-  standingsAfter: z.boolean().optional(),
   reveal: z.enum(["avatars", "bars"]).optional(),
   shuffle: z.boolean().optional(),
-  image: z.object({ src: imageUrl, small: imageUrl.optional() }).optional(),
 });
+
+const wholePoints = z.number().int("Points must be a whole number.").min(0, "Points go down to 0.").max(1000, "Points go up to 1000.");
+
+const FreeQuestionInput = z.object({
+  ...questionBase,
+  type: z.literal("free"),
+  prizes: z.array(wholePoints).min(1, "Give at least one prize.").max(16, "Give at most 16 prizes."),
+  penalty: wholePoints,
+  votes: z.union([z.literal(1), z.literal("prizes")]),
+});
+
+export const QuestionInput = z.discriminatedUnion("type", [ChoiceQuestionInput, FreeQuestionInput]);
 
 export const QuizInput = z.object({
   title: z.string().trim().min(1, "Give the quiz a title.").max(100, "Keep the title to 100 characters."),

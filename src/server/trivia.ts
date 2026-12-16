@@ -1,20 +1,20 @@
 // Quick quiz: a live game from questions fetched from Open Trivia DB on the spot, with no saved quiz.
 import { Router } from "express";
 import { z } from "zod";
-import type { Question } from "../shared/protocol.ts";
+import type { ChoiceQuestion } from "../shared/protocol.ts";
 import { MAX_POINTS, POINTS_STEP, TRIVIA_CATEGORIES, TRIVIA_DIFFICULTIES, type DifficultyPoints, type TriviaDifficulty } from "../shared/trivia.ts";
 import { currentUser, requireUser } from "./auth.ts";
 import { pastGames, QuizInput } from "./quizzes.ts";
 import { createLive, endLive, ended, links, liveFor } from "./rooms.ts";
 
 type Trivia = { type: string; difficulty: string; question: string; correct_answer: string; incorrect_answers: string[] };
-type Fetched = { ok: true; questions: Question[] } | { ok: false; error: string };
+type Fetched = { ok: true; questions: ChoiceQuestion[] } | { ok: false; error: string };
 
 const decode = (text: string) => Buffer.from(text, "base64").toString("utf8");
 
 // The room shuffles multiple choice once per game; true/false keeps True before False.
 // points: what a correct answer scores at each difficulty.
-export const toQuestion = (trivia: Trivia, points: DifficultyPoints): Question => {
+export const toQuestion = (trivia: Trivia, points: DifficultyPoints): ChoiceQuestion => {
   const correct = decode(trivia.correct_answer);
   const wrong = trivia.incorrect_answers.map(decode);
   const difficulty = decode(trivia.difficulty) as TriviaDifficulty;

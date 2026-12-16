@@ -280,3 +280,15 @@
 .mq-timebar { position: absolute; top: .55cqw; left: 3.4cqw; right: 3.4cqw; height: 1.3cqw; z-index: 4; overflow: hidden; border-radius: 99px; background: rgba(0,0,0,.5); box-shadow: inset 0 0 0 .14cqw var(--color-gold-dk); }
 .mq-timebar i { display: block; height: 100%; border-radius: inherit; transform-origin: 0 50%; background: linear-gradient(var(--color-gold-lt), var(--color-gold)); box-shadow: 0 0 .8cqw rgba(255,211,107,.8); transition: transform .25s linear, background-color .3s; }
 .mq-timebar.low i { background: linear-gradient(#ff9a8e, #c71f30); box-shadow: 0 0 .8cqw rgba(255,90,80,.8); }
+
+/* Free answer: a hint where the answers would be, and the vote (with the quizmaster's controls in PC control) */
+.mq-free-hint { flex: 1; display: grid; place-items: center; margin: 0; font-size: 2.4em; letter-spacing: .12em; text-transform: uppercase; color: var(--color-ink-dim); }
+.stage.vote > .mq-tix { margin-bottom: 5.6cqw; }
+.has-bar .stage.vote > .mq-tix { margin-bottom: 1.4cqw; }
+/* The quizmaster's controls leave less room: smaller text that only breaks between words */
+.mq-vote.judging .tix { font-size: 1.8em; }
+.mq-vote.judging .txt { overflow-wrap: break-word; }
+.mq-vote .judge { flex: none; display: flex; align-items: center; gap: .6cqw; font-family: var(--font-sans); font-size: .55em; letter-spacing: .06em; }
+.mq-vote .judge .mq-btn { height: 2.6cqw; background: rgba(0,0,0,.35); }
+.mq-vote .judge .mq-btn[aria-pressed=true] { color: var(--color-tink); background: linear-gradient(var(--color-gold-lt), var(--color-gold)); }
+.mq-vote .minus { flex: none; padding: .4cqw 1.2cqw .2cqw; border-radius: 99px; background: radial-gradient(circle at 38% 30%, #ff9a8e, #c71f30 60%, #7a0a16); color: #fff; font-size: .8em; }

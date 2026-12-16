@@ -6,7 +6,7 @@ import { QuestionSign } from "./QuestionSign.tsx";
 export const QuestionStage = ({ view }: { view: View }) => (
   <>
     <QuestionSign view={view} />
-    <Answers view={view} />
+    {view.question?.free ? <p className="mq-free-hint">Type your answer on your phone</p> : <Answers view={view} />}
     <Cast view={view} />
   </>
 );

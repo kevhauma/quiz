@@ -6,6 +6,13 @@ import { QuestionSign } from "./QuestionSign.tsx";
 export const RevealStage = ({ view }: { view: View }) => {
   if (!view.reveal) return null;
   const count = view.question?.options.length ?? 0;
+  if (view.question?.free && count === 0)
+    return (
+      <>
+        <QuestionSign view={view} />
+        <p className="mq-free-hint">No answers</p>
+      </>
+    );
   // The quiz hides the leaderboard at the reveal: the answers alone, full width.
   if (!view.standings)
     return (

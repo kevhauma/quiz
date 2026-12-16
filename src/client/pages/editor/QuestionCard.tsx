@@ -1,8 +1,18 @@
 import { Button, Icon } from "../../ui.tsx";
+import { FreeFields } from "./FreeFields.tsx";
+import { PictureField } from "./PictureField.tsx";
 import { pointsScore, pointsSeal } from "./PointsSeal.tsx";
 import { QuestionFields } from "./QuestionFields.tsx";
 import { Seconds } from "./QuizSettings.tsx";
-import type { Question } from "../../../shared/protocol.ts";
+import { blankQuestion } from "./helpers.ts";
+import { DEFAULT_FREE, type Question } from "../../../shared/protocol.ts";
+
+// Switching type keeps the text, picture, timer and checkpoint; options or prizes start over.
+const switchType = (question: Question, type: string): Question => {
+  const { text, image, timer, standingsAfter } = question;
+  const kept = { text, image, timer, standingsAfter };
+  return type === "free" ? { ...kept, type: "free", ...DEFAULT_FREE, prizes: [...DEFAULT_FREE.prizes] } : { ...blankQuestion(), ...kept };
+};
 
 // One question's panel: its content (QuestionFields) and the question-level play settings.
 export const QuestionCard = ({ question, index, total, defaultTimer, onChange, onMoveUp, onMoveDown, onDuplicate, onDelete }: {
@@ -25,8 +35,23 @@ export const QuestionCard = ({ question, index, total, defaultTimer, onChange, o
         <Button icon aria-label="Duplicate" disabled={total >= 100} onClick={onDuplicate}>{Icon.copy}</Button>
         <Button icon aria-label="Delete" disabled={total <= 1} onClick={onDelete}>{Icon.trash}</Button>
       </div>
-      <QuestionFields question={question} index={index} newOption={{ text: "", points: 0 }} seal={pointsSeal} score={pointsScore} onChange={onChange} />
+      {question.type === "free" ? (
+        <>
+          <textarea className="wk-qtext" aria-label={`Question ${index + 1}`} rows={2} maxLength={300} placeholder="Question" value={question.text} onChange={(e) => onChange({ ...question, text: e.target.value })} />
+          <PictureField image={question.image} index={index} onChange={(image) => onChange({ ...question, image })} />
+          <FreeFields question={question} index={index} onChange={onChange} />
+        </>
+      ) : (
+        <QuestionFields question={question} index={index} newOption={{ text: "", points: 0 }} seal={pointsSeal} score={pointsScore} onChange={onChange} />
+      )}
       <div className="wk-fields">
+        <label className="wk-field">
+          Answers
+          <select className="wk-in" aria-label={`Question ${index + 1} answers`} value={question.type ?? "choice"} onChange={(e) => onChange(switchType(question, e.target.value))}>
+            <option value="choice">Choices</option>
+            <option value="free">Free answer</option>
+          </select>
+        </label>
         <label className="wk-field">
           Timer
           <select
@@ -41,17 +66,21 @@ export const QuestionCard = ({ question, index, total, defaultTimer, onChange, o
           </select>
         </label>
         {typeof question.timer === "number" && <Seconds value={question.timer} label={`Question ${index + 1} timer`} onChange={(timer) => onChange({ ...question, timer })} />}
-        <label className="wk-field">
-          Reveal
-          <select className="wk-in" aria-label={`Question ${index + 1} reveal`} value={question.reveal ?? "avatars"} onChange={(e) => onChange({ ...question, reveal: e.target.value === "bars" ? "bars" : undefined })}>
-            <option value="avatars">Avatars</option>
-            <option value="bars">Bars (anonymous)</option>
-          </select>
-        </label>
-        <label className="wk-check">
-          <input type="checkbox" checked={!!question.shuffle} onChange={(e) => onChange({ ...question, shuffle: e.target.checked || undefined })} />
-          Shuffle options
-        </label>
+        {question.type !== "free" && (
+          <>
+            <label className="wk-field">
+              Reveal
+              <select className="wk-in" aria-label={`Question ${index + 1} reveal`} value={question.reveal ?? "avatars"} onChange={(e) => onChange({ ...question, reveal: e.target.value === "bars" ? "bars" : undefined })}>
+                <option value="avatars">Avatars</option>
+                <option value="bars">Bars (anonymous)</option>
+              </select>
+            </label>
+            <label className="wk-check">
+              <input type="checkbox" checked={!!question.shuffle} onChange={(e) => onChange({ ...question, shuffle: e.target.checked || undefined })} />
+              Shuffle options
+            </label>
+          </>
+        )}
       </div>
     </li>
   );

@@ -5,6 +5,7 @@ export const primaryAction = (view: View): { action: "start" | "close" | "next" 
   view.phase === "lobby" ? { action: "start", label: "Start", disabled: !view.control?.canStart }
   : view.phase === "picture" ? { action: "next", label: "Open answers" }
   : view.phase === "question" ? { action: "close", label: "Close question" }
+  : view.phase === "vote" ? { action: "next", label: "Confirm winners" }
   : view.phase === "reveal" || view.phase === "standings" ? { action: "next", label: view.index + 1 >= view.total ? "Podium" : "Next" }
   : view.phase === "podium" && view.control?.canPlayAgain ? { action: "playAgain", label: "Play again" }
   : null;

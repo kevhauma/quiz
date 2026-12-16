@@ -19,7 +19,7 @@ export const Answers = ({ view }: { view: View }) => {
             <span className={`txt ${text.length > 40 ? "long" : ""}`}>{text}</span>
             {result?.pickers && (
               <>
-                <span className="picks" aria-label={`${result.count} picked this`}>
+                <span className="picks" aria-label={view.question?.free ? `${result.count} votes` : `${result.count} picked this`}>
                   {result.pickers.map((file, n) => (
                     <Avatar key={n} file={file} />
                   ))}

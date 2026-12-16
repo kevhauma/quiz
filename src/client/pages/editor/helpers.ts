@@ -7,6 +7,8 @@ export const describe = (path: string) =>
   path
     .replace(/^questions\.(\d+)/, (_, q) => `Question ${Number(q) + 1}`)
     .replace(/\.options\.(\d+)/, (_, o) => `, option ${Number(o) + 1}`)
+    .replace(/\.prizes\.(\d+)$/, (_, p) => `, prize ${Number(p) + 1}`)
+    .replace(/\.(prizes|penalty|votes)$/, ", $1")
     .replace(/\.(text|points|options)$/, "")
     .replace(/^settings\.timer$/, "Timer")
     .replace(/^settings\.reactions(\.\d+)?$/, "Reactions")

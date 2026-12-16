@@ -13,6 +13,7 @@ import { ReconnectingFlag } from "./ReconnectingFlag.tsx";
 import { RevealStage } from "./RevealStage.tsx";
 import { SoundButton } from "./SoundButton.tsx";
 import { StandingsStage } from "./StandingsStage.tsx";
+import { VoteStage } from "./VoteStage.tsx";
 
 export const Stage = ({ view, send, error, connected, floats }: { view: View; send: (m: ClientMessage) => void; error: string | null; connected: boolean; floats: { id: number; emoji: string; x: number }[] }) => {
   const reveal = useReveal(view.phase === "reveal" || view.phase === "standings" ? `${view.phase}:${view.index}` : null);
@@ -58,12 +59,12 @@ export const Stage = ({ view, send, error, connected, floats }: { view: View; se
     playCue(answered === view.players.length ? "allAnswered" : "answer");
   }, [answered]);
 
-  const count = view.question?.options.length ?? 0;
+  const count = view.phase === "vote" ? (view.answers?.length ?? 0) : (view.question?.options.length ?? 0);
   // The small picture sits left of the answers, which then take the narrower two-column signs.
-  const withPicture = !!view.question?.image && (view.phase === "question" || (view.phase === "reveal" && !view.standings));
+  const withPicture = !!view.question?.image && (view.phase === "question" || view.phase === "vote" || (view.phase === "reveal" && !view.standings));
   const size =
     view.phase === "reveal" && view.standings ? "compact"
-    : view.phase !== "question" && view.phase !== "reveal" ? ""
+    : view.phase !== "question" && view.phase !== "vote" && view.phase !== "reveal" ? ""
     : count > 12 ? "tight many"
     : count > 6 || withPicture ? "compact many"
     : "";
@@ -75,6 +76,7 @@ export const Stage = ({ view, send, error, connected, floats }: { view: View; se
           <div className={`stage ${view.phase} ${size} ${withPicture ? "with-pic" : ""}`}>
             {view.phase === "lobby" && <Lobby view={view} />}
             {view.phase === "question" && <QuestionStage view={view} />}
+            {view.phase === "vote" && <VoteStage view={view} send={send} />}
             {view.phase === "reveal" && view.reveal && <RevealStage view={view} />}
             {view.phase === "standings" && <StandingsStage view={view} />}
             {view.phase === "podium" && <Podium view={view} />}

@@ -5,6 +5,7 @@ import { Centered, GoneScreen, Link, PhonePage, primaryAction, Standings } from 
 import { LobbyMini } from "./LobbyMini.tsx";
 import { QuestionMini } from "./QuestionMini.tsx";
 import { StickyControls } from "./StickyControls.tsx";
+import { VoteMini } from "./VoteMini.tsx";
 
 export default function Remote({ token }: { token: string }) {
   const { view, error, gone, connected, send } = useRoom(() => ({ type: "hello", role: "remote", token }));
@@ -32,6 +33,7 @@ export default function Remote({ token }: { token: string }) {
       <section className="mq-mini">
         {view.phase === "lobby" && <LobbyMini players={view.players} />}
         {(view.phase === "picture" || view.phase === "question" || view.phase === "reveal") && <QuestionMini view={view} answered={answered} />}
+        {view.phase === "vote" && <VoteMini view={view} send={send} />}
         {view.phase === "standings" && <p className="meta">Standings after question {view.index + 1} of {view.total}</p>}
       </section>
       {view.standings && <Standings rows={view.standings} />}

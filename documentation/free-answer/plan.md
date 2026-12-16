@@ -1,6 +1,6 @@
 # Free answer — plan
 
-Designed 2026-12-15 in a grilling session. Not started.
+Designed 2026-12-15 in a grilling session. Implemented 2026-12-16.
 
 A question type where players type their own answer, everyone votes on the answers, and the quizmaster picks the winners.
 
@@ -37,7 +37,7 @@ A question type where players type their own answer, everyone votes on the answe
   - Votes can change until the quizmaster confirms.
 - **Counts:** only the quizmaster sees the vote counts. That's the remote in phone control, and the TV in PC control (accepted).
 - **Picking:** the quizmaster taps an answer to give it the next free place, and taps again to remove it. Places are strict, never shared. "Confirm" moves to `reveal`, and confirming with fewer winners than prizes (even zero) is fine. Unused prizes aren't awarded.
-- **Penalty:** the quizmaster can penalise an answer, which hides it from the TV and phones right away. Its votes stay as they are: no refunds, and voters don't get them back. The author's phone shows it as hidden. A penalty and a place exclude each other. The quizmaster can undo a penalty until confirm.
+- **Penalty:** the quizmaster can penalise an answer. It stays on the TV and phones for everyone, showing its −penalty, and takes no new votes. Its votes stay as they are: no refunds, and voters don't get them back. A penalty and a place exclude each other. The quizmaster can undo a penalty until confirm.
 
 ### reveal
 

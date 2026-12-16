@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, type Quiz, type Settings } from "../../shared/protocol.ts";
-import { autoCloseAt, close, createRoom, join, MAX_PLAYERS, next, pick, standings, start, type Result, type Room } from "./room.ts";
+import { DEFAULT_FREE, DEFAULT_SETTINGS, type ChoiceQuestion, type FreeQuestion, type Quiz, type Settings } from "../../shared/protocol.ts";
+import { answer, autoCloseAt, close, createRoom, join, MAX_PLAYERS, next, penalise, pick, place, standings, start, vote, voteCap, type Result, type Room } from "./room.ts";
 
 const quiz: Quiz = {
   title: "Test",
@@ -207,17 +207,110 @@ describe("pictures", () => {
 
 describe("shuffle", () => {
   const options = ["A", "B", "C", "D"].map((text, i) => ({ text, points: i }));
-  const order = (room: Room) => room.quiz.questions[0]!.options.map((o) => o.text).join("");
+  const optionsOf = (room: Room) => (room.quiz.questions[0] as ChoiceQuestion).options;
+  const order = (room: Room) => optionsOf(room).map((o) => o.text).join("");
 
   it("keeps the order unless the question shuffles", () => {
     expect(order(createRoom({ ...quiz, questions: [{ text: "Q", options }] }))).toBe("ABCD");
   });
 
   it("reorders the options, keeping each option's points", () => {
-    const shuffling: Quiz = { ...quiz, questions: [{ text: "Q", options, shuffle: true }] };
+    const question: ChoiceQuestion = { text: "Q", options, shuffle: true };
+    const shuffling: Quiz = { ...quiz, questions: [question] };
     const rooms = Array.from({ length: 50 }, () => createRoom(shuffling));
     expect(rooms.some((room) => order(room) !== "ABCD")).toBe(true);
-    for (const room of rooms) expect(room.quiz.questions[0]!.options.toSorted((a, b) => a.points - b.points)).toEqual(options);
-    expect(shuffling.questions[0]!.options).toBe(options);
+    for (const room of rooms) expect(optionsOf(room).toSorted((a, b) => a.points - b.points)).toEqual(options);
+    expect(question.options).toBe(options);
+  });
+});
+
+describe("free answer", () => {
+  const freeQuiz = (free: Partial<FreeQuestion> = {}): Quiz => ({
+    ...quiz,
+    questions: [{ type: "free", text: "Name a fruit", ...DEFAULT_FREE, prizes: [...DEFAULT_FREE.prizes], ...free }, quiz.questions[1]!],
+  });
+  const playing = (free: Partial<FreeQuestion> = {}, ...names: string[]) =>
+    unwrap(start(names.reduce((room, name, i) => unwrap(join(room, { id: name, nickname: name, avatar: `a${i}` })), createRoom(freeQuiz(free)))));
+  const answered = (room: Room, answers: Record<string, string>) =>
+    unwrap(close(Object.entries(answers).reduce((r, [id, text]) => unwrap(answer(r, id, text)), room)));
+  const indexOf = (room: Room, playerId: string) => room.answers.findIndex((a) => a.playerId === playerId);
+
+  it("takes the last trimmed answer, treats blank as none and caps the length", () => {
+    let room = playing({}, "Ann", "Bob");
+    room = unwrap(answer(room, "Ann", "  pear "));
+    expect(room.players[0]?.answer).toBe("pear");
+    room = unwrap(answer(room, "Ann", "   "));
+    expect(room.players[0]?.answer).toBeNull();
+    expect(errorOf(answer(room, "Ann", "x".repeat(81)))).toMatch(/80/);
+    expect(errorOf(pick(room, "Ann", 0))).toMatch(/Type your answer/);
+  });
+
+  it("starts the closing countdown once everyone has answered", () => {
+    let room = unwrap(start(withSettings({ ...createRoom(freeQuiz()), players: withPlayers("Ann").players }, { closeOnAllAnswered: true }), 0));
+    room = unwrap(answer(room, "Ann", "pear", 500));
+    expect(autoCloseAt(room)).toBe(3500);
+  });
+
+  it("closes to the vote, or with no answers straight to the reveal", () => {
+    const room = answered(playing({}, "Ann", "Bob", "Cy"), { Ann: "pear", Bob: "fig" });
+    expect(room.phase).toBe("vote");
+    expect(room.answers.map((a) => a.text).toSorted()).toEqual(["fig", "pear"]);
+    const empty = answered(playing({}, "Ann"), {});
+    expect([empty.phase, empty.answers]).toEqual(["reveal", []]);
+  });
+
+  it("votes: never your own, one per answer, toggled, capped, and a single vote moves", () => {
+    let room = answered(playing({}, "Ann", "Bob", "Cy"), { Ann: "pear", Bob: "fig" });
+    expect(errorOf(vote(room, "Ann", indexOf(room, "Ann")))).toMatch(/own answer/);
+    room = unwrap(vote(room, "Cy", indexOf(room, "Ann")));
+    room = unwrap(vote(room, "Cy", indexOf(room, "Bob")));
+    expect(room.answers.map((a) => [a.playerId, a.voters])).toContainEqual(["Bob", ["Cy"]]);
+    expect(room.answers.map((a) => [a.playerId, a.voters])).toContainEqual(["Ann", []]);
+    room = unwrap(vote(room, "Cy", indexOf(room, "Bob")));
+    expect(room.answers.every((a) => a.voters.length === 0)).toBe(true);
+    expect(errorOf(vote(room, "Cy", 5))).toMatch(/No such answer/);
+  });
+
+  it("with one vote per prize, caps at the other answers and refuses past the cap", () => {
+    let room = answered(playing({ votes: "prizes", prizes: [3, 2] }, "Ann", "Bob", "Cy", "Di"), { Ann: "a", Bob: "b", Cy: "c" });
+    expect([voteCap(room, "Ann"), voteCap(room, "Di")]).toEqual([2, 2]);
+    room = unwrap(vote(room, "Di", indexOf(room, "Ann")));
+    room = unwrap(vote(room, "Di", indexOf(room, "Bob")));
+    expect(errorOf(vote(room, "Di", indexOf(room, "Cy")))).toMatch(/used all/);
+    const two = answered(playing({ votes: "prizes", prizes: [3, 2, 1] }, "Ann", "Bob"), { Ann: "a", Bob: "b" });
+    expect(voteCap(two, "Ann")).toBe(1);
+  });
+
+  it("places strictly in the next free place, toggles, and confirm scores places and penalties", () => {
+    let room = answered(playing({ prizes: [3, 2] }, "Ann", "Bob", "Cy", "Di"), { Ann: "a", Bob: "b", Cy: "c", Di: "d" });
+    room = unwrap(place(room, indexOf(room, "Ann")));
+    room = unwrap(place(room, indexOf(room, "Bob")));
+    expect(errorOf(place(room, indexOf(room, "Cy")))).toMatch(/Every prize/);
+    room = unwrap(place(room, indexOf(room, "Ann")));
+    room = unwrap(place(room, indexOf(room, "Cy")));
+    expect(errorOf(penalise(room, indexOf(room, "Cy")))).toMatch(/place back/);
+    room = unwrap(penalise(room, indexOf(room, "Di")));
+    expect(errorOf(place(room, indexOf(room, "Di")))).toMatch(/penalty back/);
+    room = unwrap(next(room));
+    expect(room.phase).toBe("reveal");
+    expect(room.players.map((p) => [p.id, p.gain, p.score])).toEqual([["Ann", 0, 0], ["Bob", 2, 2], ["Cy", 3, 3], ["Di", -2, -2]]);
+  });
+
+  it("a penalty closes the answer to votes but keeps its votes, and can be undone", () => {
+    let room = answered(playing({}, "Ann", "Bob", "Cy"), { Ann: "a", Bob: "b" });
+    room = unwrap(vote(room, "Cy", indexOf(room, "Ann")));
+    room = unwrap(penalise(room, indexOf(room, "Ann")));
+    expect(errorOf(vote(room, "Cy", indexOf(room, "Ann")))).toMatch(/has a penalty/);
+    expect(errorOf(vote(room, "Cy", indexOf(room, "Bob")))).toMatch(/used all/);
+    room = unwrap(penalise(room, indexOf(room, "Ann")));
+    expect(room.answers[indexOf(room, "Ann")]).toMatchObject({ penalised: false, voters: ["Cy"] });
+    expect(errorOf(penalise(answered(playing({ penalty: 0 }, "Ann"), { Ann: "a" }), 0))).toMatch(/no penalty/);
+  });
+
+  it("clears answers for the next question", () => {
+    let room = answered(playing({}, "Ann", "Bob"), { Ann: "a" });
+    room = unwrap(next(unwrap(next(room))));
+    expect([room.phase, room.index, room.answers, room.players[0]?.answer]).toEqual(["question", 1, [], null]);
+    expect(errorOf(vote(room, "Bob", 0))).toMatch(/closed/);
   });
 });

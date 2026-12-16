@@ -3,7 +3,8 @@
 // No zod here: the client bundles this file. The server validates ClientMessage in socket.ts.
 
 // picture: a picture question's fullscreen picture step, before its answers open.
-export type Phase = "lobby" | "picture" | "question" | "reveal" | "standings" | "podium";
+// vote: a free question's answers, closed and shown for everyone to vote on while the quizmaster picks the winners.
+export type Phase = "lobby" | "picture" | "question" | "vote" | "reveal" | "standings" | "podium";
 export type Mode = "pc" | "phone";
 
 // The fixed countdown after the last player answers (PLAN § Timer).
@@ -24,7 +25,15 @@ export type Option = { text: string; points: number };
 // shuffle: the options are shown in a new random order each game.
 // image: an uploaded picture (src, plus a copy of at most 1920px as small) or an http(s) link (src only).
 export type Image = { src: string; small?: string };
-export type Question = { text: string; options: Option[]; timer?: number | null; standingsAfter?: boolean; reveal?: "avatars" | "bars"; shuffle?: boolean; image?: Image };
+type QuestionBase = { text: string; timer?: number | null; standingsAfter?: boolean; image?: Image };
+export type ChoiceQuestion = QuestionBase & { type?: "choice"; options: Option[]; reveal?: "avatars" | "bars"; shuffle?: boolean };
+// A free answer: players type their own answer, everyone votes, the quizmaster places the winners.
+// prizes: points for 1st, 2nd, 3rd…, so its length is how many can win. penalty: taken off a penalised answer (0: none).
+// votes: one per player, or one per prize.
+export type FreeQuestion = QuestionBase & { type: "free"; prizes: number[]; penalty: number; votes: 1 | "prizes" };
+export type Question = ChoiceQuestion | FreeQuestion;
+export const MAX_ANSWER_LENGTH = 80;
+export const DEFAULT_FREE = { prizes: [3, 2, 1], penalty: 2, votes: 1 } as const satisfies Pick<FreeQuestion, "prizes" | "penalty" | "votes">;
 // A public pool question: a quiz question's content without play settings, and options marked right or partly right
 // (no answer is wrong) instead of points. A copy picked into a quiz scores them POOL_POINTS, and 0.
 export type PoolAnswer = "right" | "partial";
@@ -51,7 +60,9 @@ export type View = {
   avatars: string[];
   players: { id: string; nickname: string; avatar: string; answered: boolean; connected: boolean }[];
   // image: src is the original; small (uploads only) is a copy of at most 1920px for phones.
-  question: { text: string; options: string[]; image: { src: string; small?: string } | null } | null;
+  // free: a free question's prizes and penalty (null for choices). Its options are empty until the reveal, which lists
+  // its answers there as options, winners first.
+  question: { text: string; options: string[]; image: { src: string; small?: string } | null; free: { prizes: number[]; penalty: number } | null } | null;
   // The TV shows the picture full screen (always at the picture step; at the host's toggle during question and reveal).
   fullPicture: boolean;
   // Display only, at the reveal: the next question's picture, to preload.
@@ -60,13 +71,18 @@ export type View = {
   timer: { seconds: number; endsIn: number } | null;
   // Everyone has answered and "close when everyone has answered" is on: ms until the question closes.
   closingIn: number | null;
+  // A free question at the vote: its answers, anonymous, in one shuffled order shared by every screen (the index is the
+  // answer's id). A penalised answer stays listed, marked. votes and place (0 = 1st): the quizmaster only. yours and
+  // voted: the player's own.
+  answers: { text: string; penalised: boolean; votes: number | null; place: number | null; yours: boolean; voted: boolean }[] | null;
   // pickers: the avatars of the players who picked each option; null when the question reveals as bars (anonymous).
+  // A free question's reveal lists its answers as options: pickers is the author's avatar, count its votes.
   reveal: { options: { text: string; points: number; count: number; pickers: string[] | null }[] } | null;
   // At the reveal (unless the quiz hides the leaderboard) and at a checkpoint.
   standings: Standing[] | null;
   podium: Standing[] | null;
-  // Players only: who you are, what you picked and what it scored.
-  you: { id: string | null; pick: number | null; gain: number; score: number; standing: Standing | null } | null;
+  // Players only: who you are, what you picked or typed and what it scored. voteCap: how many votes you have at the vote.
+  you: { id: string | null; pick: number | null; answer: string | null; voteCap: number; gain: number; score: number; standing: Standing | null } | null;
   // Screens allowed to run the game (the remote, or the display in PC control).
   // canPlayAgain: false for a quick quiz, which ends at the podium.
   control: { canStart: boolean; canPlayAgain: boolean } | null;
@@ -88,6 +104,11 @@ export type ClientMessage =
   | { type: "hello"; role: "display" | "remote" | "player"; token?: string; code?: string; deviceToken?: string }
   | { type: "join"; nickname: string; avatar: string }
   | { type: "pick"; option: number }
+  | { type: "answer"; text: string }
+  // Toggles your vote on the answer at this index.
+  | { type: "vote"; answer: number }
+  // The quizmaster's toggles at the vote: give the answer the next free place, or penalise it. "next" confirms.
+  | { type: "judge"; verdict: "place" | "penalty"; answer: number }
   | { type: "react"; emoji: Reaction }
   | { type: "host"; action: "start" | "close" | "next" | "end" | "playAgain" | "picture" }
   | { type: "mode"; mode: Mode };
