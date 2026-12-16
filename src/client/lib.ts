@@ -48,6 +48,8 @@ export const api = async <T>(path: string, init: { method?: string; body?: unkno
     method: init.method ?? "GET",
     headers: init.body === undefined ? undefined : { "Content-Type": "application/json" },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  }).catch(() => {
+    throw Object.assign(new Error("Couldn't reach the server. Check your connection and try again."), { status: 0, issues: [] });
   });
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => ({}));
