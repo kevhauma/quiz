@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Button, Icon } from "../../ui.tsx";
 import type { Image } from "../../../shared/protocol.ts";
 import { OptionRow } from "./OptionRow.tsx";
-import { PictureField } from "./PictureField.tsx";
+import { QuestionText } from "./QuestionText.tsx";
 import { move } from "./helpers.ts";
 
 type Content<O> = { text: string; options: O[]; image?: Image };
@@ -23,8 +23,7 @@ export const QuestionFields = <O extends { text: string }, Q extends Content<O>>
   const setOption = (oi: number, next: O) => setOptions(question.options.map((o, i) => (i === oi ? next : o)));
   return (
     <>
-      <textarea className="wk-qtext" aria-label={`Question ${index + 1}`} rows={2} maxLength={300} placeholder="Question" value={question.text} onChange={(e) => onChange({ ...question, text: e.target.value })} />
-      <PictureField image={question.image} index={index} onChange={(image) => onChange({ ...question, image })} />
+      <QuestionText text={question.text} image={question.image} index={index} onText={(text) => onChange({ ...question, text })} onImage={(image) => onChange({ ...question, image })} />
       <ol className="wk-opts">
         {question.options.map((option, oi) => (
           <OptionRow

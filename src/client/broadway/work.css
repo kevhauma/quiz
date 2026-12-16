@@ -166,6 +166,51 @@
 .tix[data-score=zero] .wk-seal::before { background: rgba(20,1,3,.62); }
 .tix[data-score=zero] .wk-seal :is(input, button) { color: var(--color-ink); }
 .wk-add { justify-self: start; margin-left: 2.05rem; border-style: dashed; }
+/* Question type: a two-way switch beside the plaque */
+.wk-q-hd .wk-plq { margin-right: 0; }
+.wk-type { display: inline-flex; margin-right: auto; padding: 3px; border-radius: 999px; background: #1e0307; box-shadow: inset 0 0 0 1px rgba(234,181,78,.45); }
+.wk-type button { min-height: 2.25rem; padding: .35rem .9rem .15rem; border: 0; border-radius: 999px; background: none; color: var(--color-ink-dim); font: 700 .72rem/1 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
+.wk-type button:hover { color: var(--color-ink); }
+.wk-type button[aria-pressed=true] { background: linear-gradient(var(--color-gold-lt), var(--color-gold)); color: var(--color-tink); cursor: default; }
+/* The picture button sits inside the question sign */
+.wk-qwrap { position: relative; }
+.wk-qwrap .wk-qtext { padding-inline: 4rem; }
+.wk-qpic { position: absolute; right: 1.1rem; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 2px solid var(--color-gold); border-radius: 50%; background: rgba(0,0,0,.35); color: var(--color-gold-lt); font-size: 1.3rem; cursor: pointer; transition: background-color .15s, color .15s; }
+.wk-qpic:hover { background: linear-gradient(var(--color-gold-lt), var(--color-gold)); color: var(--color-tink); }
+/* Once set, the picture takes the button's place; "Change" shows on hover or focus */
+.wk-qwrap:has(.wk-qthumb) .wk-qtext { padding-right: 7.5rem; }
+.wk-qthumb { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); width: 5.6rem; height: 4rem; padding: 0; overflow: hidden; border: 2px solid var(--color-gold); border-radius: .45rem; background: var(--color-ground); cursor: pointer; }
+.wk-qthumb img { width: 100%; height: 100%; object-fit: cover; }
+.wk-qthumb span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: .3rem; padding-top: .15rem; background: rgba(20,1,3,.72); color: var(--color-gold-lt); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: 0; transition: opacity .15s; }
+.wk-qthumb span .ic { margin-top: -.15rem; }
+.wk-qthumb:hover span, .wk-qthumb:focus-visible span { opacity: 1; }
+/* Remove-option buttons stay quiet beside the signs */
+.wk-opt > .wk-btn.icon { border-color: transparent; background: none; color: rgba(234,181,78,.75); }
+.wk-opt > .wk-btn.icon:not(:disabled):hover { border-color: rgba(234,181,78,.5); color: var(--color-gold-lt); }
+/* Free answer: the prizes and penalty as the TV's stamps (gold, silver, bronze, grey after, red X) */
+.wk-free-hint { margin: 0 0 0 2.05rem; padding: 1rem 1rem .8rem; border: 2px dashed rgba(234,181,78,.35); border-radius: .6rem; color: var(--color-ink-dim); text-align: center; letter-spacing: .06em; }
+.wk-prizes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .8rem 1rem; margin-left: 2.05rem; }
+.wk-prize { display: grid; justify-items: center; gap: .3rem; color: var(--color-ink-dim); font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.wk-prize .wk-seal { margin: 0; }
+.wk-prize .wk-seal[data-stamp="2"]::before { background: radial-gradient(circle at 38% 30%, #ffffff, #c9ccd2 55%, #7d828c); }
+.wk-prize .wk-seal[data-stamp="3"]::before { background: radial-gradient(circle at 38% 30%, #ffd9b0, #c27a3c 55%, #6e3a14); }
+.wk-prize .wk-seal[data-stamp=n]::before { background: radial-gradient(circle at 38% 30%, #e2e2e2, #8a8a8a 55%, #4a4a4a); }
+.wk-prize .wk-seal[data-stamp=x]::before { background: radial-gradient(circle at 38% 30%, #ff9a8e, #c71f30 60%, #7a0a16); }
+.wk-prize .wk-seal:is([data-stamp=n], [data-stamp=x]) input { color: #fff; }
+.wk-prize button.wk-seal { padding: 0; border: 0; background: none; color: var(--color-gold-lt); font-size: 1.2rem; cursor: pointer; }
+.wk-prize button.wk-seal::before { background: rgba(0,0,0,.35); }
+.wk-prize button.wk-seal:not(:disabled):hover::before { background: rgba(0,0,0,.6); }
+.wk-prize button.wk-seal .ic { position: relative; }
+.wk-prize button.wk-seal:disabled { opacity: .4; cursor: default; }
+.wk-prizes-sep { width: 1px; align-self: stretch; margin: .4rem .2rem 1.4rem; background: rgba(234,181,78,.3); }
+/* A question's settings: chips that show their value and step to the next on a tap */
+.wk-chips { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-left: 2.05rem; padding-top: 1rem; border-top: 1px solid rgba(234,181,78,.2); }
+.wk-chip-group { display: inline-flex; align-items: center; gap: .4rem; }
+.wk-chip { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.5rem; padding: .35rem .9rem .15rem .75rem; border: 1px solid rgba(234,181,78,.45); border-radius: 999px; background: rgba(0,0,0,.2); color: var(--color-ink); font: inherit; font-size: .9rem; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.wk-chip:hover { border-color: var(--color-gold-lt); background: rgba(0,0,0,.4); }
+.wk-chip .ic { margin-top: -.2em; color: var(--color-gold-lt); }
+.wk-chip-secs { display: inline-flex; align-items: center; gap: .3rem; color: var(--color-ink-dim); font-size: .9rem; }
+.wk-chip-secs input { width: 4.2rem; min-height: 2.5rem; padding: .3rem .6rem .15rem; border: 2px solid rgba(234,181,78,.6); border-radius: .4rem; background: var(--color-ground); color: var(--color-ink); font: inherit; }
 .wk-dock { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; margin-top: .25rem; padding: .7rem 1rem; border-top: 2px solid var(--color-gold-dk); border-radius: .6rem .6rem 0 0; background: linear-gradient(#2a0509, #1a0205); box-shadow: 0 -.75rem 1.5rem rgba(0,0,0,.5); color: var(--color-ink-dim); font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; }
 .wk-dock .ttl { flex: 1; min-width: 0; padding-top: .2em; color: var(--color-gold-lt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wk-dock .ok { padding-top: .2em; color: var(--color-good); }
@@ -179,6 +224,14 @@
   .wk-seal { width: 3.6rem; height: 3.6rem; margin-right: -.7rem; }
   .wk-seal :is(input, button) { width: 2.8rem; font-size: .8rem; }
   .wk-dock .ttl { display: none; }
+  .wk-q-hd { flex-wrap: wrap; }
+  .wk-q-hd .wk-plq { margin-right: auto; }
+  .wk-type { order: 1; margin: .6rem 0 0; }
+  .wk-qwrap .wk-qtext { padding-inline: 1rem 3.6rem; }
+  .wk-qpic { right: .7rem; width: 2.5rem; height: 2.5rem; }
+  .wk-qwrap:has(.wk-qthumb) .wk-qtext { padding-right: 5.6rem; }
+  .wk-qthumb { right: .6rem; width: 4.2rem; height: 3.2rem; }
+  .wk-free-hint, .wk-prizes, .wk-chips { margin-left: 0; }
 }
 
 
@@ -212,9 +265,18 @@
 /* Editor picture: a preview with Remove, or Upload / link */
 .wk-pic { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .wk-pic img { max-width: min(16rem, 100%); max-height: 10rem; border-radius: .5rem; border: 2px solid var(--color-gold-dk); background: var(--color-ground); object-fit: contain; }
-.wk-btn:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
-.wk-link { flex: 1; min-width: 12rem; }
-.wk-q .wk-picf { margin-left: 0; }
+/* The picture dialog: a drop zone that is also the file picker, then a link */
+.wk-picd { width: min(32rem, 100% - 2rem); text-transform: none; letter-spacing: normal; }
+.wk-drop { display: grid; justify-items: center; gap: .35rem; padding: 1.6rem 1rem 1.4rem; border: 2px dashed rgba(234,181,78,.55); border-radius: .6rem; background: rgba(0,0,0,.2); color: var(--color-ink-dim); text-align: center; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.wk-drop .ic { font-size: 2rem; color: var(--color-gold-lt); }
+.wk-drop b { color: var(--color-ink); font-size: .95rem; letter-spacing: .1em; text-transform: uppercase; }
+.wk-drop span { font-size: .9rem; }
+.wk-drop:hover, .wk-drop.over { border-color: var(--color-gold-lt); background: rgba(234,181,78,.08); }
+.wk-drop.over { border-style: solid; }
+.wk-drop.busy { cursor: progress; opacity: .7; }
+.wk-drop:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 3px; }
+.wk-picd-link { display: flex; gap: .6rem; }
+.wk-picd-link .wk-in { flex: 1; min-width: 0; }
 
 /* Question pool: tag chips, read-only question lists, the editor's picker */
 .wk-tags .wk-in { width: 10rem; }
