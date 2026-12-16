@@ -156,15 +156,15 @@
 /* Points as the seal the option gets at the reveal: gold, red for a penalty, an empty ring for zero */
 .wk-seal { position: relative; flex: none; display: grid; place-items: center; width: 4.1rem; height: 4.1rem; margin: -.5rem -.85rem -.5rem 0; }
 .wk-seal::before { content: ""; position: absolute; inset: 0; clip-path: var(--seal); transform: rotate(-14deg); background: radial-gradient(circle at 38% 30%, #fff1b8, var(--color-gold) 55%, var(--color-gold-dk)); }
-.wk-seal :is(input, select) { position: relative; width: 3.2rem; padding: .2rem 0 0; border: 0; border-radius: .25rem; background: none; color: var(--color-tink); font-family: var(--font-slab); font-size: .9rem; text-align: center; appearance: textfield; }
+.wk-seal :is(input, button) { position: relative; width: 3.2rem; padding: .2rem 0 0; border: 0; border-radius: .25rem; background: none; color: var(--color-tink); font-family: var(--font-slab); font-size: .9rem; text-align: center; appearance: textfield; }
 .wk-seal input::-webkit-inner-spin-button, .wk-seal input::-webkit-outer-spin-button { appearance: none; margin: 0; }
-.wk-seal :is(input, select):focus-visible { outline-offset: 1px; }
-.wk-seal select { appearance: none; padding-bottom: .1rem; text-align-last: center; font-size: 1.2rem; cursor: pointer; }
+.wk-seal :is(input, button):focus-visible { outline-offset: 1px; }
+.wk-seal button { padding-bottom: .1rem; font-size: 1.2rem; cursor: pointer; }
 .tix[data-score=part] .wk-seal::before { background: radial-gradient(circle at 38% 30%, #ffffff, #c9ccd2 55%, #7d828c); }
 .tix[data-score=neg] .wk-seal::before { background: radial-gradient(circle at 38% 30%, #ff9a8e, #c71f30 60%, #7a0a16); }
-.tix[data-score=neg] .wk-seal :is(input, select) { color: #fff; }
+.tix[data-score=neg] .wk-seal :is(input, button) { color: #fff; }
 .tix[data-score=zero] .wk-seal::before { background: rgba(20,1,3,.62); }
-.tix[data-score=zero] .wk-seal :is(input, select) { color: var(--color-ink); }
+.tix[data-score=zero] .wk-seal :is(input, button) { color: var(--color-ink); }
 .wk-add { justify-self: start; margin-left: 2.05rem; border-style: dashed; }
 .wk-dock { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; margin-top: .25rem; padding: .7rem 1rem; border-top: 2px solid var(--color-gold-dk); border-radius: .6rem .6rem 0 0; background: linear-gradient(#2a0509, #1a0205); box-shadow: 0 -.75rem 1.5rem rgba(0,0,0,.5); color: var(--color-ink-dim); font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; }
 .wk-dock .ttl { flex: 1; min-width: 0; padding-top: .2em; color: var(--color-gold-lt); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -177,7 +177,7 @@
   .wk .tix { gap: .5rem; }
   .wk .tix .chip { width: 1.9rem; height: 1.9rem; font-size: .85rem; }
   .wk-seal { width: 3.6rem; height: 3.6rem; margin-right: -.7rem; }
-  .wk-seal :is(input, select) { width: 2.8rem; font-size: .8rem; }
+  .wk-seal :is(input, button) { width: 2.8rem; font-size: .8rem; }
   .wk-dock .ttl { display: none; }
 }
 

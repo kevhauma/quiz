@@ -63,7 +63,7 @@ export default function Pool() {
           <h2 className="wk-plq">Submit a question</h2>
         </div>
         <QuestionFields question={question} index={0} newOption={{ text: "" }} seal={answerSeal} score={answerScore} onChange={setQuestion} />
-        <p className="wk-meta">Mark each option right (✓), partly right (½) or wrong (✗). A quiz that adds the question scores them 1000, 500 and 0.</p>
+        <p className="wk-meta">Click an option's seal to mark it right (✓), partly right (½) or wrong (✗). A quiz that adds the question scores them 1000, 500 and 0.</p>
         <TagsField tags={tags} suggestions={suggestions} onChange={setTags} />
         <div className="wk-actions">
           <Button primary disabled={sending} onClick={submit}>Send for review</Button>
