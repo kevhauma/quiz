@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { WebSocket } from "ws";
 import { DEFAULT_SETTINGS, type ClientMessage, type Quiz, type ServerMessage } from "../shared/protocol.ts";
 import { join } from "./game/room.ts";
-import { createLive, isLive, type Client, type Live } from "./rooms.ts";
+import { createLive, isLive, startSolo, type Client, type Live } from "./rooms.ts";
 import { handle } from "./socket.ts";
 
 const quiz: Quiz = { title: "Test", settings: DEFAULT_SETTINGS, questions: [{ text: "Q1", options: [{ text: "A", points: 1 }, { text: "B", points: 0 }] }] };
@@ -53,5 +53,18 @@ describe("handle: who may run the game", () => {
       handle(live, client, { type: "host", action: "end" });
       expect(isLive(live)).toBe(false);
     }
+  });
+});
+
+describe("solo", () => {
+  it("seats the owner, opens question 1, and reveals as soon as they pick", () => {
+    const live = createLive(1, undefined, quiz, "solo");
+    startSolo(live, "  Kim  ");
+    expect([live.room.phase, live.room.players.map((p) => p.nickname)]).toEqual(["question", ["Kim"]]);
+    const { client } = screen("display", live.room.players[0]!.id);
+    handle(live, client, { type: "pick", option: 0 });
+    handle(live, client, { type: "mode", mode: "pc" });
+    expect([live.room.phase, live.room.players[0]!.score, live.room.players[0]!.right, live.mode]).toEqual(["reveal", 1, 1, "solo"]);
+    handle(live, client, { type: "host", action: "end" });
   });
 });

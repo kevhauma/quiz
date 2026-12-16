@@ -20,7 +20,7 @@ export const AnswerChoices = ({ view, pick, send }: { view: View; pick: number |
         ))}
       </ol>
       <p className="hint">
-        Question {view.index + 1} of {view.total}. Change your pick until it closes.
+        Question {view.index + 1} of {view.total}.{view.mode !== "solo" && " Change your pick until it closes."}
       </p>
     </>
   );

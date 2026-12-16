@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { navigate, useRoom } from "../../lib.ts";
 import { Centered, GoneScreen, primaryAction, takeAction, useReactionFloats } from "../../ui.tsx";
+import { Solo } from "../solo/Solo.tsx";
 import { Stage } from "./Stage.tsx";
 
 export default function Display({ token }: { token: string }) {
@@ -27,5 +28,6 @@ export default function Display({ token }: { token: string }) {
 
   if (gone && !gone.redirect) return <GoneScreen gone={gone} />;
   if (!view) return <Centered>{error ?? (connected ? "Loading…" : "Connecting…")}</Centered>;
+  if (view.mode === "solo") return <Solo view={view} send={send} error={error} />;
   return <Stage view={view} send={send} error={error} connected={connected} floats={floats} />;
 }

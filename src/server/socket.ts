@@ -67,6 +67,7 @@ const hello = (client: Client, message: Extract<ClientMessage, { type: "hello" }
   }
   client.role = message.role;
   if (message.role === "player" && message.deviceToken) client.playerId = live.devices.get(message.deviceToken);
+  if (message.role === "display" && live.mode === "solo") client.playerId = live.room.players[0]?.id;
   live.clients.add(client);
   broadcast(live);
   return live;
@@ -91,7 +92,12 @@ const joinPlayer = (live: Live, client: Client, nickname: string, avatar: string
 
 export const handle = (live: Live, client: Client, message: ClientMessage) => {
   if (message.type === "join") return joinPlayer(live, client, message.nickname, message.avatar);
-  if (message.type === "pick") return client.playerId && apply(live, client, pick(live.room, client.playerId, message.option));
+  if (message.type === "pick") {
+    if (!client.playerId) return;
+    const result = pick(live.room, client.playerId, message.option);
+    // Solo: the one pick is final, so the reveal comes at once.
+    return apply(live, client, live.mode === "solo" && result.ok ? close(result.room) : result);
+  }
   if (message.type === "answer" || message.type === "vote") {
     if (!client.playerId) return;
     const result = message.type === "answer" ? answer(live.room, client.playerId, message.text) : vote(live.room, client.playerId, message.answer);
@@ -110,6 +116,7 @@ export const handle = (live: Live, client: Client, message: ClientMessage) => {
     return apply(live, client, result);
   }
   if (message.type === "mode") {
+    if (live.mode === "solo") return;
     live.mode = message.mode;
     return broadcast(live);
   }

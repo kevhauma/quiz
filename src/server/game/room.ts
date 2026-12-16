@@ -12,6 +12,8 @@ type Player = {
   answer: string | null;
   // Points from the question just closed.
   gain: number;
+  // Questions that scored points.
+  right: number;
   // Score and rank on the last standings shown, so the board's +N and ▲/▼ include moves made while it was hidden.
   baseScore: number;
   baseRank: number;
@@ -78,7 +80,7 @@ export const join = (room: Room, player: { id: string; nickname: string; avatar:
   if (length < 1 || length > 20) return fail("Pick a nickname of 1 to 20 characters.");
   if (room.players.some((p) => sameName(p.nickname, nickname))) return fail("That nickname is taken.");
   if (room.players.some((p) => p.avatar === player.avatar)) return fail("That avatar is taken.");
-  return ok({ ...room, players: [...room.players, { ...player, nickname, score: 0, pick: null, answer: null, gain: 0, baseScore: 0, baseRank: 1 }] });
+  return ok({ ...room, players: [...room.players, { ...player, nickname, score: 0, pick: null, answer: null, gain: 0, right: 0, baseScore: 0, baseRank: 1 }] });
 };
 
 export const start = (room: Room, now = Date.now()): Result =>
@@ -129,7 +131,7 @@ export const close = (room: Room): Result => {
   }
   const players = room.players.map((p) => {
     const gain = p.pick === null ? 0 : (question.options[p.pick]?.points ?? 0);
-    return { ...p, gain, score: p.score + gain };
+    return { ...p, gain, score: p.score + gain, right: p.right + (gain > 0 ? 1 : 0) };
   });
   return ok({ ...closed, phase: "reveal", players });
 };
@@ -193,7 +195,7 @@ const confirm = (room: Room, question: FreeQuestion): Result => {
   const players = room.players.map((p) => {
     const own = room.answers.find((a) => a.playerId === p.id);
     const gain = own ? answerPoints(question, own) : 0;
-    return { ...p, gain, score: p.score + gain };
+    return { ...p, gain, score: p.score + gain, right: p.right + (gain > 0 ? 1 : 0) };
   });
   return ok({ ...room, phase: "reveal", players });
 };

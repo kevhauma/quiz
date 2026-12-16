@@ -5,7 +5,8 @@
 // picture: a picture question's fullscreen picture step, before its answers open.
 // vote: a free question's answers, closed and shown for everyone to vote on while the quizmaster picks the winners.
 export type Phase = "lobby" | "picture" | "question" | "vote" | "reveal" | "standings" | "podium";
-export type Mode = "pc" | "phone";
+// solo: one player alone, whose one screen is display, player and remote (a quick quiz only).
+export type Mode = "pc" | "phone" | "solo";
 
 // The fixed countdown after the last player answers (PLAN § Timer).
 export const CLOSING_MS = 3000;
@@ -82,8 +83,9 @@ export type View = {
   // At the reveal (unless the quiz hides the leaderboard) and at a checkpoint.
   standings: Standing[] | null;
   podium: Standing[] | null;
-  // Players only: who you are, what you picked or typed and what it scored. voteCap: how many votes you have at the vote.
-  you: { id: string | null; pick: number | null; answer: string | null; voteCap: number; gain: number; score: number; standing: Standing | null } | null;
+  // Players (and the solo screen) only: who you are, what you picked or typed and what it scored. voteCap: how many votes
+  // you have at the vote. right: how many questions scored you points.
+  you: { id: string | null; pick: number | null; answer: string | null; voteCap: number; gain: number; score: number; right: number; standing: Standing | null } | null;
   // Screens allowed to run the game (the remote, or the display in PC control).
   // canPlayAgain: false for a quick quiz, which ends at the podium.
   control: { canStart: boolean; canPlayAgain: boolean } | null;

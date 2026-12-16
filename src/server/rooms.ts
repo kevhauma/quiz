@@ -1,6 +1,6 @@
 // Live rooms: held in memory only, never written to the database. Each wraps a game (game/room.ts) with its
 // screens, its secret links and the device tokens that let players back into their seat.
-import { randomBytes, randomInt } from "node:crypto";
+import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { Router } from "express";
 import type { WebSocket } from "ws";
 import { z } from "zod";
@@ -9,7 +9,7 @@ import { clearSessionCookie, currentUser, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
 import { config } from "./env.ts";
 import {
-  answerPoints, autoCloseAt, close, hasAnswered, standings, standingsShown, timerSeconds, voteCap, type Answer, type Result, type Room, createRoom,
+  answerPoints, autoCloseAt, close, hasAnswered, join, start, standings, standingsShown, timerSeconds, voteCap, type Answer, type Result, type Room, createRoom,
 } from "./game/room.ts";
 import { sweepImages } from "./images.ts";
 import { findQuiz } from "./quizzes.ts";
@@ -83,7 +83,7 @@ export const send = (client: Client, message: ServerMessage) => {
   if (client.ws.readyState === client.ws.OPEN) client.ws.send(JSON.stringify(message));
 };
 
-export const canControl = (live: Live, client: Client) => client.role === "remote" || (client.role === "display" && live.mode === "pc");
+export const canControl = (live: Live, client: Client) => client.role === "remote" || (client.role === "display" && live.mode !== "phone");
 
 // A free question's reveal order: winners by place, then by votes, penalised answers last.
 const byResult = (a: Answer, b: Answer) =>
@@ -160,8 +160,8 @@ export const viewFor = (live: Live, client: Client): View => {
     standings: standingsShown(room) ? ranked : null,
     podium: room.phase === "podium" ? ranked : null,
     you:
-      client.role === "player"
-        ? { id: me?.id ?? null, pick: me?.pick ?? null, answer: me?.answer ?? null, voteCap: me ? voteCap(room, me.id) : 0, gain: me?.gain ?? 0, score: me?.score ?? 0, standing: ranked?.find((s) => s.id === me?.id) ?? null }
+      client.role === "player" || client.playerId
+        ? { id: me?.id ?? null, pick: me?.pick ?? null, answer: me?.answer ?? null, voteCap: me ? voteCap(room, me.id) : 0, gain: me?.gain ?? 0, score: me?.score ?? 0, right: me?.right ?? 0, standing: ranked?.find((s) => s.id === me?.id) ?? null }
         : null,
     control: control ? { canStart: room.players.length > 0, canPlayAgain: live.quizId !== undefined } : null,
     remoteUrl: client.role === "display" && live.mode === "phone" && !remoteConnected ? `${config.publicUrl}/remote/${live.remoteToken}` : null,
@@ -194,6 +194,14 @@ const setRoom = (live: Live, room: Room) => {
       if (isLive(live) && autoCloseAt(live.room) === at && result.ok) setRoom(live, result.room);
     }, at - Date.now());
   broadcast(live);
+};
+
+// Seats the owner as the only player and opens the first question, so the timer runs from the start.
+export const startSolo = (live: Live, name: string) => {
+  const nickname = Array.from(name.trim()).slice(0, 20).join("") || "You";
+  const joined = join(live.room, { id: randomUUID(), nickname, avatar: avatars[0] ?? "" });
+  const started = joined.ok ? start(joined.room) : joined;
+  if (started.ok) setRoom(live, started.room);
 };
 
 export const apply = (live: Live, client: Client, result: Result) => {

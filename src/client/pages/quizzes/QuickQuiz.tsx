@@ -11,10 +11,11 @@ type Choices = { category: number | null; difficulty: TriviaDifficulty | null; a
 export type QuickStart = Choices & { mode: Mode };
 
 const STORAGE_KEY = "quickQuiz";
+const solo = { mode: "solo", icon: Icon.phone, label: "Solo", text: "Play alone on this device. Only the timer setting applies." } as const;
 const DEFAULTS: Choices = { category: null, difficulty: null, amount: 10, points: DEFAULT_DIFFICULTY_POINTS, settings: DEFAULT_SETTINGS };
 
 // This browser's last-used choices; anything odd in them is caught by the server.
-const remembered = (): Choices => {
+export const remembered = (): Choices => {
   try {
     const saved = JSON.parse(storage.get(STORAGE_KEY) ?? "{}");
     return { ...DEFAULTS, ...saved, settings: { ...DEFAULT_SETTINGS, ...saved.settings } };
@@ -92,7 +93,7 @@ export const QuickQuiz = ({ onStart }: { onStart: (start: QuickStart) => Promise
         {choices.difficulty === null && <PointsSlider points={choices.points} onChange={(points) => setChoices({ ...choices, points })} />}
         <QuizSettings settings={choices.settings} onChange={(settings) => setChoices({ ...choices, settings })} />
         {error && <p className="wk-err" role="alert">{error}</p>}
-        {modes.map(({ mode, icon, label, text }) => (
+        {[...modes, solo].map(({ mode, icon, label, text }) => (
           <button key={mode} type="button" className="wk-pick-opt" disabled={starting} onClick={() => start(mode)}>
             {icon}
             <span><b>{label}</b>{starting ? "Fetching questions…" : text}</span>
