@@ -6,6 +6,7 @@ import type { PoolQuestion } from "../../../shared/protocol.ts";
 import { QuestionFields } from "../editor/QuestionFields.tsx";
 import { answerScore, answerSeal, blankPoolQuestion } from "./AnswerSeal.tsx";
 import { SaveErrors } from "../editor/SaveErrors.tsx";
+import { Issues, jumpToFirstIssue, openIssues } from "../editor/issues.tsx";
 import { LoggedOut } from "../quizzes/LoggedOut.tsx";
 import { PoolItem, type PoolEntry } from "./PoolBrowser.tsx";
 import { TagsField } from "./TagsField.tsx";
@@ -20,7 +21,8 @@ export default function Pool() {
   const [tags, setTags] = useState<string[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [mine, setMine] = useState<PoolEntry[] | null>(null);
-  const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; sent?: boolean }>({});
+  // submitted: what was sent, in the editor's shape (as the first question), so an issue clears once its field changes.
+  const [status, setStatus] = useState<{ error?: string; issues?: ApiError["issues"]; submitted?: unknown; sent?: boolean }>({});
   const [sending, setSending] = useState(false);
   const [loggedOut, setLoggedOut] = useState(false);
 
@@ -29,6 +31,15 @@ export default function Pool() {
     void load();
     void api<string[]>("/api/pool/tags").then(setSuggestions, () => {});
   }, []);
+
+  useEffect(() => {
+    if (status.issues?.length) jumpToFirstIssue();
+  }, [status]);
+
+  const form = { questions: [{ ...question, tags }] };
+  const issues = openIssues(status.issues ?? [], status.submitted, form);
+  // A failure with field issues goes once they're all fixed; one without (a server or network error) stays until the next send.
+  const showErrors = issues.length > 0 || !status.issues?.length;
 
   const submit = async () => {
     setStatus({});
@@ -42,7 +53,7 @@ export default function Pool() {
     } catch (e) {
       const err = e as ApiError;
       const issues = asFirstQuestion(err.issues);
-      setStatus({ error: err.message, issues });
+      setStatus({ error: err.message, issues, submitted: form });
     } finally {
       setSending(false);
     }
@@ -58,19 +69,21 @@ export default function Pool() {
         Share a question with every quizmaster. Once it's approved, anyone can copy it into their quiz, credited to your name. You can't change or withdraw it after sending.{" "}
         <Link to="/quizzes">My quizzes</Link>
       </p>
-      <div className="wk-q">
-        <div className="wk-q-hd">
-          <h2 className="wk-plq">Submit a question</h2>
+      <Issues value={issues}>
+        <div className="wk-q">
+          <div className="wk-q-hd">
+            <h2 className="wk-plq">Submit a question</h2>
+          </div>
+          <QuestionFields question={question} index={0} newOption={{ text: "" }} seal={answerSeal} score={answerScore} onChange={setQuestion} />
+          <p className="wk-meta">Click an option's seal to mark it right (✓), partly right (½) or wrong (✗). A quiz that adds the question scores them 1000, 500 and 0.</p>
+          <TagsField tags={tags} suggestions={suggestions} onChange={setTags} />
+          {status.error && showErrors && <SaveErrors error={status.error} issues={issues} />}
+          <div className="wk-actions">
+            <Button primary disabled={sending} onClick={submit}>Send for review</Button>
+            {status.sent && <span>Sent for review.</span>}
+          </div>
         </div>
-        <QuestionFields question={question} index={0} newOption={{ text: "" }} seal={answerSeal} score={answerScore} onChange={setQuestion} />
-        <p className="wk-meta">Click an option's seal to mark it right (✓), partly right (½) or wrong (✗). A quiz that adds the question scores them 1000, 500 and 0.</p>
-        <TagsField tags={tags} suggestions={suggestions} onChange={setTags} />
-        <div className="wk-actions">
-          <Button primary disabled={sending} onClick={submit}>Send for review</Button>
-          {status.sent && <span>Sent for review.</span>}
-        </div>
-        {status.error && <SaveErrors error={status.error} issues={status.issues} />}
-      </div>
+      </Issues>
       {mine && mine.length > 0 && (
         <div className="wk-panel space-y-3">
           <h2 className="font-slab text-xl">My submissions</h2>

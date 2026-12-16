@@ -5,6 +5,7 @@ import { QuestionFields } from "./QuestionFields.tsx";
 import { QuestionChips } from "./QuestionChips.tsx";
 import { QuestionText } from "./QuestionText.tsx";
 import { blankQuestion } from "./helpers.ts";
+import { useIssues } from "./issues.tsx";
 import { DEFAULT_FREE, type Question } from "../../../shared/protocol.ts";
 
 // Switching type keeps the text, picture, timer and checkpoint; options or prizes start over.
@@ -28,6 +29,7 @@ export const QuestionCard = ({ question, index, total, defaultTimer, onChange, o
   onDuplicate: () => void;
   onDelete: () => void;
 }) => {
+  const issues = useIssues(`questions.${index}`);
   return (
     <li className="wk-q">
       <div className="wk-q-hd">
@@ -44,6 +46,7 @@ export const QuestionCard = ({ question, index, total, defaultTimer, onChange, o
         <Button icon aria-label="Duplicate" disabled={total >= 100} onClick={onDuplicate}>{Icon.copy}</Button>
         <Button icon aria-label="Delete" disabled={total <= 1} onClick={onDelete}>{Icon.trash}</Button>
       </div>
+      {issues.messages}
       {question.type === "free" ? (
         <>
           <QuestionText text={question.text} image={question.image} index={index} onText={(text) => onChange({ ...question, text })} onImage={(image) => onChange({ ...question, image })} />

@@ -6,6 +6,7 @@ import type { PoolQuestion } from "../../../shared/protocol.ts";
 import { QuestionFields } from "../editor/QuestionFields.tsx";
 import { answerScore, answerSeal } from "../pool/AnswerSeal.tsx";
 import { SaveErrors } from "../editor/SaveErrors.tsx";
+import { Issues, jumpToFirstIssue, openIssues } from "../editor/issues.tsx";
 import { credit, PoolBrowser, type PoolEntry } from "../pool/PoolBrowser.tsx";
 import { TagsField } from "../pool/TagsField.tsx";
 
@@ -16,7 +17,16 @@ const Pending = ({ entry, suggestions, onDone }: { entry: PoolEntry; suggestions
   const [tags, setTags] = useState(entry.tags);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<{ error: string; issues?: ApiError["issues"] } | null>(null);
+  // submitted: what was sent, in the editor's shape (as the first question), so an issue clears once its field changes.
+  const [status, setStatus] = useState<{ error: string; issues: ApiError["issues"]; submitted: unknown } | null>(null);
+  const form = { questions: [{ ...question, tags }] };
+  const issues = openIssues(status?.issues ?? [], status?.submitted, form);
+  // A failure with field issues goes once they're all fixed; one without (a server or network error) stays until the next send.
+  const showErrors = issues.length > 0 || !status?.issues.length;
+
+  useEffect(() => {
+    if (status?.issues.length) jumpToFirstIssue();
+  }, [status]);
 
   const send = async (path: string, init: { method: string; body?: unknown }) => {
     setStatus(null);
@@ -27,26 +37,28 @@ const Pending = ({ entry, suggestions, onDone }: { entry: PoolEntry; suggestions
     } catch (e) {
       const err = e as ApiError;
       const issues = asFirstQuestion(err.issues);
-      setStatus({ error: err.message, issues });
+      setStatus({ error: err.message, issues, submitted: form });
       setBusy(false);
     }
   };
 
   return (
-    <li className="wk-q">
-      <div className="wk-q-hd">
-        <h2 className="wk-plq">{credit(entry)}</h2>
-      </div>
-      <QuestionFields question={question} index={0} newOption={{ text: "" }} seal={answerSeal} score={answerScore} onChange={setQuestion} />
-      <TagsField tags={tags} suggestions={suggestions} onChange={setTags} />
-      <div className="wk-actions">
-        <Button primary disabled={busy} onClick={() => send("/approve", { method: "POST", body: { ...question, tags } })}>Approve</Button>
-        <input className="wk-in grow" maxLength={300} placeholder="Reason for rejecting" aria-label="Reason for rejecting" value={reason} onChange={(e) => setReason(e.target.value)} />
-        <Button disabled={busy || !reason.trim()} onClick={() => send("/reject", { method: "POST", body: { reason } })}>Reject</Button>
-        <Button disabled={busy} onClick={() => confirm("Delete this submission?") && send("", { method: "DELETE" })}>Delete</Button>
-      </div>
-      {status && <SaveErrors error={status.error} issues={status.issues} />}
-    </li>
+    <Issues value={issues}>
+      <li className="wk-q">
+        <div className="wk-q-hd">
+          <h2 className="wk-plq">{credit(entry)}</h2>
+        </div>
+        <QuestionFields question={question} index={0} newOption={{ text: "" }} seal={answerSeal} score={answerScore} onChange={setQuestion} />
+        <TagsField tags={tags} suggestions={suggestions} onChange={setTags} />
+        {status && showErrors && <SaveErrors error={status.error} issues={issues} />}
+        <div className="wk-actions">
+          <Button primary disabled={busy} onClick={() => send("/approve", { method: "POST", body: { ...question, tags } })}>Approve</Button>
+          <input className="wk-in grow" maxLength={300} placeholder="Reason for rejecting" aria-label="Reason for rejecting" value={reason} onChange={(e) => setReason(e.target.value)} />
+          <Button disabled={busy || !reason.trim()} onClick={() => send("/reject", { method: "POST", body: { reason } })}>Reject</Button>
+          <Button disabled={busy} onClick={() => confirm("Delete this submission?") && send("", { method: "DELETE" })}>Delete</Button>
+        </div>
+      </li>
+    </Issues>
   );
 };
 

@@ -1,15 +1,18 @@
 import { Icon, ordinal, voteStamp } from "../../ui.tsx";
 import type { FreeQuestion } from "../../../shared/protocol.ts";
+import { useIssues } from "./issues.tsx";
 
 // A free question's scoring as the stamps the TV shows at the vote: a seal per prize (their count is how many answers
 // can win), then the penalty's red X seal.
 export const FreeFields = ({ question, index, onChange }: { question: FreeQuestion; index: number; onChange: (question: FreeQuestion) => void }) => {
   const label = `Question ${index + 1}`;
   const { prizes } = question;
+  const prizesIssues = useIssues(`questions.${index}.prizes`);
+  const penaltyIssues = useIssues(`questions.${index}.penalty`);
   return (
     <>
       <p className="wk-free-hint">Players type their own answer</p>
-      <div className="wk-prizes" role="group" aria-label={`${label} prizes`}>
+      <div className="wk-prizes" role="group" aria-label={`${label} prizes`} {...prizesIssues.field}>
         {prizes.map((points, i) => {
           const stamp = voteStamp({ place: i, penalised: false });
           return (
@@ -38,11 +41,13 @@ export const FreeFields = ({ question, index, onChange }: { question: FreeQuesti
         <span className="wk-prizes-sep" />
         <label className="wk-prize">
           <span className="wk-seal" data-stamp="x">
-            <input type="number" step={1} min={0} max={1000} aria-label={`${label} penalty`} value={question.penalty} onChange={(e) => onChange({ ...question, penalty: Number(e.target.value) })} />
+            <input type="number" step={1} min={0} max={1000} aria-label={`${label} penalty`} {...penaltyIssues.field} value={question.penalty} onChange={(e) => onChange({ ...question, penalty: Number(e.target.value) })} />
           </span>
           Penalty
         </label>
       </div>
+      {prizesIssues.messages}
+      {penaltyIssues.messages}
     </>
   );
 };

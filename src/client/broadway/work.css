@@ -70,6 +70,14 @@
 .wk-center { display: grid; justify-items: center; gap: 1rem; text-align: center; }
 .wk-center p { margin: 0; }
 .wk-err { margin: 0; padding: .8rem 1.1rem; border: 1px solid rgba(255,138,122,.55); border-radius: .6rem; background: rgba(20,1,3,.9); color: var(--color-bad); }
+/* Save errors: a message under each field the server rejected, and the banner over the Save button */
+.wk-issue { color: var(--color-bad); font-size: .95rem; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+.wk-issue p { margin: 0; }
+.wk-q > .wk-issue { margin-top: -.75rem; }
+.wk [aria-invalid="true"] { outline: 2px solid var(--color-bad); outline-offset: 2px; }
+.wk-save-err { flex-basis: 100%; font-size: 1rem; letter-spacing: normal; text-transform: none; }
+.wk-save-err button { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.wk-save-err .n { text-decoration: underline; text-underline-offset: 4px; }
 
 /* Home: the marquee, the box-office ticket, the stage door for hosts */
 .wk-home .wk-col { width: min(30rem, 100% - 2rem); gap: 2rem; }
@@ -141,13 +149,15 @@
 .wk-qtext::placeholder { color: color-mix(in srgb, var(--color-ink-dim) 80%, transparent); }
 .wk-qtext:focus-visible { outline: 0; box-shadow: 0 0 0 .25rem #fff6df, 0 .5rem 1rem rgba(0,0,0,.4); }
 .wk-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.05rem; }
-.wk-opt { display: flex; align-items: center; gap: .45rem; transition: opacity .15s; }
+.wk-opt { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; transition: opacity .15s; }
 .wk-opt.dragging { opacity: .4; }
 .wk-grip { flex: none; display: grid; place-items: center; width: 1.6rem; height: 2.75rem; color: rgba(234,181,78,.7); font-size: 1.15rem; cursor: grab; }
+.wk-opt > .wk-issue { flex-basis: 100%; padding-left: 2.05rem; }
 .wk-grip:hover { color: var(--color-gold-lt); }
 .wk .tix { --fr: .34rem; flex: 1; min-height: 3.5rem; gap: .7rem; padding: 0 .3rem 0 .45rem; border-radius: .6rem; font-size: clamp(.95rem, 2.4vw, 1.15rem); box-shadow: 0 .4rem .8rem rgba(0,0,0,.5), inset 0 0 0 1px rgba(0,0,0,.28); }
 .wk .tix::before { --dot: radial-gradient(circle, var(--color-bulb) 0 .11rem, rgba(255,214,120,.6) .17rem, transparent .26rem); inset: calc(-1 * var(--fr)) calc(.5rem - var(--fr)); background: var(--dot) 0 0 / .8rem var(--fr) space no-repeat, var(--dot) 0 100% / .8rem var(--fr) space no-repeat; opacity: .2; filter: none; }
 /* The sign you're editing lights up, like the picked sign on a player's phone */
+.wk .tix:has([aria-invalid="true"]) { box-shadow: 0 0 0 .22rem var(--color-bad), 0 .4rem .8rem rgba(0,0,0,.5); }
 .wk .tix:focus-within { box-shadow: 0 0 0 .22rem #fff6df, 0 .6rem 1.4rem rgba(0,0,0,.6); }
 .wk .tix:focus-within::before { opacity: 1; filter: drop-shadow(0 0 .25rem #ffd36b); }
 .wk .tix .chip { width: 2.2rem; height: 2.2rem; font-size: .95rem; box-shadow: 0 0 0 .18rem var(--color-gold-dk), 0 .2rem .4rem rgba(0,0,0,.4); }

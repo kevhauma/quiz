@@ -4,6 +4,7 @@ import type { Image } from "../../../shared/protocol.ts";
 import { OptionRow } from "./OptionRow.tsx";
 import { QuestionText } from "./QuestionText.tsx";
 import { move } from "./helpers.ts";
+import { useIssues } from "./issues.tsx";
 
 type Content<O> = { text: string; options: O[]; image?: Image };
 
@@ -19,6 +20,7 @@ export const QuestionFields = <O extends { text: string }, Q extends Content<O>>
   onChange: (question: Q) => void;
 }) => {
   const [dragging, setDragging] = useState<number | null>(null);
+  const optionsIssues = useIssues(`questions.${index}.options`);
   const setOptions = (options: O[]) => onChange({ ...question, options });
   const setOption = (oi: number, next: O) => setOptions(question.options.map((o, i) => (i === oi ? next : o)));
   return (
@@ -28,6 +30,7 @@ export const QuestionFields = <O extends { text: string }, Q extends Content<O>>
         {question.options.map((option, oi) => (
           <OptionRow
             key={oi}
+            path={`questions.${index}.options.${oi}`}
             text={option.text}
             seal={seal(option, oi, (next) => setOption(oi, next))}
             score={score(option)}
@@ -46,6 +49,7 @@ export const QuestionFields = <O extends { text: string }, Q extends Content<O>>
           />
         ))}
       </ol>
+      {optionsIssues.messages}
       <Button className="wk-add" disabled={question.options.length >= 16} onClick={() => setOptions([...question.options, newOption])}>
         {Icon.plus} Add option
       </Button>
