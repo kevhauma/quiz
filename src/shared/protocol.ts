@@ -40,6 +40,7 @@ export type PoolAnswer = "right" | "partial";
 export type PoolOption = { text: string; answer?: PoolAnswer };
 export type PoolQuestion = { text: string; options: PoolOption[]; image?: Image };
 export const POOL_POINTS: Record<PoolAnswer, number> = { right: 1000, partial: 500 };
+export const MAX_TAGS = 5;
 export type Settings = { timer: number | null; closeOnTimeout: boolean; closeOnAllAnswered: boolean; hideStandings: boolean; reactions: Reaction[] };
 export type Quiz = { title: string; settings: Settings; questions: Question[] };
 

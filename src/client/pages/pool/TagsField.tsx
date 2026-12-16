@@ -1,7 +1,6 @@
 import { useId, useState } from "react";
+import { MAX_TAGS } from "../../../shared/protocol.ts";
 import { Button, Icon } from "../../ui.tsx";
-
-export const MAX_TAGS = 5;
 
 // Up to five lowercase tags. Suggests the pool's existing tags, so "geo" and "geography" don't split the pool.
 export const TagsField = ({ tags, suggestions, onChange }: { tags: string[]; suggestions: string[]; onChange: (tags: string[]) => void }) => {

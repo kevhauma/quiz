@@ -4,12 +4,10 @@ import { Router } from "express";
 import { z } from "zod";
 import { currentUser, requireAdmin, requireUser } from "./auth.ts";
 import { db } from "./db.ts";
-import { POOL_POINTS, type ChoiceQuestion, type PoolQuestion } from "../shared/protocol.ts";
+import { MAX_TAGS, POOL_POINTS, type ChoiceQuestion, type PoolQuestion } from "../shared/protocol.ts";
 import { ownImages, sweepImages } from "./images.ts";
 import { cleanup, invalid, parseId, ChoiceQuestionInput } from "./quizzes.ts";
 import { createLimiter } from "./rate-limit.ts";
-
-const MAX_TAGS = 5;
 
 // A pool question is a quiz question's content only: no play settings, which a picked copy takes from its quiz, and
 // options marked right or partly right instead of points.
