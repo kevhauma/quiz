@@ -51,11 +51,11 @@ describe("viewFor a free question", () => {
   live.room = unwrap(judge(live.room, at("bob")));
   const [ann, display, remote] = [client("player", "ann"), client("display"), client("remote")];
 
-  it("at the vote: anonymous, penalties hidden from players, counts and places for the quizmaster only", () => {
+  it("at the vote: anonymous, penalties, counts and places for the quizmaster only", () => {
     const byPlayer = (screen: Client, id: string) => viewFor(live, screen).answers?.[at(id)];
     expect(byPlayer(ann, "ann")).toEqual({ text: "pear", penalised: false, votes: null, place: null, yours: true, voted: false });
     expect(byPlayer(ann, "bob")).toMatchObject({ text: "rude", penalised: false, votes: null });
-    expect(byPlayer(display, "bob")).toMatchObject({ text: "rude", penalised: true, votes: null });
+    expect(byPlayer(display, "bob")).toMatchObject({ text: "rude", penalised: false, votes: null });
     expect(byPlayer(remote, "bob")).toMatchObject({ text: "rude", penalised: true, votes: 0 });
     expect(byPlayer(remote, "ann")).toMatchObject({ votes: 1, place: 0 });
     expect(byPlayer(client("player", "cy"), "ann")?.voted).toBe(true);

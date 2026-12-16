@@ -149,7 +149,7 @@ export const viewFor = (live: Live, client: Client): View => {
       free && room.phase === "vote"
         ? room.answers.map((a) => ({
             text: a.text,
-            penalised: client.role !== "player" && a.penalised,
+            penalised: control && a.penalised,
             votes: control ? a.voters.length : null,
             place: control ? a.place : null,
             yours: a.playerId === client.playerId,

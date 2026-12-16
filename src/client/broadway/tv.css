@@ -292,7 +292,7 @@
 /* The stamp: an empty seal to place, then gold, silver, bronze, grey for later places, red X for a penalty */
 .mq-vote .seal { position: relative; isolation: isolate; flex: none; display: grid; place-items: center; width: 4.4cqw; height: 4.4cqw; padding: .3cqw 0 0; border: 0; background: none; font-family: var(--font-slab); font-size: 1.15cqw; letter-spacing: 0; text-transform: none; color: #fff; }
 .mq-vote .seal::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: var(--seal); transform: rotate(-14deg); background: radial-gradient(circle at 38% 30%, #e2e2e2, #8a8a8a 55%, #4a4a4a); }
-.mq-vote button.seal { cursor: pointer; }
+.mq-vote .seal { cursor: pointer; }
 .mq-vote button.seal:not([data-stamp]) { color: var(--color-ink-dim); font-size: .85cqw; }
 .mq-vote button.seal:not([data-stamp])::before { background: rgba(0,0,0,.45); box-shadow: inset 0 0 0 .2cqw rgba(234,181,78,.5); }
 .mq-vote .seal:is([data-stamp="1"], [data-stamp="2"], [data-stamp="3"]) { color: var(--color-tink); }

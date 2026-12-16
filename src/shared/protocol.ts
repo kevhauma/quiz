@@ -72,7 +72,7 @@ export type View = {
   // Everyone has answered and "close when everyone has answered" is on: ms until the question closes.
   closingIn: number | null;
   // A free question at the vote: its answers, anonymous, in one shuffled order shared by every screen (the index is the
-  // answer's id). A penalised answer stays listed; only the TV and the remote see its penalty. votes and place (0 = 1st): the quizmaster only. yours and
+  // answer's id). A penalised answer stays listed. penalised, votes and place (0 = 1st): the quizmaster only. yours and
   // voted: the player's own.
   answers: { text: string; penalised: boolean; votes: number | null; place: number | null; yours: boolean; voted: boolean }[] | null;
   // pickers: the avatars of the players who picked each option; null when the question reveals as bars (anonymous).

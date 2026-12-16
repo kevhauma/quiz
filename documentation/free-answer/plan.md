@@ -37,7 +37,7 @@ A question type where players type their own answer, everyone votes on the answe
   - Votes can change until the quizmaster confirms.
 - **Counts:** only the quizmaster sees the vote counts. That's the remote in phone control, and the TV in PC control (accepted).
 - **Picking:** each answer has one stamp button. Each tap steps it through the places no other answer holds, then X (the penalty, if there is one), then back to nothing. Places are never shared. The stamps show only 1st, 2nd, 3rd… (gold, silver, bronze, grey after that) or X, without points. "Confirm" moves to `reveal`, and confirming with fewer winners than prizes (even zero) is fine. Unused prizes aren't awarded.
-- **Penalty:** a penalised answer is stamped X on the TV and the remote. Players' phones don't show it, and it can still be voted for. A penalty and a place exclude each other. The quizmaster can undo a penalty until confirm.
+- **Penalty:** a penalised answer is stamped X only on the quizmaster's screen (the TV in PC control, the remote in phone control). Nobody else sees it before the reveal, and it can still be voted for. A penalty and a place exclude each other. The quizmaster can undo a penalty until confirm.
 
 ### reveal
 

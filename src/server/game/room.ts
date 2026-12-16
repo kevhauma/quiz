@@ -17,7 +17,7 @@ export type Player = {
   baseRank: number;
 };
 
-// A free question's answer after close. place: 0 for 1st; never shared, and never with a penalty. Players never see the penalty.
+// A free question's answer after close. place: 0 for 1st; never shared, and never with a penalty. Only the quizmaster sees the penalty before the reveal.
 export type Answer = { playerId: string; text: string; voters: string[]; place: number | null; penalised: boolean };
 
 // deadline: when the open question's timer runs out. closingAt: when "everyone has answered" closes it. Both in ms.
