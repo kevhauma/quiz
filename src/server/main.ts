@@ -1,6 +1,6 @@
 // One process serves the API, the WebSocket and the web pages. Run with plain `node` (native TypeScript type
 // stripping): `npm run dev` serves the client through Vite's middleware, `npm start` serves the `vite build` output.
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import express from "express";
@@ -10,6 +10,7 @@ import { loadAvatars } from "./avatars.ts";
 import { db } from "./db.ts";
 import { config } from "./env.ts";
 import { imageDir, imageRouter } from "./images.ts";
+import { jacket, withJacketTag } from "./jacket.ts";
 import { poolRouter } from "./pool.ts";
 import { quizRouter } from "./quizzes.ts";
 import { roomRouter, setAvatars } from "./rooms.ts";
@@ -28,6 +29,7 @@ const app = express();
 if (prod) app.set("env", "production");
 const server = createServer(app);
 
+app.use("/api", jacket);
 app.use((req, res, next) => {
   // Secret links (display, remote) must not leak to other sites through the Referer header.
   res.setHeader("Referrer-Policy", "no-referrer");
@@ -49,7 +51,8 @@ app.use(
 if (prod) {
   app.use(express.static("dist", { index: false }));
   // Every other GET is a page of the single-page app.
-  app.get("/{*path}", (_req, res) => res.sendFile(resolve("dist/index.html")));
+  const index = withJacketTag(readFileSync(resolve("dist/index.html"), "utf8"));
+  app.get("/{*path}", (_req, res) => void res.type("html").send(index));
 } else {
   const { createServer: createVite } = await import("vite");
   const vite = await createVite({ server: { middlewareMode: true, hmr: { server } }, appType: "spa" });
